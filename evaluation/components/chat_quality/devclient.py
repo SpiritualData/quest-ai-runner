@@ -390,5 +390,15 @@ def conversation_proposals(conv_id):
     return out
 
 
+def forget_earlier_chats():
+    """Delete every chat the eval identity still has, before a case starts: a new chat is told how the person's latest ones ended, so one that an earlier or stopped run left
+    behind is answered from ("as I said on Thursday"). Only ever for the eval identity, whose chats are all a run's own. Returns how many went."""
+    if eval_identity_problem() is not None:
+        return 0
+    status, rows = api("GET", "/api/quest-ai/conversations", params={"limit": 100})
+    ids = [row.get("id") or row.get("conversation_id") for row in rows if isinstance(row, dict)] if status == 200 and isinstance(rows, list) else []
+    return sum(delete_conversation(conv_id) in (200, 204) for conv_id in ids if conv_id)
+
+
 def delete_conversation(conv_id):
     return api("DELETE", f"/api/quest-ai/conversations/{conv_id}")[0]

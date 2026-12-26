@@ -35,7 +35,7 @@ from devclient import (  # noqa: E402
     connect_runner,
     INPROCESS,
     QUEST_BASE, WORK_DIR, WorldLock, api, conversation_proposals, create_conversation,
-    delete_conversation, sse_send)
+    delete_conversation, forget_earlier_chats, sse_send)
 
 DATASET_DIR = HERE / "datasets"
 RAW_DIR = WORK_DIR / "raw"
@@ -340,8 +340,11 @@ def run_case(case, world, use_judge=True, parallel=False):
     cards_before = W.card_snapshot() if not parallel else None
     try:
         connect_runner()      # before each case: a heartbeat stays fresh for a short window only
+        if not parallel:
+            forget_earlier_chats()
         setup.enter()
         if empty:          # the cards to compare against are the empty account's, not the main one's
+            forget_earlier_chats()
             cards_before = W.card_snapshot()
         before = W.snapshot(world)
         setup.settings_before, setup.links_before = setup.settings(), setup.links()
