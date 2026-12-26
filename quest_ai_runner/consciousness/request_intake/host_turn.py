@@ -14,6 +14,7 @@ from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Seque
 from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_EXPLANATION, EVENT_INTENT, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Limits
 
 from quest_ai_runner.body.configuration.runtime_settings import core_settings
+from quest_ai_runner.consciousness.request_intake.chat_events import stands_beside
 from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORM, NORMAL
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, answer_chat
 from quest_ai_runner.consciousness.request_intake.host_asks import ASKED_HERE, PendingAsks, run_approved
@@ -189,6 +190,8 @@ class FlowBrain:
         seen: List[Mapping[str, Any]] = []
         try:
             while (event := events.get()) is not finished:
+                if stands_beside(event):      # a lane has one reply, and it names the ask
+                    continue
                 if new and event.get("type") == EVENT_RESULT:      # what they are asked is shown in code's words, under the reply
                     event = {**event, "text": self.asks.keep(key, new, str(event.get("text") or ""))}
                 seen.append(event)

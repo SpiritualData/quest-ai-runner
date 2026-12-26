@@ -89,10 +89,18 @@ def changes_of(receipts: Sequence[Receipt]) -> List[Dict[str, Any]]:
              "inputs": dict(r.inputs), "asked_with": r.words} for r in receipts if r.effect != "reads"]
 
 
+#: On an ask that came with other changes, so that a surface keeps the reply too.
+BESIDE = "beside"
+
+
 def asks_of(changes: Sequence[Receipt]) -> List[Receipt]:
-    """The raised asks the turn ends on: everything it changed is work that waits for an answer before it goes on, or their words taken in with a check for them to look at.
-    An ask beside other changes is named in the reply, since the ask's own message would take the reply's place."""
-    return list(changes) if all(r.reference and (is_waiting_work(r) or is_their_words(r)) for r in changes) else []
+    """The raised asks among what a turn changed: work that waits for an answer before it goes on, and their words taken in with a check for them to look at."""
+    return [r for r in changes if r.reference and (is_waiting_work(r) or is_their_words(r))]
+
+
+def stands_beside(event: Mapping[str, Any]) -> bool:
+    """Whether an ask came with other changes: it is a message of its own and the reply, which tells the rest, is kept too. Otherwise the ask is the reply."""
+    return event.get("type") == EVENT_DECISION and bool((event.get("data") or {}).get(BESIDE))
 
 
 def is_waiting_work(receipt: Receipt) -> bool:
@@ -118,10 +126,12 @@ def close(response: Response, host: ChatHost, plan_feature: str = "", records: M
     if any(r.state == "refused" and r.why in (ANSWERS_ONLY, DOCS_ONLY) for r in receipts):
         host.send("subscription_required", data={"feature": plan_feature} if plan_feature else {})
     if response.text:
-        asks = asks_of([r for r in receipts if r.effect != "reads" and r.operation])
+        changed = [r for r in receipts if r.effect != "reads" and r.operation]
+        asks = asks_of(changed)
+        beside = len(asks) < len(changed)
         for ask in asks:
-            host.send(EVENT_DECISION, text=ask.why or ask.said, decision_id=ask.reference)
-        outcome = {"outcome": "asked"} if asks else {"outcome": "stopped", "stop_reason": "budget"} if response.stopped else {"outcome": "met"}
+            host.send(EVENT_DECISION, text=ask.why or ask.said, decision_id=ask.reference, **({"data": {BESIDE: True}} if beside else {}))
+        outcome = {"outcome": "asked"} if asks and not beside else {"outcome": "stopped", "stop_reason": "budget"} if response.stopped else {"outcome": "met"}
         text = records.get("sentence") if all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
         kept = {key: value for key, value in records.items() if key != "sentence"}      # the card, its record and what became of an earlier one
         changes = changes_of(receipts)

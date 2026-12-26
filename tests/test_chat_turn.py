@@ -2,13 +2,14 @@
 import base64
 import json
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from hubofhubs.world.model_plumbing.vendor_model_caller.tool_calling import ModelTurn, ToolCall
 from hubofhubs.api import Receipt
 
 from quest_ai_runner.api import Chat, Means, Models, answer_chat
-from quest_ai_runner.consciousness.request_intake.chat_events import asks_of
+from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost, asks_of, close, stands_beside
 from tests.test_quest_operations import HOME, Quest, registry_for, restore_factory  # noqa: F401  the fixture puts the client factory back
 
 NOW = datetime(2026, 3, 5, 9, 30, tzinfo=timezone(timedelta(hours=-7)))
@@ -158,9 +159,20 @@ def test_an_empty_message_asks_again_with_no_model_call():
     assert "catch" in response.text and [e["type"] for e in events] == ["result", "done"]
 
 
+def test_a_check_that_comes_with_other_changes_is_shown_beside_the_reply():
+    taken = Receipt("take_in_words", "done", "changes", said="Your words are saved on Home.", reference="dec_1")
+    noted = Receipt("save_answer", "done", "changes", said="Kept.", reference="a1")
+    for receipts, beside in (([taken], False), ([taken, noted], True)):
+        events = []
+        close(SimpleNamespace(text="Both are kept.", record=SimpleNamespace(receipts=receipts), stopped=""), ChatHost(events.append, "u1", lambda: False, lambda: ()))
+        ask, = of(events, "decision")
+        assert stands_beside(ask) is beside and ask["decision_id"] == "dec_1"
+        assert (of(events, "result")[0]["data"]["outcome"] == "met") is beside and of(events, "result")[0]["text"] == "Both are kept."
+
+
 def test_their_words_taken_in_end_the_turn_on_the_check_that_shows_them():
     taken = Receipt("take_in_words", "done", "changes", said="Your words are saved on Home. What was understood is on a card for you to check.", reference="dec_1")
     noted = Receipt("add_note", "done", "adds", said="Noted.", reference="n1")
     assert asks_of([taken]) == [taken]
-    assert asks_of([taken, noted]) == [] and asks_of([noted]) == []
+    assert asks_of([taken, noted]) == [taken] and asks_of([noted]) == []
     assert asks_of([Receipt("take_in_words", "done", "changes", said="Your words are saved on Home.")]) == []
