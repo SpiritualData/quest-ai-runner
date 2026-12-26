@@ -43,6 +43,7 @@ class Chat:
     quest_ids: Tuple[str, ...] = ()
     attachments: Tuple[Mapping[str, Any], ...] = ()
     shared: bool = False
+    agreed: str = ""                                             # what the team whose chat this is has written down for everyone in it
     only_talk: bool = False
     voice: str = ""                                              # the representative's instructions
     preferences: Tuple[str, ...] = ()
@@ -88,6 +89,7 @@ GUIDE_WORDS = 400
 
 
 def asked_of(chat: Chat, about: str = "") -> Asked:
+    about = "\n\n".join(part for part in (chat.agreed, about) if part)
     return Asked(chat.words, person=chat.person, subject=chat.subject, about=about, conversation=tuple(with_its_changes(entry, about) for entry in chat.conversation),
                  attachments=tuple({"name": name_of_item(item)} for item in chat.attachments if not item.get("earlier")),
                  now=moment_of(chat), shared=chat.shared, only_talk=chat.only_talk,

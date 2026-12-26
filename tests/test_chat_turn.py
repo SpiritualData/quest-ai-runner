@@ -208,3 +208,9 @@ def test_words_written_beside_a_card_are_the_reply_and_not_the_cards_own_sentenc
     replies = [more for more in sent if more.get("text")]
     assert [more["text"] for more in replies] == ["Noor comes first.", "Create the goal?"]
     assert [more["data"]["practiced"].get("told") for more in replies] == [True, None]      # only words of its own stay once the card is answered
+
+
+def test_what_a_team_has_agreed_reaches_the_worker_in_its_chat():
+    vendor = Vendor(says("Friday is out: you agreed never to launch on a Friday."))
+    turn("shall we launch friday?", vendor, shared=True, agreed="What the team has agreed:\n- We never launch on a Friday.")
+    assert "We never launch on a Friday" in vendor.given[0]
