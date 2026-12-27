@@ -50,6 +50,9 @@ for name in QUEST_FIELDS:
     words = name.replace("_", " ")
     SENTENCES = {**SENTENCES, f"update_quest_{name}": (f"The {words} of {{quest}} now reads \u201c{{value}}\u201d", f"change the {words} of {{quest}} to \u201c{{value}}\u201d")}
 SENTENCES = {**SENTENCES, "update_quest_fields": ("On {quest}, {fields_now}", "change {fields_aim} of {quest}")}
+for name in QUEST_FIELDS:      # the quick writes may add to a text or replace it, so neither claims what the whole field now reads
+    words = name.replace("_", " ")
+    SENTENCES = {**SENTENCES, f"quick_write_{name}": (f"The {words} of {{quest}} is updated: \u201c{{value}}\u201d", f"write \u201c{{value}}\u201d in the {words} of {{quest}}")}
 
 #: These tools already answer with a sentence that names what is now so and holds no id (records, settings, booking links, habits).
 OWN_WORDS = frozenset(("add_collection_entry", "update_collection_entry", "remove_collection_entry", "add_collection_field", "change_account_setting", "remember_preference",
@@ -112,11 +115,10 @@ def values_of(inputs: Mapping[str, Any], data: Any, quest: str) -> dict:
 
 
 def otherwise(name: str, values: Mapping[str, Any]) -> Tuple[str, str]:
-    """The sentences for an operation with no row, such as one a deployment added: its name and what it was given."""
-    label = name.replace("_", " ")
+    """The sentences for an operation with no row, such as one a deployment added: what it was given. Its name is ours, never a word a person reads."""
     given = "; ".join(f"{key.replace('_', ' ')}: {value}" for key, value in values.items() if key not in ("quest", "goal", "done_word", "period", "rhythm"))
     given = f" ({given})" if given else ""
-    return f"\u201c{label}\u201d was carried out{given}", f"carry out \u201c{label}\u201d{given}"
+    return f"A change was made{given}", f"make a change{given}"
 
 
 def sentences_for(name: str, values: Mapping[str, Any]) -> Tuple[str, str]:

@@ -16,6 +16,8 @@ CHANGING = {**dict.fromkeys(("add", "create", "send", "propose"), "Preparing"), 
 #: Operations whose own names are not words a person would use for them.
 WORDED = {"web_search": "Searching the web for", "offer_subscription": "Checking what your plan includes for", "quest_guide": "Reading Quest's guide on", "quest_status": "Checking how the quest is going", "recommend_next": "Working out what comes next",
           "hand_to_ai_agent": "Handing to an AI agent:", "work_through_records": "Working through your records:", "hand_to_deep_worker": "Starting an AI agent on", "take_in_words": "Taking in what you said", "read_web_page": "Reading a web page", "list_quest_goals": "Looking at your goals", "list_quest_notes": "Reading your notes", "get_days": "Looking at your days", "remember_preference": "Keeping what you prefer:", "hand_over_goal": "Handing over the goal"}
+#: The quick writes of a quest's own texts are named this way, then the field.
+QUICK_WRITE = "quick_write_"
 #: Reads of the public web, whose trace names the sites opened rather than records.
 WEB_READS = ("web_search", "read_web_page")
 #: Characters of an input shown in a progress line.
@@ -38,7 +40,7 @@ DOING = "doing"
 def kind_of(operations: Sequence[str]) -> str:
     """The kind of step these operations are together: ``changing`` where one of them changes something, then ``web``, then ``reading``; ``working`` for anything else."""
     first = {operation.partition("_")[0] for operation in operations}
-    return ("changing" if first & set(CHANGING) else "web" if set(operations) & set(WEB_READS) else
+    return ("changing" if first & set(CHANGING) or any(o.startswith(QUICK_WRITE) for o in operations) else "web" if set(operations) & set(WEB_READS) else
             "reading" if first & set(READING) or set(operations) & {"quest_guide", "quest_status", "recommend_next"} else "working")
 
 
@@ -51,10 +53,12 @@ def doing(operation: str, inputs: Mapping[str, Any]) -> str:  # standards-waive:
     named = f" \u201c{named}\u201d" if named else ""
     if operation in WORDED:
         return f"{WORDED[operation]}{named}"
+    if operation.startswith(QUICK_WRITE):
+        return f"{CHANGING['update']} {operation.removeprefix(QUICK_WRITE).replace('_', ' ')}{named}"
     verb = READING.get(first) or CHANGING.get(first)
     if verb and rest:
         return f"{verb} {rest.removeprefix('quest_').replace('_', ' ')}{named}"
-    return f"{operation.replace('_', ' ').capitalize()}{named}"
+    return f"Working on it{named}"      # an operation nobody has worded: its own name is never shown
 
 
 def together(lines: Sequence[str]) -> str:

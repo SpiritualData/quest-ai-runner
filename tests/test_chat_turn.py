@@ -216,3 +216,26 @@ def test_what_a_team_has_agreed_reaches_the_worker_in_its_chat():
     vendor = Vendor(says("Friday is out: you agreed never to launch on a Friday."))
     turn("shall we launch friday?", vendor, shared=True, agreed="What the team has agreed:\n- We never launch on a Friday.")
     assert "We never launch on a Friday" in vendor.given[0]
+
+
+def test_a_turn_that_stopped_short_says_why_as_it_is_time_as_time_and_rounds_as_how_far_one_reply_goes():
+    from types import SimpleNamespace
+
+    from quest_ai_runner.consciousness.request_intake.chat_events import close
+
+    for stopped, facts in (("out of time", {"stop_reason": "budget", "end_reason": "stopped_at_hard_limit:time"}), ("out of rounds", {"stop_reason": "attempt_cap"})):
+        events = []
+        close(SimpleNamespace(text="The state is written. The schedule is not.", record=SimpleNamespace(receipts=()), stopped=stopped), ChatHost(events.append, "u1", lambda: False, lambda: ()))
+        data = next(event for event in events if event["type"] == "result")["data"]
+        assert {key: data.get(key) for key in ("outcome", *facts)} == {"outcome": "stopped", **facts} and ("end_reason" in facts) == ("end_reason" in data)
+
+
+def test_no_operation_name_reaches_a_person():
+    from quest_ai_runner.body.hands.system_operations.sentences import sentences_for, values_of
+    from quest_ai_runner.consciousness.request_intake.chat_progress import doing, kind_of
+
+    said = [*sentences_for("quick_write_current_state", values_of({"value": "Signing in works."}, {}, "Bread")), *sentences_for("added_by_a_deployment", values_of({}, {}, "Bread")),
+            doing("quick_write_current_state", {}), doing("added_by_a_deployment", {})]
+    assert not [line for line in said if "_" in line or "quick" in line.lower() or "deployment" in line.lower()]
+    assert said[0] == "The current state of Bread is updated: \u201cSigning in works\u201d."
+    assert said[-2] == "Preparing a change to current state" and kind_of(["quick_write_current_state"]) == "changing"

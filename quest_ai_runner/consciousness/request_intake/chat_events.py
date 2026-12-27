@@ -7,7 +7,7 @@ import logging
 from typing import Any, Callable, Dict, List, Mapping, Sequence, Tuple
 
 from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_EXPLANATION, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Host, ProgressEvent, Receipt, kept_line,
-                           RequestRecord, Response, request_flow_Step)
+                           RequestRecord, Response, request_flow_OUT_OF_ROUNDS, request_flow_OUT_OF_TIME, request_flow_Step)
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import WORDS_TOOL
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
@@ -117,6 +117,10 @@ def asks_of(changes: Sequence[Receipt]) -> List[Receipt]:
     return [r for r in changes if r.reference and (is_waiting_work(r) or is_their_words(r))]
 
 
+#: Why the request flow stopped, as the facts the app words it from: its own time limit is said as time, and running out of rounds as how far one reply goes.
+STOPPED_AS: Mapping[str, Mapping[str, str]] = {request_flow_OUT_OF_TIME: {"stop_reason": "budget", "end_reason": "stopped_at_hard_limit:time"}, request_flow_OUT_OF_ROUNDS: {"stop_reason": "attempt_cap"}}
+
+
 def stands_beside(event: Mapping[str, Any]) -> bool:
     """Whether an ask came with other changes: it is a message of its own and the reply, which tells the rest, is kept too. Otherwise the ask is the reply."""
     return event.get("type") == EVENT_DECISION and bool((event.get("data") or {}).get(BESIDE))
@@ -152,7 +156,7 @@ def close(response: Response, host: ChatHost, plan_feature: str = "", records: M
             host.send(EVENT_DECISION, text=ask.why or ask.said, decision_id=ask.reference, **({"data": {BESIDE: True}} if beside else {}))
         for reference, words in put_up:
             host.send(EVENT_DECISION, text=words, decision_id=reference, data={BESIDE: True})
-        outcome = {"outcome": "asked"} if asks and not beside else {"outcome": "stopped", "stop_reason": "budget"} if response.stopped else {"outcome": "met"}
+        outcome = {"outcome": "asked"} if asks and not beside else {"outcome": "stopped", **STOPPED_AS.get(response.stopped, {"stop_reason": "attempt_cap"})} if response.stopped else {"outcome": "met"}
         only_the_card = response.text.strip() == " ".join(r.said or r.why for r in changed).strip()      # nothing was written beside it: the card's sentence says it without the button
         text = records.get("sentence") if only_the_card and all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
         kept = {key: value for key, value in records.items() if key != "sentence"}      # the card, its record and what became of an earlier one
