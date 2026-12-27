@@ -171,6 +171,7 @@
    "send-model-calls-through-one-path": "quest_ai_runner",
    "show-progress": "quest_ai_runner",
    "signal-risks-before-risky-steps": "quest_ai_runner",
+   "specify-what-work-settles": "quest_ai_runner",
    "start-standing-work-when-due": "quest_ai_runner",
    "store-and-find-cards": "quest_ai_runner",
    "surface-useful-information-unasked": "quest_ai_runner",
@@ -187,7 +188,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "quest_wording_then_confirmed",
   "evidence": {
-   "detail": "quest_wording_then_confirmed is better than quest_standard_tools (quest_wording_then_confirmed 1 (95% 0.95 to 1.00) against quest_standard_tools 0.548 (95% 0.43 to 0.66), difference +0.452; two-sided exact McNemar test, Holm-adjusted p=2.33e-10, 33 of 73 cases disagree)",
+   "detail": "quest_wording_then_confirmed is better than quest_standard_tools (1 against 0.548; two-sided exact McNemar test, p=2.33e-10, 33 of 73 cases disagree; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says)",
    "p": 0.0,
    "verdict": "WIN"
   },
@@ -209,7 +210,7 @@
  "bring-in-public-science": {
   "default": "science",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (1 against 0 of memory_only)",
+   "detail": "science is better than memory_only (1 against 0; two-sided exact McNemar test, p=0.00391, 9 of 9 cases disagree, counting the newest of up to 2 runs of a case)",
    "p": 0.003906,
    "verdict": "WIN"
   },
@@ -222,9 +223,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "file",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (1 against 1 of memory_cache)",
+   "detail": "memory_cache is exactly equal to file_cache on the metric (1 against 1), so file_cache stays; file_cache is ahead of null_cache, but not by enough to expect the same on other cases (1 against 0.5; two-sided exact McNemar test, p=0.0625, 6 of 12 cases disagree, counting the newest of up to 4 runs of a case; p=0.0312 before the correction for 2 rivals)",
    "p": 0.0625,
-   "verdict": "WIN"
+   "verdict": "TIE"
   },
   "modules": {
    "file": "quest_ai_runner.body.internal_context.card_store.card_cache_file",
@@ -235,7 +236,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "multi_provider",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (1 against 0.286 of single_provider)",
+   "detail": "multi_provider is better than single_provider (1 against 0.286; two-sided exact McNemar test, p=1.82e-12, 40 of 56 cases disagree, counting the newest of up to 2 runs of a case)",
    "p": 0.0,
    "verdict": "WIN"
   },
@@ -282,9 +283,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "context_retriever",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result",
+   "detail": "no rival implementation was measured on the same cases",
    "p": null,
-   "verdict": "WIN"
+   "verdict": "UNMEASURED"
   },
   "modules": {
    "context_retriever": "quest_ai_runner.intelligence.subconscious.area_context_retriever"
@@ -294,7 +295,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "openclaw",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (1 against 0.3 of real_gateway)",
+   "detail": "openclaw_bridge is better than real_gateway (1 against 0.3; two-sided exact McNemar test, p=0.000122, 14 of 20 cases disagree, counting the newest of up to 2 runs of a case)",
    "p": 0.000122,
    "verdict": "WIN"
   },
@@ -329,9 +330,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "subprocess_goal_runner",
   "evidence": {
-   "detail": "",
+   "detail": "acp_runner is exactly equal to subprocess_runner on the metric (1 against 1), so subprocess_runner stays; real_process is exactly equal to subprocess_runner on the metric (1 against 1), so subprocess_runner stays",
    "p": 1.0,
-   "verdict": "WIN"
+   "verdict": "TIE"
   },
   "modules": {
    "acp": "quest_ai_runner.world.tools.delegated_agent_sessions.acp_deep_runner",
@@ -348,9 +349,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "live_reviewer",
   "evidence": {
-   "detail": "",
+   "detail": "rule_floor is exactly equal to live_reviewer on the metric (1 against 1), so live_reviewer stays",
    "p": 1.0,
-   "verdict": "WIN"
+   "verdict": "TIE"
   },
   "modules": {
    "goal_runner": "quest_ai_runner.world.tools.delegated_agent_sessions.deep_runners",
@@ -385,9 +386,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "quest_channels",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (1 against 1 of update_engine)",
+   "detail": "update_engine is exactly equal to quest_channels on the metric (1 against 1), so quest_channels stays",
    "p": 1.0,
-   "verdict": "WIN"
+   "verdict": "TIE"
   },
   "modules": {
    "base": "quest_ai_runner.body.intake_sources.context_sources_base",
@@ -401,7 +402,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "universal",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (0.75 against 0.5 of dump_all)",
+   "detail": "ledger_guidance is ahead of dump_all, but not by enough to expect the same on other cases (0.75 against 0.5; two-sided exact McNemar test, p=0.125, 4 of 16 cases disagree, counting the newest of up to 2 runs of a case); ledger_guidance is ahead of no_memory, but not by enough to expect the same on other cases (0.75 against 0.25; two-sided exact McNemar test, p=0.0771, 12 of 16 cases disagree, counting the newest of up to 2 runs of a case; p=0.0386 before the correction for 2 rivals)",
    "p": 0.077148,
    "verdict": "WIN"
   },
@@ -413,7 +414,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "frame-line",
   "evidence": {
-   "detail": "frame_line leads none (frame_line 0.8 (95% 0.49 to 0.94) against none 0.5 (95% 0.24 to 0.76), difference +0.3; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.35, none passed 5 of 10, frame_line 8 of 10)",
+   "detail": "frame_line is ahead of none, but not by enough to expect the same on other cases (0.8 against 0.5; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.35, none passed 5 of 10, frame_line 8 of 10)",
    "p": 0.349845,
    "verdict": "WIN"
   },
@@ -428,7 +429,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "guided_v2",
   "evidence": {
-   "detail": "guided_v2 leads guided (guided_v2 0.833 (95% 0.64 to 0.93) against guided 0.667 (95% 0.47 to 0.82), difference +0.167; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.318, guided passed 16 of 24, guided_v2 20 of 24); guided_v2 leads no_nudge (guided_v2 0.833 (95% 0.64 to 0.93) against no_nudge 0.5 (95% 0.31 to 0.69), difference +0.333; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.0914, no_nudge passed 12 of 24, guided_v2 20 of 24); guided_v2 is better than proactive_guidance.broken.nudge_every_time:build (guided_v2 0.9 (95% 0.60 to 0.98) against proactive_guidance.broken.nudge_every_time:build 0 (95% 0.00 to 0.28), difference +0.9; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.000476, proactive_guidance.broken.nudge_every_time:build passed 0 of 10, guided_v2 9 of 10; look 2, alpha 0.0076); guided_v2 leads reply_voice (guided_v2 0.833 (95% 0.64 to 0.93) against reply_voice 0.5 (95% 0.31 to 0.69), difference +0.333; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.0914, reply_voice passed 12 of 24, guided_v2 20 of 24)",
+   "detail": "guided_v2 is ahead of guided, but not by enough to expect the same on other cases (0.833 against 0.667; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.318, guided passed 16 of 24, guided_v2 20 of 24); guided_v2 is ahead of no_nudge, but not by enough to expect the same on other cases (0.833 against 0.5; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.0914, no_nudge passed 12 of 24, guided_v2 20 of 24; p=0.0305 before the correction for 4 rivals); guided_v2 is better than proactive_guidance.broken.nudge_every_time:build (0.9 against 0; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.000476, proactive_guidance.broken.nudge_every_time:build passed 0 of 10, guided_v2 9 of 10; p=0.000119 before the correction for 4 rivals; look 2, alpha 0.0076); guided_v2 is ahead of reply_voice, but not by enough to expect the same on other cases (0.833 against 0.5; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.0914, reply_voice passed 12 of 24, guided_v2 20 of 24; p=0.0305 before the correction for 4 rivals)",
    "p": 0.000476,
    "verdict": "WIN"
   },
@@ -440,7 +441,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "model_judge",
   "evidence": {
-   "detail": "model_judge is better than creator_keeps_it (model_judge 0.944 (95% 0.74 to 0.99) against creator_keeps_it 0.444 (95% 0.25 to 0.66), difference +0.5; two-sided exact McNemar test, Holm-adjusted p=0.00781, 9 of 18 cases disagree); model_judge leads model_judge_fast (model_judge 0.944 (95% 0.74 to 0.99) against model_judge_fast 0.778 (95% 0.55 to 0.91), difference +0.167; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.338, model_judge_fast passed 14 of 18, model_judge 17 of 18)",
+   "detail": "model_judge is better than creator_keeps_it (0.944 against 0.444; two-sided exact McNemar test, p=0.00781, 9 of 18 cases disagree; p=0.00391 before the correction for 2 rivals; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says); model_judge is ahead of model_judge_fast, but not by enough to expect the same on other cases (0.944 against 0.778; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.338, model_judge_fast passed 14 of 18, model_judge 17 of 18; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says)",
    "p": 0.007812,
    "verdict": "WIN"
   },
@@ -478,7 +479,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "ledger",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (0.75 against 0.5 of dump_all)",
+   "detail": "ledger_guidance is ahead of dump_all, but not by enough to expect the same on other cases (0.75 against 0.5; two-sided exact McNemar test, p=0.125, 4 of 16 cases disagree, counting the newest of up to 2 runs of a case); ledger_guidance is ahead of no_memory, but not by enough to expect the same on other cases (0.75 against 0.25; two-sided exact McNemar test, p=0.0771, 12 of 16 cases disagree, counting the newest of up to 2 runs of a case; p=0.0386 before the correction for 2 rivals)",
    "p": 0.077148,
    "verdict": "WIN"
   },
@@ -490,9 +491,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "quest_api",
   "evidence": {
-   "detail": "",
+   "detail": "filesystem is exactly equal to quest_api on the metric (1 against 1), so quest_api stays; qdrant is exactly equal to quest_api on the metric (1 against 1), so quest_api stays",
    "p": 1.0,
-   "verdict": "WIN"
+   "verdict": "TIE"
   },
   "modules": {
    "filesystem": "quest_ai_runner.body.configuration.config_assembler",
@@ -504,7 +505,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "hybrid-candidate-ranker",
   "evidence": {
-   "detail": "beaten by example_vote_ranker_model: best guess, not yet significant: example_vote_ranker_model leads hybrid_candidate_ranker_model (example_vote_ranker_model 0.939 against hybrid_candidate_ranker_model 0.909, difference +0.0296; two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.96, 50 of 50 cases disagree); more cases would settle it; hybrid_candidate_ranker_model leads hybrid_candidate_ranker (hybrid_candidate_ranker_model 0.909 against hybrid_candidate_ranker 0.692, difference +0.217; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.608, 50 of 50 cases disagree); hybrid_candidate_ranker_model is better than library_quest_judge (hybrid_candidate_ranker_model 0.909 against library_quest_judge 0.674, difference +0.235; two-sided exact sign test on per-case balanced scores, Holm-adjusted p=1.13e-11, 50 of 50 cases disagree); hybrid_candidate_ranker_model leads shared_quest_ranker (hybrid_candidate_ranker_model 0.909 against shared_quest_ranker 0.593, difference +0.316; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.96, 50 of 50 cases disagree); hybrid_candidate_ranker_model leads shared_quest_ranker_model (hybrid_candidate_ranker_model 0.909 against shared_quest_ranker_model 0.899, difference +0.0102; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.476, 50 of 50 cases disagree)",
+   "detail": "example_vote_ranker_model is ahead of hybrid_candidate_ranker_model, but not by enough to expect the same on other cases (0.939 against 0.909; two-sided exact sign-flip test on the scores of each case, p=0.198, 50 of 50 cases disagree; p=0.099 before the correction for 5 rivals); more cases would settle it; hybrid_candidate_ranker_model is better than hybrid_candidate_ranker (0.909 against 0.692; two-sided exact sign-flip test on the scores of each case, p=0.000149, 50 of 50 cases disagree; p=4.96e-05 before the correction for 5 rivals); hybrid_candidate_ranker_model is better than library_quest_judge (0.909 against 0.674; two-sided exact sign-flip test on the scores of each case, p=5.05e-12, 50 of 50 cases disagree; p=1.01e-12 before the correction for 5 rivals); hybrid_candidate_ranker_model is better than shared_quest_ranker (0.909 against 0.593; two-sided exact sign-flip test on the scores of each case, p=5.52e-06, 50 of 50 cases disagree; p=1.38e-06 before the correction for 5 rivals); hybrid_candidate_ranker_model is ahead of shared_quest_ranker_model, but not by enough to expect the same on other cases (0.909 against 0.899; two-sided exact sign-flip test on the scores of each case, p=0.985, 50 of 50 cases disagree)",
    "p": 0.0,
    "verdict": "LOSS"
   },
@@ -517,7 +518,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "subconscious",
   "evidence": {
-   "detail": "subconscious leads admit_nothing (subconscious 0.444 (95% 0.19 to 0.73) against admit_nothing 0.222 (95% 0.06 to 0.55), difference +0.222; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.625, 4 of 9 cases disagree)",
+   "detail": "subconscious is ahead of admit_nothing, but not by enough to expect the same on other cases (0.444 against 0.222; two-sided exact McNemar test, p=0.625, 4 of 9 cases disagree)",
    "p": 0.625,
    "verdict": "WIN"
   },
@@ -529,9 +530,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "quest_ordering",
   "evidence": {
-   "detail": "best guess, not yet significant: quest_ordering 1 against hub_as_given 0.327, difference +0.673 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: quest_ordering 1 against hub_stated_fields 0.8, difference +0.2 on the point estimate; no case counts or per-case rows allow a test",
+   "detail": "no verdict between hub_as_given and quest_ordering: of quest_ordering, the score isn't known: an earlier version worked it out on the averages of the run, [balance.order_quest_work] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run order_quest_work --impl quest_ordering --record`; no verdict between hub_stated_fields and quest_ordering: of quest_ordering, the score isn't known: an earlier version worked it out on the averages of the run, [balance.order_quest_work] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run order_quest_work --impl quest_ordering --record`",
    "p": null,
-   "verdict": "WIN"
+   "verdict": "UNMEASURED"
   },
   "modules": {
    "quest_ordering": "quest_ai_runner.consciousness.prioritization.quest_ordering"
@@ -541,9 +542,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "qar_topic_bootstrap",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (1 against 1 of repository_tidy)",
+   "detail": "bootstrap_guards is better than card_growth.broken.drop_every_import:build (1 against 0.0833; two-sided exact McNemar test, p=0.00391, 11 of 12 cases disagree, counting the newest of up to 2 runs of a case; p=0.000977 before the correction for 4 rivals); bootstrap_guards is better than no_cleanup (1 against 0.167; two-sided exact McNemar test, p=0.00586, 10 of 12 cases disagree, counting the newest of up to 2 runs of a case; p=0.00195 before the correction for 4 rivals; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says); bootstrap_guards is ahead of quarantine_tool, but not by enough to expect the same on other cases (1 against 0.833; two-sided exact McNemar test, p=1, 2 of 12 cases disagree; p=0.5 before the correction for 4 rivals; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says); repository_tidy is exactly equal to bootstrap_guards on the metric (1 against 1), so bootstrap_guards stays",
    "p": 0.003906,
-   "verdict": "WIN"
+   "verdict": "TIE"
   },
   "modules": {
    "fast_model_labels": "quest_ai_runner.intelligence.subconscious.cards_from_files.card_metadata_generator",
@@ -589,7 +590,7 @@
  "quest-change-executor": {
   "default": "request_flow",
   "evidence": {
-   "detail": "beaten by orchestrator_pre_route: best guess, not yet significant: orchestrator_pre_route leads direct_tool_call (orchestrator_pre_route 1 (95% 0.85 to 1.00) against direct_tool_call 0.955 (95% 0.78 to 0.99), difference +0.0455; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=1, orchestrator_pre_route passed 22 of 22, direct_tool_call 21 of 22); more cases would settle it; direct_tool_call leads qar_orchestrator (direct_tool_call 0.955 (95% 0.78 to 0.99) against qar_orchestrator 0.909 (95% 0.72 to 0.97), difference +0.0455; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=1, qar_orchestrator passed 20 of 22, direct_tool_call 21 of 22)",
+   "detail": "orchestrator_pre_route is ahead of direct_tool_call, but not by enough to expect the same on other cases (1 against 0.955; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=1, orchestrator_pre_route passed 22 of 22, direct_tool_call 21 of 22); more cases would settle it; direct_tool_call is ahead of qar_orchestrator, but not by enough to expect the same on other cases (0.955 against 0.909; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=1, qar_orchestrator passed 20 of 22, direct_tool_call 21 of 22; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says)",
    "p": 1.0,
    "verdict": "LOSS"
   },
@@ -607,7 +608,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "composite",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (0.905 against 0 of first_three)",
+   "detail": "composite is better than first_three (0.905 against 0; two-sided exact McNemar test, p=3.81e-06, 19 of 21 cases disagree, counting the newest of up to 2 runs of a case)",
    "p": 4e-06,
    "verdict": "WIN"
   },
@@ -642,7 +643,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "objectives",
   "evidence": {
-   "detail": "objectives leads no_carry (objectives 0.867 (95% 0.62 to 0.96) against no_carry 0.4 (95% 0.20 to 0.64), difference +0.467; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0391, 9 of 15 cases disagree)",
+   "detail": "objectives is ahead of no_carry, but not by enough to expect the same on other cases (0.867 against 0.4; two-sided exact McNemar test, p=0.0391, 9 of 15 cases disagree; a first look needs p below 0.0304; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says)",
    "p": 0.039062,
    "verdict": "WIN"
   },
@@ -654,7 +655,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "persona_resolver_precedence",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (0.875 against 0.25 of first_registered)",
+   "detail": "persona_resolver_precedence is better than first_registered (0.875 against 0.25; two-sided exact McNemar test, p=0.00635, 12 of 16 cases disagree, counting the newest of up to 2 runs of a case)",
    "p": 0.006348,
    "verdict": "WIN"
   },
@@ -684,7 +685,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "self",
   "evidence": {
-   "detail": "beaten by planner_route: best guess, not yet significant: planner_route leads dev_quest_chat (planner_route 1 (95% 0.72 to 1.00) against dev_quest_chat 0.8 (95% 0.49 to 0.94), difference +0.2; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.474, planner_route passed 10 of 10, dev_quest_chat 8 of 10; look 2, alpha 0.0076); more cases would settle it",
+   "detail": "planner_route is ahead of dev_quest_chat, but not by enough to expect the same on other cases (1 against 0.8; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.474, planner_route passed 10 of 10, dev_quest_chat 8 of 10; look 2, alpha 0.0076); more cases would settle it",
    "p": 0.473684,
    "verdict": "LOSS"
   },
@@ -702,7 +703,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "file",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (0.9 against 0.6 of last_turn)",
+   "detail": "file_store_filter is ahead of last_turn, but not by enough to expect the same on other cases (0.9 against 0.6; two-sided exact McNemar test, p=0.375, 5 of 10 cases disagree, counting the newest of up to 2 runs of a case)",
    "p": 0.375,
    "verdict": "WIN"
   },
@@ -727,7 +728,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "session_file",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (0.9 against 0.5 of most_recent)",
+   "detail": "session_files is ahead of most_recent, but not by enough to expect the same on other cases (0.9 against 0.5; two-sided exact McNemar test, p=0.125, 4 of 10 cases disagree, counting the newest of up to 2 runs of a case)",
    "p": 0.125,
    "verdict": "WIN"
   },
@@ -740,8 +741,8 @@
   "applies": "@esoi/evolve-python-code",
   "default": "blind_grep",
   "evidence": {
-   "detail": "beaten by hub_abstaining_hybrid, hub_bm25_body, hub_bm25_fielded, hub_dense_bge_small, hub_feature_rerank, hub_feature_rerank_no_priors, hub_hybrid_rrf, hub_learned_rerank: best guess, not yet significant: hub_abstaining_hybrid 0.645 against blind_grep 0.616, difference +0.0288 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: blind_grep 0.616 against hub_abstaining_learned 0.575, difference +0.0417 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_body 0.66 against blind_grep 0.616, difference +0.0436 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_fielded 0.691 against blind_grep 0.616, difference +0.0749 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: blind_grep 0.616 against hub_bm25_whole_files 0.527, difference +0.0893 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_dense_bge_small 0.66 against blind_grep 0.616, difference +0.0436 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_feature_rerank 0.555 against blind_grep 0.348, difference +0.207 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_feature_rerank_no_priors 0.566 against blind_grep 0.348, difference +0.217 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: blind_grep 0.616 against hub_folder_cards 0.348, difference +0.268 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_hybrid_rrf 0.715 against blind_grep 0.616, difference +0.0989 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_learned_rerank 0.63 against blind_grep 0.616, difference +0.0143 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: blind_grep 0.616 against hub_lsi 0.607, difference +0.0093 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: blind_grep 0.616 against hub_per_file_symbols 0.43, difference +0.187 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: blind_grep 0.348 against hybrid_union 0.282, difference +0.066 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: blind_grep 0.616 against idf_docstrings 0.503, difference +0.113 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: blind_grep 0.616 against solutions_and_problems_with_links 0.417, difference +0.199 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: blind_grep 0.616 against vector_bge_small 0.375, difference +0.241 on the point estimate; no case counts or per-case rows allow a test",
-   "p": null,
+   "detail": "hub_abstaining_hybrid is ahead of blind_grep, but not by enough to expect the same on other cases (0.645 against 0.616; two-sided sign-flip test on the scores of each case (100,000 random flips), p=1, 161 of 185 cases disagree; p=0.469 before the correction for 14 rivals); more cases would settle it; blind_grep is ahead of hub_abstaining_learned, but not by enough to expect the same on other cases (0.616 against 0.576; two-sided sign-flip test on the scores of each case (100,000 random flips), p=1, 166 of 185 cases disagree; p=0.277 before the correction for 14 rivals); hub_bm25_body is ahead of blind_grep, but not by enough to expect the same on other cases (0.66 against 0.616; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.885, 121 of 185 cases disagree; p=0.147 before the correction for 14 rivals); more cases would settle it; hub_bm25_fielded is ahead of blind_grep, but not by enough to expect the same on other cases (0.691 against 0.616; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.191, 132 of 185 cases disagree; p=0.0273 before the correction for 14 rivals); more cases would settle it; blind_grep is ahead of hub_bm25_whole_files, but not by enough to expect the same on other cases (0.616 against 0.528; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.119, 137 of 185 cases disagree; p=0.0149 before the correction for 14 rivals); hub_dense_bge_small is ahead of blind_grep, but not by enough to expect the same on other cases (0.66 against 0.616; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.936, 130 of 185 cases disagree; p=0.187 before the correction for 14 rivals); more cases would settle it; no verdict between hub_feature_rerank and blind_grep: of blind_grep, the score isn't known: an earlier version worked it out on the averages of the run, [balance.context_selection] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run context_selection --impl blind_grep --record`; no verdict between hub_feature_rerank_no_priors and blind_grep: of blind_grep, the score isn't known: an earlier version worked it out on the averages of the run, [balance.context_selection] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run context_selection --impl blind_grep --record`; blind_grep is better than hub_folder_cards (0.616 against 0.348; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.00014, 185 of 185 cases disagree; p=1e-05 before the correction for 14 rivals; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says); hub_hybrid_rrf is ahead of blind_grep, but not by enough to expect the same on other cases (0.715 against 0.616; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.0439, 174 of 185 cases disagree; p=0.00488 before the correction for 14 rivals; a first look needs p below 0.0304); more cases would settle it; hub_learned_rerank is ahead of blind_grep, but not by enough to expect the same on other cases (0.632 against 0.616; two-sided sign-flip test on the scores of each case (100,000 random flips), p=1, 153 of 185 cases disagree; p=0.608 before the correction for 14 rivals); more cases would settle it; blind_grep is ahead of hub_lsi, but not by enough to expect the same on other cases (0.616 against 0.608; two-sided sign-flip test on the scores of each case (100,000 random flips), p=1, 120 of 185 cases disagree; p=0.811 before the correction for 14 rivals); blind_grep is better than hub_per_file_symbols (0.616 against 0.43; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.00022, 185 of 185 cases disagree; p=2e-05 before the correction for 14 rivals; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says); no verdict between hybrid_union and blind_grep: of blind_grep, the score isn't known: an earlier version worked it out on the averages of the run, [balance.context_selection] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run context_selection --impl blind_grep --record`; blind_grep is better than idf_docstrings (0.616 against 0.503; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.0132, 185 of 185 cases disagree; p=0.00132 before the correction for 14 rivals; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says); blind_grep is better than solutions_and_problems_with_links (0.616 against 0.422; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.00014, 185 of 185 cases disagree; p=1e-05 before the correction for 14 rivals; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says); blind_grep is better than vector_bge_small (0.616 against 0.375; two-sided sign-flip test on the scores of each case (100,000 random flips), p=0.00014, 184 of 185 cases disagree; p=1e-05 before the correction for 14 rivals; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says)",
+   "p": 0.00014,
    "verdict": "LOSS"
   },
   "modules": {
@@ -773,9 +774,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "slice-and-writeback",
   "evidence": {
-   "detail": "beaten by single_attempt: best guess, not yet significant: single_attempt 0.907 against slice_and_writeback 0.905, difference +0.0021 on the point estimate; no case counts or per-case rows allow a test",
+   "detail": "no verdict between single_attempt and slice_and_writeback: of single_attempt, the score isn't known: an earlier version worked it out on the averages of the run, [balance.task_replay] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run task_replay --impl single_attempt --record`",
    "p": null,
-   "verdict": "LOSS"
+   "verdict": "UNMEASURED"
   },
   "modules": {
    "generic-doctrine": "quest_ai_runner.intelligence.critical_thinking.goal_iteration",
@@ -787,9 +788,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "claude_login",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result",
+   "detail": "no rival implementation was measured on the same cases",
    "p": null,
-   "verdict": "WIN"
+   "verdict": "UNMEASURED"
   },
   "modules": {
    "claude_login": "quest_ai_runner.world.tools.web_search.web_search_backends",
@@ -799,9 +800,9 @@
  "send-model-calls-through-one-path": {
   "default": "model_plumbing",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result",
+   "detail": "no rival implementation was measured on the same cases",
    "p": null,
-   "verdict": "WIN"
+   "verdict": "UNMEASURED"
   },
   "modules": {
    "pricing": "quest_ai_runner.world.model_plumbing.spend.pricing",
@@ -814,9 +815,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "stream",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result",
+   "detail": "no rival implementation was measured on the same cases",
    "p": null,
-   "verdict": "WIN"
+   "verdict": "UNMEASURED"
   },
   "modules": {
    "milestone": "quest_ai_runner.consciousness.terminal.adapters_sinks",
@@ -827,7 +828,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "",
   "evidence": {
-   "detail": "beaten by digest_probe: best guess, not yet significant: digest_probe leads live_model (digest_probe 1 (95% 0.81 to 1.00) against live_model 0.875 (95% 0.64 to 0.97), difference +0.125; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.484, digest_probe passed 16 of 16, live_model 14 of 16); more cases would settle it; live_model is better than no_overseer (live_model 0.875 (95% 0.64 to 0.97) against no_overseer 0.375 (95% 0.18 to 0.61), difference +0.5; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.0183, no_overseer passed 6 of 16, live_model 14 of 16)",
+   "detail": "digest_probe is ahead of live_model, but not by enough to expect the same on other cases (1 against 0.875; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.484, digest_probe passed 16 of 16, live_model 14 of 16); more cases would settle it; live_model is better than no_overseer (0.875 against 0.375; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.0183, no_overseer passed 6 of 16, live_model 14 of 16; p=0.00915 before the correction for 2 rivals)",
    "p": 0.018294,
    "verdict": "LOSS"
   },
@@ -835,11 +836,18 @@
    "no_overseer": "quest_ai_runner.body.configuration.orchestrator_types"
   }
  },
+ "specify-what-work-settles": {
+  "applies": "@esoi/evolve-python-code",
+  "default": "chat_on_a_quest",
+  "modules": {
+   "chat_on_a_quest": "quest_ai_runner.consciousness.request_intake.chat_specifications"
+  }
+ },
  "store-and-find-cards": {
   "applies": "@esoi/evolve-python-code",
   "default": "quest-api-cards",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (0.833 against 0.667 of mtime_size)",
+   "detail": "store_sha256 is ahead of mtime_size, but not by enough to expect the same on other cases (0.833 against 0.667; two-sided exact McNemar test, p=1, 1 of 6 cases disagree, counting the newest of up to 2 runs of a case)",
    "p": 1.0,
    "verdict": "WIN"
   },
@@ -854,9 +862,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "file",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result",
+   "detail": "no rival implementation was measured on the same cases",
    "p": null,
-   "verdict": "WIN"
+   "verdict": "UNMEASURED"
   },
   "modules": {
    "file": "quest_ai_runner.intelligence.subconscious.intuition.anticipation_store"
@@ -878,7 +886,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "critical_thinking",
   "evidence": {
-   "detail": "beaten by every_request_measured: best guess, not yet significant: every_request_measured leads critical_thinking (every_request_measured 0.583 (95% 0.32 to 0.81) against critical_thinking 0.333 (95% 0.14 to 0.61), difference +0.25; two-sided exact McNemar test, Holm-adjusted p=0.75, 5 of 12 cases disagree); more cases would settle it; critical_thinking leads instruction_only (critical_thinking 0.4 (95% 0.17 to 0.69) against instruction_only 0.2 (95% 0.06 to 0.51), difference +0.2; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.75, instruction_only passed 2 of 10, critical_thinking 4 of 10)",
+   "detail": "every_request_measured is ahead of critical_thinking, but not by enough to expect the same on other cases (0.583 against 0.333; two-sided exact McNemar test, p=0.75, 5 of 12 cases disagree; p=0.375 before the correction for 2 rivals); more cases would settle it; critical_thinking is ahead of instruction_only, but not by enough to expect the same on other cases (0.4 against 0.2; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=0.75, instruction_only passed 2 of 10, critical_thinking 4 of 10; p=0.628 before the correction for 2 rivals)",
    "p": 0.75,
    "verdict": "LOSS"
   },
@@ -891,7 +899,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "capped_model_draft",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (1 against 0.9 of capped_model_draft_fast)",
+   "detail": "capped_model_draft is ahead of ask_owner, but not by enough to expect the same on other cases (1 against 0.4; two-sided exact McNemar test, p=0.0625, 6 of 10 cases disagree, counting the newest of up to 2 runs of a case; p=0.0312 before the correction for 2 rivals; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says); capped_model_draft is ahead of capped_model_draft_fast, but not by enough to expect the same on other cases (1 against 0.9; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), p=1, capped_model_draft_fast passed 9 of 10, capped_model_draft 10 of 10; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says)",
    "p": 0.0625,
    "verdict": "WIN"
   },
@@ -910,7 +918,7 @@
   "applies": "@esoi/evolve-python-code",
   "default": "integrity",
   "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result (0.765 against 0.588 of keep_current)",
+   "detail": "structure_library is ahead of keep_current, but not by enough to expect the same on other cases (0.765 against 0.588; two-sided exact McNemar test, p=0.549, 11 of 17 cases disagree, counting the newest of up to 2 runs of a case; the cases grew since the two were first compared, and whoever looks after each addition and stops at a good moment is misled more often than p says)",
    "p": 0.548828,
    "verdict": "WIN"
   },

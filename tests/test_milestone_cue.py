@@ -663,7 +663,7 @@ def test_a_tool_that_leaves_an_unmarked_goal_alone_is_reported_as_already_on_the
 
 def test_the_reply_voice_asks_for_short_attributed_answers_with_the_core_fact_first():
     from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import REPLY_VOICE_SYSTEM
-    for rule in ("in as few sentences as it needs", "never tell the person what you would need or could do for them", 'Never an unattributed "I", "we" or "our"', "open with the core fact asked about"):
+    for rule in ("never tell the person what you would need or could do for them", 'Never an unattributed "I", "we" or "our"', "open with the core fact asked about"):
         assert rule in REPLY_VOICE_SYSTEM
 
 

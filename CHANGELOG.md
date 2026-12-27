@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.32] - 2026-12-26
+
 - `Models.second` names the model that reads a weighty reply over once (the worker's own unless given), so the one who writes and the one who reads can differ.
 - Something new proposed in a quest with regular days is no longer handed back because its day is none of them; a goal that is moved off them still is.
 - A second answer suggested to the same question takes the place of the first on the card, so nobody has to clear up between the two.

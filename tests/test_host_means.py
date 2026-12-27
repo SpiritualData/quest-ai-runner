@@ -46,7 +46,7 @@ def test_a_routed_provider_answers_tool_calls_through_its_routing():
             return call(vendor, "chosen")
 
     provider = TurnVendor(Routed())
-    assert provider.tool_turn([], model="fast").text == "routed" and provider.tokens_in == 7 and provider.provider.call_count == 1
+    assert provider.tool_turn([], model="fast", system="s").text == "routed" and provider.tokens_in == 7 and provider.provider.call_count == 1
 
 
 def test_the_documentation_is_read_through_the_account_and_a_failed_read_says_so():

@@ -558,7 +558,9 @@ def test_poller_quest_folder_sync_failure_never_breaks_the_task():
     from quest_ai_runner.body.configuration.config import RunnerConfig
     from quest_ai_runner.consciousness.request_intake.poller import Poller
 
-    from .conftest import StubProvider, StubRetrieval
+    from .conftest import StubRetrieval
+    from .test_chat_turn import says
+    from .test_host_means import Scripted
 
     class BoomClient(MockQuestFolderClient):
         def get_my_quest(self, quest_id):
@@ -569,7 +571,7 @@ def test_poller_quest_folder_sync_failure_never_breaks_the_task():
     cfg = RunnerConfig(
         quest_base_url="http://x", quest_api_key="qsk_test",
         retrieval=StubRetrieval({"README.md": "fact"}),
-        model_provider=StubProvider(decisions=[{"action": "answer", "rationale": "ok"}]),
+        model_provider=Scripted(says("ok")),
         quest_folder_map={QUEST_ID: "/tmp/does-not-matter"},
     )
     poller = Poller(cfg, state_path=None, client=client)
