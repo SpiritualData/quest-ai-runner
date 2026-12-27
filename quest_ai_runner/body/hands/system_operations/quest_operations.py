@@ -269,6 +269,8 @@ class QuestOperations(SystemOperating):
         if leaves and moved not in self.told_of_a_clash:
             self.told_of_a_clash.add(moved)
             return Receipt(name, "refused", effect, why=f"it belongs to a quest with regular days ({leaves}), and that day is none of them. Choose the next of them that has room. If it is no such regular thing, comes on top of them, or they named the day, call it again as it is")
+        if name == "suggest_answer":      # a second thought about a question takes the place of the first: a card never holds two answers to one
+            self.waiting[:] = [w for w in self.waiting if w.operation != name or w.inputs.get("question_id") != kept.get("question_id")]
         self.waiting.append(Waiting(name, kept, quest_id, sentence))
         return Receipt(name, "waiting", effect, why=f"{sentence} Nothing changes until you say yes.")
 

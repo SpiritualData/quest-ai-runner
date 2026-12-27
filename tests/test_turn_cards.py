@@ -386,6 +386,9 @@ def test_an_answer_the_ai_suggests_waits_on_the_card_and_what_they_said_of_thems
     held = system.hold("suggest_answer", {"question_id": "ab12", "question": "Which debt first?", "answer": "The 24% card"}, PERSON)
     assert held.state == "waiting" and "The 24% card" in held.why and "ab12" not in held.why and ran == []
     assert system.hold("remember_preference", {"text": "Short", "about": "replies"}, PERSON).state == "done" and ran == ["remember_preference"]
+    system.hold("suggest_answer", {"question_id": "ab12", "question": "Which debt first?", "answer": "The smallest card"}, PERSON)
+    system.hold("suggest_answer", {"question_id": "cd34", "question": "Which day?", "answer": "Friday"}, PERSON)
+    assert [w.inputs["answer"] for w in system.waiting] == ["The smallest card", "Friday"]      # a second thought takes the place of the first
     assert Names().show("days", ["Mon", "Thu"]) == "Mon, Thu"
 
 
