@@ -81,6 +81,8 @@ ALSO = "also"
 EDITED = "edited"
 #: Whether the reply says more than the change on its card does.
 TOLD = "told"
+#: The key under which a record holds what each input it changes held before, by input name, so a saved card still says it.
+WAS = "was"
 #: Between the number of a change and the name of its input, on a card that holds several changes.
 PART = "."
 
@@ -100,9 +102,22 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
         number, several, _ = parameter["name"].partition(PART)
         if several:      # the screen sets the values of each change apart
             parameter["group"] = number
+    told_before(record, view["parameters"], kit)
     second = same_day({p["name"]: (p["type"], p["value"]) for p in view["parameters"]})
     view["parameters"] = [p for p in view["parameters"] if p["name"] not in second]      # one day held under two names is shown once, as the day
     return {**view, **({KEPT: kept, "said": said} if kept else {}), **({TOLD: True} if record.get(TOLD) else {}), **also}
+
+
+def told_before(record: Mapping[str, Any], parameters: List[Dict[str, Any]], kit: "Kit") -> None:
+    """Give each parameter that changed something its earlier value, read the way its new one is (``was``)."""
+    was = record.get(WAS) or {}
+    if not was:
+        return
+    then = {**record, "state": "awaiting_approval", "arguments": {name: {"value": value} for name, value in was.items()}}
+    shown = {p["name"]: p["display"] for p in practiced_view(then, kit.show)["parameters"]}
+    for parameter in parameters:
+        if shown.get(parameter["name"]):
+            parameter[WAS] = shown[parameter["name"]]
 
 
 def same_day(held: Mapping[str, Any]) -> Dict[str, str]:
@@ -123,8 +138,8 @@ def with_same_day(record: Mapping[str, Any], parameters: Mapping[str, Any]) -> D
 
 
 def with_also(record: Mapping[str, Any], became: Mapping[str, Any]) -> Dict[str, Any]:
-    """``became`` still holding what the same reply had changed at once, and that it told more than its card: running or dropping the card changes nothing about either."""
-    return {**became, **{key: record[key] for key in (ALSO, TOLD) if record.get(key)}}
+    """``became`` still holding what the same reply had changed at once, and that it told more than its card: running or dropping the card changes nothing about either. What stood before stays too: it is what the person saw and said yes to."""
+    return {**became, **{key: record[key] for key in (ALSO, TOLD, WAS) if record.get(key)}}
 
 
 def with_edits(record: Mapping[str, Any], became: Mapping[str, Any], parameters: Mapping[str, Any], show: Callable[[str, Any], Optional[str]]) -> Dict[str, Any]:
@@ -161,9 +176,13 @@ def run_waiting(record: Mapping[str, Any], parameters: Mapping[str, Any], run_st
         return {"ok": False, "why": out["reply"], "missing": [], "done": out.get("steps") or [], "unfinished": True}
     finished(str(out.get("operation", "")), "direct")
     became, reply = with_edits(record, with_also(record, out["record"]), parameters, kit.show), out["reply"]
+    from quest_ai_runner.body.hands.system_operations.cards import gave_back, made_together, numbered, own_inputs      # it builds on this module
+    said = [gave_back({**step, "arguments": own_inputs(step.get("arguments") or {}), "data": gave.get("data"), "before": gave.get("before")})
+            for step, gave in zip(record.get("proposed_steps") or (), ran)]
+    was = {**numbered(said), **(record.get(WAS) or {})}
     if int(record.get("items") or 1) > 1:
-        from quest_ai_runner.body.hands.system_operations.cards import made_together      # it builds on this module
         became, reply = made_together(became, ran), " ".join(str(one.get("text") or "") for one in ran).strip()
+    became = {**became, **({WAS: was} if was else {})}
     return {"ok": True, "reply": reply, "record": became, "view": view_of(became, run_step, kit.names), "model_calls": out.get("model_calls", 0)}
 
 

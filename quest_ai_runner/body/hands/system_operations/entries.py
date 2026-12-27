@@ -57,6 +57,7 @@ class Turn:
     waits: Tuple[str, ...] = ()                                  # what earlier replies proposed and still waits for a yes on its card
     noted: set = field(default_factory=set)                      # the quests whose newest notes were given beside another read
     made: list = field(default_factory=list)                     # (operation, inputs, result data, quest id, before) of each change made
+    stood: dict = field(default_factory=dict)                    # goal id -> what it held before its change, by input name, for the card
 
 
 @dataclass(frozen=True)

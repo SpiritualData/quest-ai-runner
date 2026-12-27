@@ -10,6 +10,7 @@ from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tupl
 
 from hubofhubs.api import Receipt
 
+from quest_ai_runner.body.hands.system_operations.held_values import GOAL_FIELDS, gave_back, standing
 from quest_ai_runner.body.muscle_memory.argument_provenance import source_of
 from quest_ai_runner.body.muscle_memory.operation_actions import fields_for
 from quest_ai_runner.body.muscle_memory.practiced_actions import ALSO, EDITED, KEPT, PART, view_of
@@ -110,10 +111,6 @@ def filled(template: Mapping[str, Any], space: Mapping[str, Any]) -> Optional[Di
     return out
 
 
-#: Inputs of a goal change and the field of a goal that holds what each replaces.
-GOAL_FIELDS = {"due_date": "scheduled_date", "start_time": "scheduled_start", "duration_minutes": "scheduled_duration", "title": "title", "description": "description"}
-
-
 def rows_of(found: Any) -> List[Mapping[str, Any]]:
     return [goal for group in (found or {}).get("period_groups") or () for goal in group.get("goals") or ()] if isinstance(found, Mapping) else []
 
@@ -169,7 +166,12 @@ def back_of_step(step: Mapping[str, Any]) -> List[Dict[str, Any]]:
     return take_back_of(str(step.get("call")), step.get("arguments") or {}, step.get("data"), step.get("before"))
 
 
-def done_record(made: Sequence[tuple], words: str, spec_of, subject: str = "") -> Dict[str, Any]:
+def numbered(values: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """The values of each change of a card under the names its inputs carry there (``arguments_of``)."""
+    return {(f"{number}{PART}" if len(values) > 1 else "") + name: value for number, held in enumerate(values, 1) for name, value in held.items()}
+
+
+def done_record(made: Sequence[tuple], words: str, spec_of, subject: str = "", stood: Optional[Mapping[str, Mapping[str, Any]]] = None) -> Dict[str, Any]:
     """The record of the changes just made, with what takes all of them back."""
     made = [(*change, "")[:6] for change in made]      # the sentence of the change is last, where one is kept
     record = record_of("done", [(operation, inputs) for operation, inputs, *_ in made], words, spec_of, subject)
@@ -183,7 +185,8 @@ def done_record(made: Sequence[tuple], words: str, spec_of, subject: str = "") -
         declared["undo"] = {"template": "Undone.", "steps": [step for back in reversed(backs) for step in back]}
     if len(made) > 1:
         declared.pop("correct", None)
-    return {**record, "declared": declared}
+    was = numbered([{**gave_back(step), **((stood or {}).get(str((step["arguments"] or {}).get("goal_id") or "")) or {})} for step in record["steps"]])
+    return {**record, "declared": declared, **({"was": was} if was else {})}
 
 
 def made_together(record: Mapping[str, Any], ran: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
@@ -206,12 +209,15 @@ def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
         record = record_of("awaiting_approval", changes, chat.words, spec_of, chat.subject)
         out["sentence"] = " ".join(w.sentence for w in system.waiting)
         if system.turn.made:      # what was changed at once stays seen, and can be taken back, beside the card
-            record[ALSO] = done_record(system.turn.made, chat.words, spec_of, chat.subject)
+            record[ALSO] = done_record(system.turn.made, chat.words, spec_of, chat.subject, system.turn.stood)
+        was = numbered([standing(means.client_factory, operation, inputs, str(inputs.get("quest_id") or "")) for operation, inputs in changes])
+        if was:
+            record["was"] = was
     elif (undone := taken_back_record(chat.conversation, system.turn.made)) is not None:      # the earlier card says so; no second card
         entry, record = undone
         return {"practiced_target": {"record": record, "view": view_of(record, run_step), "message_id": str(entry.get("id") or "")}}
     elif system.turn.made:
-        record = done_record(system.turn.made, chat.words, spec_of, chat.subject)
+        record = done_record(system.turn.made, chat.words, spec_of, chat.subject, system.turn.stood)
     if record is None:
         return out
     return {**out, "practiced": view_of(record, run_step), "practiced_record": record}

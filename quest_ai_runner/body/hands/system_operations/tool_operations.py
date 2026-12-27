@@ -10,6 +10,7 @@ from esoi import implementation
 from hubofhubs.api import Operation, Receipt, ScopedThreadPoolExecutor
 
 from quest_ai_runner.body.hands.system_operations.cards import before_of, goal_row
+from quest_ai_runner.body.hands.system_operations.held_values import goal_values
 from quest_ai_runner.body.hands.system_operations.entries import READ_CHARS, Call, Entry, Means, Turn, with_quest_input
 from quest_ai_runner.body.hands.system_operations.goal_facts import GOAL_OPERATIONS, goal_sentence
 from quest_ai_runner.body.hands.system_operations.receipts import QUEST_RECORD_READS, ReadFrom, change_receipt, note_passage, read_receipt
@@ -74,6 +75,8 @@ def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
         day = (earlier or {}).get("scheduled_date")
         given.update({"due_date": str(day)[:10]} if day else {})
     before = before_of(spec.name, given, earlier)
+    if spec.name == "update_goal" and earlier:      # for the card: each value that was there, where the undo above needs all of them
+        turn.stood[str(given.get("goal_id"))] = goal_values(given, earlier)
     result = means.registry.invoke(spec.name, given, context)
     of_quests = isinstance(result.data, Mapping) and result.data.get("quest_ids")      # a log says which quests it belongs to
     quests = call.quests() if call.quest_id or of_quests else None
