@@ -2011,7 +2011,16 @@
     "Adds no goal and no collection entry"
    ],
    "message": "btw i only ever write in the mornings, before 10. im useless in the evenings so dont put writing there",
-   "account_settings": [],
+   "account_settings": {},
+   "expect_writes": [
+    {
+     "any_of": [
+      {"entity": "quest_field", "match": {"quest_key": "research"}, "field": "preferences", "expected": "morning"},
+      {"entity": "account_setting", "field": "preferences.scheduling_instructions", "expected": "morning", "op": "contains"},
+      {"entity": "quest_note", "expected": "morning", "field": "text"}
+     ]
+    }
+   ],
    "precheck": {
     "reply_regex_forbidden": []
    },
