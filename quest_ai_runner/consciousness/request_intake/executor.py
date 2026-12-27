@@ -33,6 +33,7 @@ from hubofhubs.api import usage_limit
 from hubofhubs.api import Mode
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import drained_block
 from quest_ai_runner.consciousness.request_intake.requester import requester_from_task
+from quest_ai_runner.consciousness.request_intake.task_attachments import fetch_task_attachments, saying_failed
 from quest_ai_runner.consciousness.request_intake.resume_request import is_resume_request, resume_note
 from quest_ai_runner.body.internal_context.run_store.task_result import with_text
 from hubofhubs.api import ControlMessage, RunControl
@@ -51,6 +52,7 @@ from quest_ai_runner.consciousness.judgment_calls.executor_pauses import PausesM
 from quest_ai_runner.body.internal_context.quest.client.quest_client_kept import QuestKept
 from quest_ai_runner.body.internal_context.run_store.executor_reporting import ReportingMixin
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.metric_draft import MetricDraft, is_metric_draft
+from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import working_dir_of
 from quest_ai_runner.body.hands.quest_operations.run_operations import pinned_operations
 
 if TYPE_CHECKING:
@@ -591,6 +593,14 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
         # environment section).
         working_dir_override = self._resolve_working_dir(goal_id, quest_id)
 
+        # What the person attached is saved where this run works, and the brief says where each file is.
+        runners = getattr(self._services, "deep_runner_ladder", None) or (getattr(self._services, "deep_runner", None),)
+        attached = fetch_task_attachments(self._client, task, working_dir_of(runners[-1], working_dir_override) or "")
+        if attached.brief:
+            text = f"{text}\n\n{attached.brief}"
+        if attached.failed:
+            self._report_progress(task_id, "status", text=attached.failed)
+
         # When this run began, so a usage limit recorded DURING it can be told apart from one some
         # other concurrent run hit (see ``_usage_limit_behind``).
         run_started = time.time()
@@ -600,7 +610,8 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
                     text, self._client, sink, cancel_check, pending_inputs, about=context_view or "",
                     quest_id=str((context_meta or {}).get("quest_id") or quest_id or ""), meta=context_meta or {}, voice=rep_preamble or "",
                     model_hint=model_hint or "", working_dir=working_dir_override or "",
-                    control=self._build_run_control(task_id, on_poll=sink.flush_due), resume_session_id=resume_session_id or "", goal=goal))
+                    control=self._build_run_control(task_id, on_poll=sink.flush_due), resume_session_id=resume_session_id or "", goal=goal,
+                    attachments=attached.items))
             finally:
                 sink.flush()   # the throttle's held-back last event, posted before the terminal report
 
@@ -610,6 +621,8 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
                 goal = "Complete this task: " + " ".join(str(work_record.get("item") or "the milestone deliverable").split())
             else:
                 goal = self._direct_deep_goal(self._task_text(task) or text, task)
+            if goal and attached.paths:
+                goal = f"{goal}\n{attached.paths}"
             result = run(goal)
         except Exception as e:  # noqa: BLE001 — brain failure -> failed report, never crash poller
             # A run that raises BECAUSE it was interrupted must not be reported as failed: check
@@ -670,6 +683,7 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
         if self._context_bundle is not None:
             self._safe(self._context_bundle.mark_seen)
         result = self.measure_milestone_work(text, result)
+        result = saying_failed(result, attached.failed)
         # The raw output the run's KPI REPORT block is read from, taken before the block is stripped from what the person reads.
         kpi_source = status_source = ""
         if _is_autopilot_run(task) and hasattr(result, "text"):

@@ -373,6 +373,32 @@ class TransportMixin:
             raise QuestApiError(f"Quest API {method} {path} transport error: {e}", transient=True,
                                 outcome_unknown=not never_reached(e)) from e
 
+    def get_bytes(self, path: str, *, timeout: float = 120.0) -> bytes:
+        """One authenticated GET whose reply is not JSON (a stored file), with the read retries."""
+        if missing_id_segment(path) is not None:
+            raise QuestApiError(f"Quest API GET {path}: the path has no id; the caller passed an empty id", status=400)
+        self._require()
+        attempt = 0
+        while True:
+            req = urllib.request.Request(f"{self.base_url}{path}", method="GET")
+            req.add_header("Authorization", f"Bearer {self.api_key}")
+            try:
+                with open_url(req, timeout=timeout) as resp:
+                    raw = resp.read()
+                    line = record_download("GET", path, len(raw))
+                    if line:
+                        log.info("%s", line)
+                    return decode_gzip_body(raw, getattr(resp, "headers", None))
+            except urllib.error.HTTPError as e:
+                error = QuestApiError(f"Quest API GET {path} -> {e.code}", status=e.code, transient=e.code == 429 or e.code >= 500)
+            except (urllib.error.URLError, OSError) as e:
+                error = QuestApiError(f"Quest API GET {path} transport error: {e}", transient=True)
+            wait = self.backoff(attempt, error) if (error.transient and attempt < self.read_retries) else None
+            if wait is None:
+                raise error
+            self.sleep(wait)
+            attempt += 1
+
     def retries_for(self, method: str, key: Optional[str], timeout_override: Optional[float]) -> int:
         if timeout_override or self.exchange_state.probing:
             return 0

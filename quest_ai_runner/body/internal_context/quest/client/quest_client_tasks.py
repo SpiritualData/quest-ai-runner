@@ -4,6 +4,7 @@ A mixin of ``QuestClient`` (see ``quest_client.py``): methods only, state lives 
 """
 from __future__ import annotations
 
+import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional, Sequence
 from datetime import datetime, timezone
@@ -186,6 +187,10 @@ class TasksMixin:
         except (QuestApiError, QuestNotConfigured) as e:
             log.info("wait_for_interactive unavailable (%s) -- the fast lane will retry", e)
             return None
+
+    def download_attachment(self, attachment_id: str) -> bytes:
+        """The raw bytes of a file attached to a task (GET /api/quest-ai/attachments/{id}). Raises ``QuestApiError`` when they cannot be had."""
+        return self.get_bytes(f"/api/quest-ai/attachments/{urllib.parse.quote(str(attachment_id), safe='')}")
 
     def get_task(self, task_id: str, *, slim: bool = True) -> Dict[str, Any]:
         """GET one task. By default only its control fields (status, cancel/pause flags, dates):

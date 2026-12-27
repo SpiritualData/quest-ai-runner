@@ -17,6 +17,7 @@ from quest_ai_runner.body.hands.system_operations.lean import LeanOperations
 from quest_ai_runner.body.hands.system_operations.quest_operations import QuestOperations
 from quest_ai_runner.body.hands.system_operations.task_operations import WORKER, TaskOperations
 from quest_ai_runner.body.internal_context.run_store.task_result import ANSWER, CANCELLED, CONFIRM, DEEP, TaskResult
+from quest_ai_runner.consciousness.request_intake.chat_attachments import WithAttachments, looking_with, reading_first
 from quest_ai_runner.consciousness.request_intake.chat_specifications import specified_for
 from quest_ai_runner.consciousness.request_intake.chat_events import note_rewrites
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models, tokens_of
@@ -42,6 +43,7 @@ class QueuedTask:
     hand_first: str = ""
     private_roots: Tuple[str, ...] = ()
     folder: str = ""                     # the folder the worker starts in
+    attachments: Tuple[Mapping[str, Any], ...] = ()     # read before anything is decided, so an answer made without the worker has seen them
 
 
 def handing_to_worker(parts: Parts, goal: str, words: str) -> Parts:
@@ -85,6 +87,10 @@ def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, wor
                                           models.checker))
     if task.hand_first and worker.able:
         parts = handing_to_worker(parts, task.hand_first, task.brief)
+    if task.attachments:
+        look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
+        system = WithAttachments(system, task.attachments, look)
+        parts = reading_first(parts, task.attachments, limits.steps_at_once)
     asked = Asked(task.brief, person=task.person, subject=task.quest_id, about=task.about, now=task.now)
     used = tokens_of(models.vendor)
 

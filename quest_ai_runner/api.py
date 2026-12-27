@@ -16,6 +16,7 @@ from quest_ai_runner.self.assembler.resolve import names, register, resolve
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.poller import Poller
 from quest_ai_runner.consciousness.request_intake.async_bridge import run_coro_sync, run_detached
+from quest_ai_runner.consciousness.request_intake.chat_attachments import looking_with, read_item
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, Models, answer_chat
 from quest_ai_runner.body.hands.system_operations.entries import Held
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, carry_out_approved
@@ -231,6 +232,8 @@ __all__ = [
     "Means",
     "Models",
     "answer_chat",
+    "looking_with",
+    "read_item",
     "InMemoryInbox",
     "JUDGE_WINDOW",
     "KIND_CONTEXT",
