@@ -113,6 +113,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_ESOI_CONFIG` | Folder of the ESOI project (the one holding esoi.toml) the ESOI next adapter reads acts from and answers in. | `intelligence/higher_mind/objectives/esoi_next.py` | `docs/how-to/esoi-next-decision-requests.md` |
 | `QAR_ESOI_PYTHONPATH` | Import path put first on PYTHONPATH when the ESOI next adapter runs ESOI, for a deployment that uses an ESOI checkout instead of the installed package. | `intelligence/higher_mind/objectives/esoi_next.py` | `docs/how-to/esoi-next-decision-requests.md` |
 | `QAR_EXCLUDED_MODELS` |  | `world/model_plumbing/vendor_model_caller/providers.py` | `docs/how-to/writing-a-consumer.md` |
+| `QAR_KEEP_LONG_RUNS` |  | `body/configuration/cli_config.py` | `consciousness/request_intake/kept_run.py` |
 | `QAR_EXPLAIN_ANSWER` |  | `body/configuration/cli_config.py` | `docs/explanation/answer-explanation.md` |
 | `QAR_EXPLAIN_TIER` |  | `body/configuration/cli_config.py` | `docs/explanation/answer-explanation.md` |
 | `QAR_FALLBACK_MODELS` | Ordered, comma separated model ids the router asks next, on any vendor, when a model has no credit, is over quota, times out or is down. Unset: one model per other configured vendor. | `world/model_plumbing/vendor_model_caller/providers.py` | - |

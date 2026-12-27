@@ -167,3 +167,5 @@ class OrchestratorConfig:
     # delayed by it. Ineligible turns (plain small talk) emit nothing, so a consumer's toggle
     # simply does not appear. Env: QAR_EXPLAIN_ANSWER ("1"/"true" enables).
     explain_answer: bool = False
+    # A long run from a terminal or a channel is kept in Quest as an ended AI task (see consciousness/request_intake/kept_run.py). Env: QAR_KEEP_LONG_RUNS ("0" turns it off).
+    keep_long_runs: bool = True

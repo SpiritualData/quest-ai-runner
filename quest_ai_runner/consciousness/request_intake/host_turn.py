@@ -7,6 +7,7 @@ from __future__ import annotations
 import contextvars
 import queue
 import threading
+import time
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
@@ -14,6 +15,7 @@ from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Seque
 from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_EXPLANATION, EVENT_INTENT, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Limits
 
 from quest_ai_runner.body.configuration.runtime_settings import core_settings
+from quest_ai_runner.consciousness.request_intake import kept_run
 from quest_ai_runner.consciousness.request_intake.chat_events import stands_beside
 from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORM, NORMAL
 from quest_ai_runner.consciousness.request_intake.chat_turn import CHAT_LIMITS, Chat, answer_chat
@@ -129,6 +131,7 @@ class FlowBrain:
         self.brainstorming: set = set()
         self.asks = PendingAsks()
         self.stopped: Dict[Tuple[str, str], Tuple[str, str]] = {}      # a worker's unfinished goal and its session, by conversation and sender
+        self.chains: Dict[str, Tuple[str, str]] = {}      # by a run's session: the session and words its chain is kept under in Quest
 
     @classmethod
     def from_config(cls, cfg: Any, notify: Optional[Callable[[str], None]] = None) -> FlowBrain:
@@ -187,6 +190,7 @@ class FlowBrain:
 
         thread = threading.Thread(target=contextvars.copy_context().run, args=(answer,), name="qar-request", daemon=True)
         thread.start()
+        started = time.time()
         seen: List[Mapping[str, Any]] = []
         try:
             while (event := events.get()) is not finished:
@@ -206,6 +210,18 @@ class FlowBrain:
                 closed.set()
                 thread.join(CLOSE_WAIT_SECONDS)
             self.keep_unfinished(key, worker)
+            self.keep_in_quest(turn, worker, started)
+
+    def keep_in_quest(self, turn: HostTurn, worker: Optional[WatchedWorker], started: float) -> None:
+        """A long run is kept in Quest when its turn ends or is stopped, one task for a run and every "continue" of it."""
+        if not (worker and worker.results) or not getattr(self.cfg, "keep_long_runs", True):
+            return
+        newest = str(worker.results[-1].session_id or "")
+        session, words = self.chains.get(turn.resume_session_id) or (turn.resume_session_id or newest, turn.words)
+        record = kept_run.record_of(words, worker.results, session, self.wired.folder, started, time.time())
+        if newest:
+            self.chains[newest] = (session, words)
+        kept_run.keep(self.wired.means.client_factory, record)
 
     def keep_unfinished(self, key: Tuple[str, str], worker: Optional[WatchedWorker]) -> None:
         """What "continue" goes on with: the newest run that ended short of its goal and left a session."""

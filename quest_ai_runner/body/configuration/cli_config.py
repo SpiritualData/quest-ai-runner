@@ -644,6 +644,8 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         cfg.orchestrator.explain_answer = True
     elif _explain in ("0", "false", "off", "no"):
         cfg.orchestrator.explain_answer = False
+    if (os.getenv("QAR_KEEP_LONG_RUNS") or "").strip().lower() in ("0", "false", "off", "no"):
+        cfg.orchestrator.keep_long_runs = False
     _explain_tier = (os.getenv("QAR_EXPLAIN_TIER") or "").strip().lower()
     # QAR_LINK_GUARD / QAR_LINK_POLICY_FILE: the link guard (see hubofhubs.critique.link_guard) -- ON by
     # default, because a fabricated URL that reads perfectly is worse than no URL at all. "0"
