@@ -1175,6 +1175,8 @@ def teardown(keep_quests=False, decline_asks=False):
     no new approvals; everything else is deleted and verified either way."""
     assert_eval_identity("teardown")
     state = json.loads(STATE_PATH.read_text()) if STATE_PATH.exists() else fresh_state()
+    if STATE_PATH.exists():      # said before anything goes, so that a teardown cut off halfway (a full disk) is built again by the next run instead of being asked about with no logs
+        STATE_PATH.write_text(json.dumps({**state, "contents_built": False}, indent=1))
     report = []
 
     # Sweep by TAG too, so a half-built or orphaned world is still cleaned.
