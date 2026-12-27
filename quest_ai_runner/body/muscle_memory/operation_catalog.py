@@ -49,6 +49,7 @@ DECLARED: Mapping[str, Tuple[str, str]] = {
     "complete_goal": (WRITE_STATED, "the person names the goal to mark done"),
     "add_collection_entry": (WRITE_STATED, "the person states what to log, or which habit and day to tick"),
     "update_collection_entry": (WRITE_STATED, "the person states which entry and its new values"),
+    "remove_collection_entry": (WRITE_STATED, "the person states which entry goes; its undo puts it back whole"),
     "add_collection_field": (WRITE_STATED, "the person names the collection and the field"),
     "change_account_setting": (WRITE_STATED, "the person states the setting and its new value; only reversible settings are offered"),
     "create_scheduling_link": (WRITE_STATED, "what the person did not say (name, length, days, hours) gets Quest's own default, and the reply says which"),
@@ -336,6 +337,15 @@ TEXT: Mapping[str, Dict[str, Any]] = {
               "values": ("ALWAYS give it: an object of field name to the NEW value the person states, such as {\"Amount USD\": 135}, using the field names listed as "
                          "already known. Ticking an item off is its status field, such as {\"Status\": \"done\"}"),
               "where": ("object that picks the entry: field name to a value it holds now (such as {\"Item\": \"Packaging boxes\"}), "
+                        "and \"date\": \"YYYY-MM-DD\" when picked by its day")}),
+    "remove_collection_entry": entry(
+        "delete or remove one entry already logged in a collection, picked by its day or a value it holds; never a goal, a habit or a whole collection",
+        ["delete the domain cost from my expenses, it was refunded", "remove yesterday's run from my run log, I logged it twice", "take the Klein book off my reading list",
+         "that 45 dollar entry in my spending log was a mistake, delete it", "remove the interview with Priya from customer interviews",
+         "I logged the gym twice today, drop one from my habit", "pls delet the entry for monday in my sleep log", "the printer ink got returned, get rid of it in office costs"],
+        needs=["collections"],
+        args={"collection": "the collection's name in the person's words",
+              "where": ("object that picks the entry: field name to a value it holds (such as {\"Item\": \"Packaging boxes\"}), "
                         "and \"date\": \"YYYY-MM-DD\" when picked by its day")}),
     "add_collection_field": entry(
         "add a field, column or property to an existing collection, tracker, log, journal or habit",

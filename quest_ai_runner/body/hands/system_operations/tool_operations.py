@@ -22,8 +22,8 @@ log = logging.getLogger("quest-ai-runner.operations")
 #: What a tool that writes does, by the first word of its name. A writing tool that fits none changes something.
 EFFECT_OF_VERB = {"add": "adds", "create": "adds", "record": "adds", "remember": "adds", "propose": "adds", "delete": "removes",
                   "remove": "removes", "send": "sends"}
-#: The tools the verb alone would get wrong: work given to another worker, and a draft that goes outside once approved.
-EFFECT_OF_TOOL = {"create_task": "hands_on", "file_email_draft": "sends"}
+#: The tools the verb alone would get wrong: work given to another worker, a draft that goes outside once approved, and an entry taken out of a log, which its undo puts back whole.
+EFFECT_OF_TOOL = {"create_task": "hands_on", "file_email_draft": "sends", "remove_collection_entry": "changes"}
 #: Writes that go ahead with no quest.
 QUEST_OPTIONAL = frozenset(("create_decision", "remember_preference", "create_task"))
 

@@ -311,6 +311,8 @@ LEAN: Tuple[Lean, ...] = (
     lean("change_log_entry", "An entry already logged is corrected.", "changes", "update_collection_entry", required="collection",
          collection=text(), date=text("The entry's day."), where=record("Field name to a value it holds now."), values=record("Field name to new value."),
          status=one_of("done", "partly", "skipped")),
+    lean("remove_log_entry", "One entry of a log is deleted, with undo.", "changes", "remove_collection_entry", required="collection",
+         collection=text(), date=text("The entry's day."), where=record("Field name to a value it holds.")),
     lean("add_log_field", "A field is added to a log or tracker.", "adds", "add_collection_field", required="collection name",
          collection=text(), name=text(), type=text(), options=many(), rating_max=number()),
     lean("remove_log_field", "A field just added, still empty, is removed.", "removes", "remove_collection_field", required="collection field",

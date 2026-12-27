@@ -21,7 +21,7 @@ from quest_ai_runner.world.tools.tools import data_of, quest_credentials_present
 from quest_ai_runner.world.tools.tools_status import DONE_STATUSES, ToolStatus, status_of_error
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import QUEST_OPERATION_BUILDERS, quest_id_of
 from quest_ai_runner.body.hands.quest_operations.tools_quest_collections import (UNSAID, NAME_WRAPPERS, Unfit, pick, resolve_one, listed, is_habit, find_collection, number_of, guarded, read_collection_spec, add_collection_entry_spec, update_collection_entry_spec,
-    add_collection_field_spec, revert_collection_entry_spec, remove_collection_field_spec)
+    remove_collection_entry_spec, add_collection_field_spec, revert_collection_entry_spec, remove_collection_field_spec)
 
 # ---------------------------------------------------------------- account settings
 
@@ -885,7 +885,7 @@ def propose_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         mutates=True, workflow_step=False, origin="standard", keywords=("new", "quest", "create", "start"), timeout_seconds=60.0)
 
 
-QUEST_RECORD_SPECS = (read_collection_spec, add_collection_entry_spec, update_collection_entry_spec, add_collection_field_spec,
+QUEST_RECORD_SPECS = (read_collection_spec, add_collection_entry_spec, update_collection_entry_spec, remove_collection_entry_spec, add_collection_field_spec,
                       read_account_settings_spec, change_account_setting_spec,
                       read_scheduling_links_spec, create_scheduling_link_spec, update_scheduling_link_spec,
                       update_quest_settings_spec, update_quest_habit_spec, propose_quest_spec, remember_preference_spec)

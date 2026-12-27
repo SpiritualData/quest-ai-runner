@@ -212,6 +212,14 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
         "undo": {"for_each": "update_collection_entry", "requires": ["before.undo_mode"], "template": "Put the entry in {collection} back as it was.",
                  "steps": [{"call": "revert_collection_entry", "arguments": {"collection_id": "{collection_id}", "entry_id": "{entry_id}",
                                                                               "mode": "{before.undo_mode}", "restore": "{before.restore}"}}]}},
+    "remove_collection_entry": {
+        "title": "Remove an entry", "question": "Which entry should go?",
+        "fields": [{"name": "collection", "label": "Collection", "type": "text", "required": True}, {"name": "where", "label": "Which entry", "type": "text", "required": False, "default": {}},
+                   {"name": "date", "label": "Day", "type": "date", "required": False}],
+        "will": "I will remove the entry in {collection}[ for {date}][ with {where}].",
+        "undo": {"for_each": "remove_collection_entry", "requires": ["before.undo_mode"], "template": "Put the entry back in {collection}.",
+                 "steps": [{"call": "revert_collection_entry", "arguments": {"collection_id": "{collection_id}", "entry_id": "{entry_id}",
+                                                                              "mode": "{before.undo_mode}", "restore": "{before.restore}"}}]}},
     "add_collection_field": {
         "title": "Add a field", "question": "Which collection? What is the field called?",
         "fields": [{"name": "collection", "label": "Collection", "type": "text", "required": True}, {"name": "name", "label": "Field name", "type": "text", "required": True},
@@ -283,7 +291,7 @@ def decorate(entry: Dict[str, Any], spec: Any = None) -> Dict[str, Any]:
 
 # ---------------------------------------------------------------- what a change recorded before it changed
 
-RECORD_OPERATIONS = ("add_collection_entry", "update_collection_entry", "add_collection_field", "change_account_setting",
+RECORD_OPERATIONS = ("add_collection_entry", "update_collection_entry", "remove_collection_entry", "add_collection_field", "change_account_setting",
                      "create_scheduling_link", "update_scheduling_link", "update_quest_settings", "update_quest_habit",
                      "remember_preference", "update_quest_preferences", *(f"update_quest_{field}" for field in QUEST_TEXTS))
 #: A record cuts longer strings and lists than these, and a cut value put back would not be the earlier value: the undo is then withheld.

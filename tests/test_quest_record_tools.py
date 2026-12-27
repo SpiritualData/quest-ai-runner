@@ -34,8 +34,8 @@ class FakeClient:
     def list_collection_entries(self, collection_id, *, page=0, limit=50):
         return {"items": list(self.entries.get(collection_id, [])), "pagination": {"has_next": False}}
 
-    def create_entry(self, collection_id, field_values, created_at=None):
-        self.calls.append(("create_entry", collection_id, dict(field_values)))
+    def create_entry(self, collection_id, field_values, created_at=None, **more):
+        self.calls.append(("create_entry", collection_id, dict(field_values), created_at))
         entry = {"id": f"new{len(self.calls)}", "fieldValues": dict(field_values)}
         self.entries.setdefault(collection_id, []).append(entry)
         return WriteResult.from_payload(entry)
@@ -119,6 +119,20 @@ def test_an_edit_needs_exactly_one_entry(client):
     assert out.ok and client.calls[-1][:2] == ("update_entry", "e2") and out.data["restore"]["effort"] == 4
 
 
+def test_one_entry_is_removed_and_said_with_what_is_left(client):
+    assert not call(client, "remove_collection_entry", collection="Run Log").ok and not client.calls
+    several = call(client, "remove_collection_entry", collection="Run Log", where={"Distance km": 100})
+    assert not several.ok and not client.calls
+    out = call(client, "remove_collection_entry", collection="Run Log", where={"Distance km": 7})
+    assert out.ok and client.calls == [("delete_entry", "e2")] and "Distance km 7" in out.text and "What is left: 1 entry; Distance km total 5." in out.text
+
+
+def test_an_entry_that_an_undo_could_not_give_back_whole_is_left_to_them(client):
+    client.entries["c-run"][0]["fieldValues"]["story"] = "long " * 200
+    out = call(client, "remove_collection_entry", collection="Run Log", where={"Distance km": 5})
+    assert not out.ok and "themselves" in out.text and not client.calls
+
+
 def test_a_field_is_added_beside_the_others_and_an_existing_one_is_not_doubled(client):
     assert "already" in call(client, "add_collection_field", collection="Run Log", name="effort", type="number").text
     out = call(client, "add_collection_field", collection="Run Log", name="Weather")
@@ -144,6 +158,7 @@ def test_a_booking_link_takes_only_what_was_said(client):
 @pytest.mark.parametrize("operation, arguments, undone_by", [
     ("add_collection_entry", {"collection": "Run Log", "values": {"Effort": 3}}, "delete_entry"),
     ("update_collection_entry", {"collection": "Run Log", "where": {"Distance km": 7}, "values": {"Effort": 5}}, "update_entry"),
+    ("remove_collection_entry", {"collection": "Run Log", "where": {"Distance km": 7}}, "create_entry"),
     ("change_account_setting", {"setting": "habit reminders", "value": "off"}, "change_account_setting"),
     ("update_scheduling_link", {"link": "coffee chat", "active": "off"}, "update_scheduling_link"),
     ("create_scheduling_link", {"title": "Office hours"}, "update_scheduling_link"),

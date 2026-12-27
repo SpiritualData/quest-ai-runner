@@ -1,7 +1,7 @@
 """The Quest client calls for collection entries and account settings (``tools_quest_records`` runs on these)."""
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional, Sequence
 
 from quest_ai_runner.body.internal_context.quest.client.quest_client_support import WriteResult
 
@@ -9,11 +9,16 @@ SETTINGS_PATH = "/api/preferences/assistant/settings"
 
 
 class RecordsMixin:
-    def create_entry(self, collection_id: str, field_values: Mapping[str, Any], *, created_at: Optional[str] = None) -> WriteResult:
+    def create_entry(self, collection_id: str, field_values: Mapping[str, Any], *, created_at: Optional[str] = None,
+                     tags: Optional[Sequence[str]] = None, linked_quest_ids: Optional[Sequence[str]] = None) -> WriteResult:
         """POST /api/data/entries: one entry. A habit keeps one entry per period, so this updates the day's entry when there is one."""
         body: Dict[str, Any] = {"collectionId": collection_id, "fieldValues": dict(field_values)}
         if created_at:
             body["createdAt"] = created_at
+        if tags:
+            body["tags"] = list(tags)
+        if linked_quest_ids:
+            body["linkedQuestIds"] = list(linked_quest_ids)
         return self._write("POST", "/api/data/entries", body=body, label="Adding the entry")
 
     def update_entry(self, collection_id: str, entry_id: str, field_values: Mapping[str, Any]) -> WriteResult:

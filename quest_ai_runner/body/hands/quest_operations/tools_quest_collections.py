@@ -1,5 +1,5 @@
 """Operations on a person's collections (habits are collections), one direct call each: ``read_collection``, ``add_collection_entry`` (which is also how a habit is
-ticked for a day), ``update_collection_entry`` and ``add_collection_field``, with the undo tools and the reading of a person's words into a collection's typed values.
+ticked for a day), ``update_collection_entry``, ``remove_collection_entry`` and ``add_collection_field``, with the undo tools and the reading of a person's words into a collection's typed values.
 
 Role: registry tools. Each names things by the person's own words and refuses, saying what there is to choose from, when the words fit none or several.
 ``tools_quest_records`` registers them with the account settings, scheduling link and quest settings tools, over the same helpers.
@@ -656,6 +656,66 @@ def update_collection_entry_spec(env: Mapping[str, str], client_factory=None) ->
         timeout_seconds=45.0)
 
 
+def totals_line(collection: Mapping[str, Any], entries: Sequence[Mapping[str, Any]]) -> str:      # standards-waive: logic-in-its-layer it reads the field definitions and stored values of a Quest collection
+    """``4 entries; Amount USD total 2295.`` for the entries given, so that a new total is told without another read."""
+    parts = [f"{len(entries)} {'entry' if len(entries) == 1 else 'entries'}"]
+    for field in fields_of(collection):
+        numbers = [v for v in (entry_values(e).get(str(field["id"])) for e in entries) if isinstance(v, (int, float)) and not isinstance(v, bool)]
+        if field.get("type") in NUMBER_TYPES and numbers:
+            parts.append(f"{field.get('name')} total {round(sum(numbers), 2):g}")
+    return "; ".join(parts) + "."
+
+
+def remove_collection_entry_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
+    """One entry is taken out at once, since the undo puts it back whole. An entry that an undo could not give back whole is left to the person."""
+    factory = client_factory or (lambda: quest_client_from_env(env))
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        def work() -> ToolResult:
+            from quest_ai_runner.body.muscle_memory.operation_actions import kept_whole      # it reads this module's names at import
+            client = factory()
+            collection = find_collection(client, args.get("collection"))
+            name, cid = str(collection.get("name")), str(collection["id"])
+            today, zone = person_day(client)
+            picked, where = lifted(args, "where", ("date",), collection)
+            day = day_of(picked.get("date"), today) if picked.get("date") else ""
+            if not where and not day:
+                raise Unfit("Say which entry: its day or a value it holds. Nothing was removed.")
+            found = matching(client, collection, where, day, today, zone)
+            if len(found) != 1:
+                lines = [f"- {day_label(entry_day(e, zone))}: {values_text(collection, entry_values(e))}" for e in found[:MATCHES_SHOWN]]
+                raise Unfit(f"Nothing was removed: {len(found) or 'no'} entries of {name} fit." + ("\n" + "\n".join(lines) if lines else ""))
+            entry, old = found[0], entry_values(found[0])
+            restore = {"values": old, "created_at": pick(entry, "created_at", "createdAt"), "tags": entry.get("tags") or [],
+                       "linked_quest_ids": pick(entry, "linked_quest_ids", "linkedQuestIds") or []}
+            if not kept_whole(restore) or pick(collection, "system_type", "systemType"):
+                raise Unfit(f"Nothing was removed: this entry of {name} holds more than an undo could give back, so they delete it themselves, on the page of {name}.")
+            text = values_text(collection, old)
+            written = client.delete_entry(cid, str(entry.get("id")))
+            left = [e for e in all_entries(client, cid) if str(e.get("id")) != str(entry.get("id"))]
+            result = result_of_write(written, f"Removed the {day_label(entry_day(entry, zone))} entry of {name}: {text}. What is left: {totals_line(collection, left)}",
+                                     held="Not removed yet: it is waiting for a person to approve it.", empty=f"Nothing was removed from {name}.")
+            if result.ok:
+                result.data = {"collection_id": cid, "entry_id": entry.get("id"), "old": text, "new": None, "undo_mode": "add", "restore": restore}
+            return result
+
+        return guarded("Nothing was removed", work)
+
+    return ToolSpec(
+        name="remove_collection_entry",
+        handler=handler,
+        description="Take one existing entry out of a collection, picked by its day and/or a value it holds. Several matches remove nothing and are listed. It can be undone.",
+        when_to_use="The person asks to delete or remove an entry already logged: a refund, a double, a mistake. Never generated code for this.",
+        when_not_to_use="Correcting an entry (update_collection_entry). Removing a goal, a habit or a whole collection.",
+        parameters={"type": "object", "required": ["collection"], "properties": {
+            "collection": {"type": "string", "description": "The collection's name in the person's words (or its id)."},
+            "where": {"type": "object", "description": "Field name to a value the entry holds, to pick it, such as {\"Item\": \"Packaging boxes\"}."},
+            "date": {"type": "string", "description": "The entry's day, YYYY-MM-DD, to pick it."}}},
+        mutates=True, workflow_step=False, origin="standard",
+        keywords=("delete", "remove", "entry", "collection", "tracker", "log", "refund", "duplicate"),
+        timeout_seconds=45.0)
+
+
 def add_collection_field_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     factory = client_factory or (lambda: quest_client_from_env(env))
 
@@ -716,17 +776,21 @@ def add_collection_field_spec(env: Mapping[str, str], client_factory=None) -> To
 
 
 def revert_collection_entry_spec(client_factory: Callable[[], Any]) -> ToolSpec:
-    """The undo of an entry a quick operation wrote: remove the new one, or put the earlier values back. Offered only to that undo."""
+    """The undo of an entry a quick operation wrote: remove the new one, put the earlier values back, or add the removed one again. Offered only to that undo."""
 
     def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
         def work() -> ToolResult:
             cid, eid, mode = (str(args.get(k) or "") for k in ("collection_id", "entry_id", "mode"))
-            if not cid or not eid or mode not in ("delete", "restore"):
-                return ToolResult(ok=False, text="Needs collection_id, entry_id and mode (delete or restore).")
+            if not cid or not eid or mode not in ("delete", "restore", "add"):
+                return ToolResult(ok=False, text="Needs collection_id, entry_id and mode (delete, restore or add).")
             client = client_factory()
             if mode == "delete":
                 written = client.delete_entry(cid, eid)
                 return result_of_write(written, "Removed the entry.", held="Not removed yet: it is waiting for a person to approve it.")
+            if mode == "add":
+                was = dict(args.get("restore") or {})
+                written = client.create_entry(cid, dict(was.get("values") or {}), created_at=was.get("created_at"), tags=was.get("tags"), linked_quest_ids=was.get("linked_quest_ids"))
+                return result_of_write(written, "Put the entry back.", held="Not put back yet: it is waiting for a person to approve it.")
             written = client.update_entry(cid, eid, dict(args.get("restore") or {}))
             return result_of_write(written, "Put the entry back as it was.", held="Not restored yet: it is waiting for a person to approve it.")
 
@@ -736,7 +800,7 @@ def revert_collection_entry_spec(client_factory: Callable[[], Any]) -> ToolSpec:
         name="revert_collection_entry", handler=handler, description="Undo an entry just written for the person: remove it, or put its earlier values back.",
         when_to_use="Only the undo of a quick operation.", when_not_to_use="Anything else.",
         parameters={"type": "object", "required": ["collection_id", "entry_id", "mode"], "properties": {
-            "collection_id": {"type": "string"}, "entry_id": {"type": "string"}, "mode": {"type": "string", "enum": ["delete", "restore"]},
+            "collection_id": {"type": "string"}, "entry_id": {"type": "string"}, "mode": {"type": "string", "enum": ["delete", "restore", "add"]},
             "restore": {"type": "object"}}},
         mutates=True, workflow_step=False, origin="standard", on_request_only=True, keywords=("undo", "entry"), timeout_seconds=45.0)
 

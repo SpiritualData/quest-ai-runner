@@ -52,7 +52,7 @@ for name in QUEST_FIELDS:
 SENTENCES = {**SENTENCES, "update_quest_fields": ("On {quest}, {fields_now}", "change {fields_aim} of {quest}")}
 
 #: These tools already answer with a sentence that names what is now so and holds no id (records, settings, booking links, habits).
-OWN_WORDS = frozenset(("add_collection_entry", "update_collection_entry", "add_collection_field", "change_account_setting", "remember_preference",
+OWN_WORDS = frozenset(("add_collection_entry", "update_collection_entry", "remove_collection_entry", "add_collection_field", "change_account_setting", "remember_preference",
                        "update_quest_settings", "update_quest_habit", "create_scheduling_link", "update_scheduling_link", "propose_quest",
                        "revert_collection_entry", "remove_collection_field", "revert_account_setting", "revert_scheduling_link", "revert_quest_settings",
                        "revert_quest_habit", "message_running_task", "cancel_queued_task", "propose_quest_improvement", "revert_quest_text", "save_answer", "take_back_answer", *(f"quick_write_{name}" for name in QUEST_FIELDS)))
