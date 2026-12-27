@@ -132,14 +132,19 @@ class Emitting:
 class KeptMetrics(Measure):
     """The metric record of one goal, kept by ``GoalMetrics`` from the runner's own record of its tool calls."""
 
-    def __init__(self, metrics: GoalMetrics, ledger: Any, key: str, trail: Callable[[DeepResult], Any] = lambda result: None):
-        self.metrics, self.ledger, self.key, self.trail = metrics, ledger, key, trail
+    def __init__(self, metrics: GoalMetrics, ledger: Any, key: str, trail: Callable[[DeepResult], Any] = lambda result: None,
+                 offer: Callable[[], str] = str):
+        self.metrics, self.ledger, self.key, self.trail, self.offer = metrics, ledger, key, trail, offer
         self.start = 0
 
     def begin(self) -> str:
-        head = self.metrics.begin()
+        head = str(self.metrics.begin() or "").strip()
+        # Only a run with a metric is offered the tool that records a result, and only such a run is asked for one.
+        self.metrics.gate_applies = bool(self.metrics.gate_applies and self.metrics.has_metric())
+        if self.metrics.gate_applies:
+            head = "\n\n".join(part for part in (head, self.offer()) if part)
         self.start = self.ledger.mark(self.key) if self.ledger is not None else 0
-        return str(head or "").strip()
+        return head
 
     def after(self, result: DeepResult) -> DeepResult:
         self.trail(result)      # what this attempt read and changed is where the next run starts
@@ -220,9 +225,12 @@ def working_of(services: Services, run: TaskRun, host: TaskHost) -> Callable[[st
         pins = meta.get("tool_pins") or ()
         ids = "".join(f"\nThis run's {name} is {value}: add --{name} {value} to a call that takes it." for name, value in
                       (("quest", quest_id or run.quest_id), ("task", meta.get("task_id"))) if value)
-        if pins and services.tools is not None:
+        def tools_block() -> str:
             block = services.tools.render_deep_block(f"{run.brief}\n{goal}", k=0, pins=pins)
-            brief += f"\n\n{block}{ids}" if block else ""
+            return f"{block}{ids}" if block else ""
+
+        if pins and services.tools is not None:
+            brief += f"\n\n{tools_block()}"
         own_request = str(meta.get("task_request") or "") or run.brief
         records, specs = records_brief(own_request, goal, folder, services, status=host.say, path=f"task:{meta.get('task_id')}" if meta.get("task_id") else "")
         brief += records
@@ -233,10 +241,11 @@ def working_of(services: Services, run: TaskRun, host: TaskHost) -> Callable[[st
         key = str(meta.get("task_id") or run_id)
         metrics = GoalMetrics.for_goal(services.tools, services.goal_iteration, run_id, task_id=meta.get("task_id"), request=f"{run.brief}\n{goal}",
                                        working_dir=folder, status=host.say, quest_id=run.quest_id or None)
-        metrics.gate_applies = False      # this worker is not given record_metric_result, so it is never resumed to write a row it cannot
         allows = None if allowed is None else (lambda model: rung_allowed(model, allowed))
         ports = WorkPorts(
-            runners=runners, verify=verify, say=host.say, asks=TaskAsks(services.escalation, services.registry, provider_for, services.config.planner_tier, run, host), measure=KeptMetrics(metrics, ledger, key, lambda result: record_run_trail(folder, keys, result.session_id)),
+            runners=runners, verify=verify, say=host.say, asks=TaskAsks(services.escalation, services.registry, provider_for, services.config.planner_tier, run, host),
+            measure=KeptMetrics(metrics, ledger, key, lambda result: record_run_trail(folder, keys, result.session_id),
+                                offer=str if pins else tools_block),
             raise_tier=raising(chooser, selection),
             options={name: value for name, value in options.items() if value}, cancelled=host.stopped, added=lambda: host.added("worker"),
             limited=lambda model: usage_limit.model_limit(model) is not None,

@@ -288,8 +288,17 @@ def test_an_unrelated_run_gets_none_of_it():
     brief = deep_brief_for(PLAIN_TASK, build_tool_registry(CREDS))
     for name in ops.QUEST_OPERATION_BUILDERS:
         assert f"- {name} (" not in brief
-    # the one tool every deep run is offered (the metric result), and no other
+    assert "- record_metric_result (" not in brief and "(standard, " not in brief      # no metric, so nothing to record
+
+
+def test_a_run_whose_quest_has_a_metric_is_offered_the_tool_that_records_it_and_no_other(monkeypatch):
+    from quest_ai_runner.intelligence.critical_thinking.metric_translation import task_metric_scope
+    monkeypatch.setattr(task_metric_scope, "read_quest_spec", lambda env, quest_id: {
+        "solutions": {"esr_s1": {"name": "Weekly newsletter", "authoritative_metric_id": "esr_m1"}},
+        "metrics": {"esr_m1": {"name": "Open rate", "solution_ids": ["esr_s1"]}}})
+    brief = deep_brief_for(PLAIN_TASK, build_tool_registry(CREDS))
     assert "- record_metric_result (" in brief and brief.count("(standard, ") == 1
+    assert "esr_m1" in brief and "--task atask_plain" in brief
 
 
 def test_a_run_that_names_an_ask_in_its_words_finds_the_operation_through_relevance():

@@ -124,6 +124,12 @@ class GoalMetrics:
             self.spec = task_metric_scope.read_quest_spec(process_environment(), self.quest_id)
         return self.spec
 
+    def has_metric(self) -> bool:
+        """Whether there is a metric to record a result against: one the quest's specification holds, or the one of the solution
+        this goal serves in the working folder's records (known once the goal has begun)."""
+        found = self.record.spec_slice
+        return bool((found is not None and found.metric_id) or (self.quest_spec() or {}).get("metrics"))
+
     def say(self, text: str) -> None:
         if self.status is not None:
             self.status(text)
