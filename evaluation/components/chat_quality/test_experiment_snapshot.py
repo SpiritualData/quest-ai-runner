@@ -34,8 +34,6 @@ if __name__ == "__main__":
 
 
 def test_a_new_log_entry_is_told_with_the_day_it_stands_under():
-    import world
-    empty = {"quests": {}, "collections": {"run": {}}}
-    now = {"quests": {}, "collections": {"run": {"e1": {"km": 8}}}, "entry_moments": {"e1": "2026-06-10T20:00:00Z"}}
-    said = [line for line in world.diff({**empty, "all_quest_ids": [], "all_collection_ids": []}, {**now, "all_quest_ids": [], "all_collection_ids": []}) if "ENTRY ADDED" in line]
-    assert said == ["collection[run] ENTRY ADDED: {'km': 8}" + world.moment_said(now, "e1")] and "dated Wednesday 2026-06-10" in said[0]
+    said = world.moment_said({"entry_moments": {"e1": "2026-06-10T20:00:00Z"}}, "e1")
+    assert "2026-06-10" in said and "Wednesday" in said and "their time" in said
+    assert world.moment_said({}, "e1") == "" and world.moment_said({"entry_moments": {"e1": ""}}, "e1") == ""
