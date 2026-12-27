@@ -121,3 +121,13 @@ def test_an_answer_changed_on_its_card_since_is_not_told_beside_the_one_kept_now
     entry = {"by": "assistant", "text": "Saved: Sundays.", "record": {"state": "done", "steps": [{"call": "save_answer", "arguments": {}, "data": data, "said": "Saved: Sundays."}]}}
     assert "Sundays" not in with_its_changes(entry, "- [a1] Birds: When? (theirs: Tuesdays)")["text"]
     assert "Sundays" in with_its_changes(entry, "- [a1] Birds: When? (theirs: Sundays)")["text"] and "Sundays" in with_its_changes(entry)["text"]
+
+
+def test_the_worker_is_told_which_computers_are_connected_and_what_they_hold():
+    from types import SimpleNamespace
+
+    office = SimpleNamespace(computers=lambda: [{"name": "office laptop", "holds": "Spreadsheets and invoices; no code"}, {"name": "dev server", "holds": ""}])
+    about = QuestOperations(Means(environment=office)).about("", ME)
+    assert "- office laptop: Spreadsheets and invoices; no code\n- dev server" in about
+    assert "dev server" not in QuestOperations(Means(environment=office), Turn(shared=True)).about("", ME)
+    assert QuestOperations(Means(environment=SimpleNamespace(computers=lambda: []))).about("", ME) == ""

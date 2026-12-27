@@ -86,6 +86,11 @@ def likeliest_first(entries: Sequence[Entry], request: str) -> Sequence[Operatio
     return tuple(sorted((e.operation for e in entries), key=lambda o: place.get(o.name, len(place))))
 
 
+#: Above the connected computers: the worker told somebody that their folder was out of reach while the computer that holds it was connected.
+COMPUTERS_GUIDE = ("Computers connected here through Quest AI Runner, with what each holds. A file, folder, program or signed-in app on one of them is within reach of a task for an AI agent, "
+                   "which runs there: hand such work over, and never say that it is out of reach or read for it here.")
+
+
 @implementation("carry-out-a-systems-operations", "quest_operations")
 class QuestOperations(SystemOperating):
     """Quest's operations for one turn. It is a class because the list and the reachable quests are read once and kept for the turn."""
@@ -164,6 +169,17 @@ class QuestOperations(SystemOperating):
         self.busy, self.regular = (list(found.get(key) or ()) if isinstance(found, Mapping) else [] for key in ("busy", "regular"))
         return f"{DAYS_GUIDE}\n{found['text']}" if isinstance(found, Mapping) and found.get("text") else ""
 
+    def computers_connected(self) -> str:
+        """The computers that a task for an AI agent can run on, each with what it holds. Empty where others read along, and where the deployment can't tell."""
+        listed = None if self.turn.shared or self.turn.docs_only else getattr(self.means.environment, "computers", None)
+        try:
+            rows = listed() if listed else ()
+        except Exception as error:      # noqa: BLE001  the turn goes on without it
+            log.warning("the connected computers could not be read: %s", type(error).__name__)
+            rows = ()
+        lines = [f"- {row['name']}" + (f": {row['holds']}" if row.get("holds") else "") for row in rows or () if row.get("name")]
+        return "\n".join([COMPUTERS_GUIDE, *lines]) if lines else ""
+
     def written_before(self, bearing: Callable[[Sequence[Mapping[str, Any]]], str]) -> str:
         """What they wrote at any time that ``bearing`` finds to matter now. Empty where others read along, on a plan that opens no records, and where the deployment has no such read."""
         read = None if self.turn.shared or self.turn.docs_only or self.means.client_factory is None else getattr(self.means.client_factory(), "get_told", None)
@@ -174,8 +190,8 @@ class QuestOperations(SystemOperating):
             return ""
 
     def about(self, quest_id: str, person: str) -> str:
-        """Where the person is: the quest the chat is on, what stands around their days, and what their solutions ask with the answers kept, which stay last."""
-        reads = ((self.named, (quest_id,)), (self.days_around, ()), (self.answers_kept, (quest_id, person)))
+        """Where the person is: the quest the chat is on, what stands around their days, the computers connected, and what their solutions ask with the answers kept, which stay last."""
+        reads = ((self.named, (quest_id,)), (self.days_around, ()), (self.computers_connected, ()), (self.answers_kept, (quest_id, person)))
         with ScopedThreadPoolExecutor(max_workers=len(reads)) as pool:
             parts = [pool.submit(copy_context().run, read, *given) for read, given in reads]
             return "\n\n".join(part.result() for part in parts if part.result())
