@@ -213,7 +213,8 @@ def _quest_label(quest: Dict[str, Any], quest_id: str) -> str:
     does not read). Truncated, because an outcome can be a paragraph and this goes in a one-line
     report.
     """
-    label = str(quest.get("outcome") or "").strip().splitlines()[0] if quest.get("outcome") else ""
+    text = str(quest.get("outcome") or quest.get("name") or quest.get("scope") or "").strip()
+    label = text.splitlines()[0] if text else ""
     if not label:
         return quest_id
     return label if len(label) <= 80 else label[:77].rstrip() + "..."

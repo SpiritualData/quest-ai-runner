@@ -1011,8 +1011,9 @@ def resolve_member(who: Any, members: List[Mapping[str, Any]]) -> "tuple[Optiona
 
 
 def quest_label(row: Mapping[str, Any]) -> str:
-    """How a quest is named in a listing: its name, then its outcome, so no quest is ever shown as a bare id."""
+    """How a quest is named in a listing: its name, then its outcome, then its scope, so no quest is ever shown as a bare id."""
     name, outcome = str(row.get("name") or "").strip(), str(row.get("outcome") or "").strip()
+    outcome = outcome or ("" if name else " ".join(str(row.get("scope") or "").split()))
     if name and outcome and outcome.lower() != name.lower():
         return f"{trim(name, 60)} ({trim(outcome, 100)})"
     return trim(name or outcome, 100) or "(no name or outcome recorded yet)"
@@ -1041,7 +1042,7 @@ def reachable_quest_rows(client: Any) -> List[Dict[str, Any]]:
         if not quest_id or quest_id in seen:
             continue
         seen.add(quest_id)
-        rows.append({"quest_id": quest_id, "name": state.get("name"), "outcome": state.get("vision_statement") or state.get("outcome"),
+        rows.append({"quest_id": quest_id, "name": state.get("name"), "outcome": state.get("vision_statement") or state.get("outcome"), "scope": state.get("scope"),
                      "current_state": state.get("current_state"), "completed": bool(state.get("completed")), "archived": bool(state.get("archived")),
                      "created_at": state.get("created_at") or item.get("created_at") or state.get("start_date")})
     for found in team_rows:

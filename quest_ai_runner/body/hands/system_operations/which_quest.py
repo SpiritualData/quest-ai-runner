@@ -34,7 +34,7 @@ def reachable(client_factory: Optional[Callable[[], Any]]) -> Optional[Tuple[Rea
     except Exception as error:      # noqa: BLE001  not being able to look is not the same as having none
         log.warning("quests not listed: %s: %s", type(error).__name__, error)
         return None
-    return tuple(ReachableQuest(str(r.get("quest_id") or r.get("id")), str(r.get("name") or "").strip(), str(r.get("outcome") or "").strip(), stands_text(r))
+    return tuple(ReachableQuest(str(r.get("quest_id") or r.get("id")), str(r.get("name") or "").strip(), str(r.get("outcome") or r.get("scope") or "").strip(), stands_text(r))
                  for r in rows if r.get("quest_id") or r.get("id"))
 
 
