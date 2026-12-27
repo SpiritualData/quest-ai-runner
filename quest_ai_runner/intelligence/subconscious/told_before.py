@@ -31,6 +31,26 @@ GUIDE = ("WHAT THEY WROTE BEFORE THAT BEARS ON THIS, from all their chats, notes
          "otherwise: nothing you advise goes against it, and they never have to say it again. What was advised before and not taken up is not given again.")
 
 
+#: The last line of the reading while somebody waits for the answer: it takes the reading from 4.8 seconds to 2.9, with findings as good, and so within the time it is waited for (2026-12-26).
+AT_ONCE = "They wait for the answer: do not think this through first, write the findings straight away."
+
+
+class AtOnce:
+    """A model caller whose every prompt ends with ``AT_ONCE``."""
+
+    def __init__(self, caller: Any):
+        self.caller = caller
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.caller, name)
+
+    def answer(self, messages: Sequence[Mapping[str, Any]], **options: Any) -> str:
+        *before, last = messages
+        if not isinstance(last.get("content"), str):
+            return self.caller.answer(messages, **options)
+        return self.caller.answer([*before, {**last, "content": f"{last['content']}\n\n{AT_ONCE}"}], **options)
+
+
 def told(row: Mapping[str, Any]) -> str:
     """One record in words: the day, where it was written, what they wrote and, from a chat, what they were answered."""
     reply = f" You answered: \u201c{hub.clip(row['reply'], REPLIED)}\u201d" if row.get("reply") else ""
@@ -57,7 +77,7 @@ def told_before(words: str, rows: Sequence[Mapping[str, Any]], provider: Any, mo
     if sum(len(told(row)) for row in rows) > READ_WHOLE:
         read = narrowed(rows, words, WINDOW * WINDOWS)
         names = {str(place): row for place, row in enumerate(read, 1)}      # a short number is copied without a slip where a long id is not
-        found = DigestByNeed(provider, model).digest(NEED.format(hub.clip(words, 900)) if words.strip() else FOR_A_LOOK, [hub.SourceGroup("told", "what they wrote, oldest first", [hub.Unit(name, "", told(row)) for name, row in names.items()])],
+        found = DigestByNeed(AtOnce(provider) if words.strip() else provider, model).digest(NEED.format(hub.clip(words, 900)) if words.strip() else FOR_A_LOOK, [hub.SourceGroup("told", "what they wrote, oldest first", [hub.Unit(name, "", told(row)) for name, row in names.items()])],
                                                      unit_chars=SAID + REPLIED + 80, window_chars=WINDOW, max_units_per_group=len(names), max_analyses=WINDOWS, concurrency=WINDOWS, max_findings=5, finding_chars=80,
                                                      quote_chars=0, direct_chars=0)
         for group in found.groups:
