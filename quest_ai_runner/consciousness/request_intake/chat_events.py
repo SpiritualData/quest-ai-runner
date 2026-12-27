@@ -94,6 +94,8 @@ def outcome_of(receipt: Receipt) -> Dict[str, Any]:
     if phase == "failed":
         log.info("%s: %s, because %s%s", receipt.operation, receipt.state, receipt.why[:200], f" (missing: {', '.join(receipt.missing)})" if receipt.missing else "")
     data = {"phase": phase, "tool": receipt.operation, "status": STATUS_OF_STATE[receipt.state]}
+    if phase == "failed" and receipt.effect == "reads":
+        data["why"] = receipt.why[:300]      # what a read that found nothing said is part of what the reply rests on
     if receipt.effect != "reads":
         data["writes"] = [receipt.operation] if receipt.state in MAY_HAVE_WRITTEN else []
         data["parked"] = receipt.state == "waiting"
