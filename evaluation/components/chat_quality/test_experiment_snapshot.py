@@ -34,6 +34,6 @@ if __name__ == "__main__":
 
 
 def test_a_new_log_entry_is_told_with_the_day_it_stands_under():
-    said = world.moment_said({"entry_moments": {"e1": "2026-06-10T20:00:00Z"}}, "e1")
+    said = W.moment_said({"entry_moments": {"e1": "2026-06-10T20:00:00Z"}}, "e1")
     assert "2026-06-10" in said and "Wednesday" in said and "their time" in said
-    assert world.moment_said({}, "e1") == "" and world.moment_said({"entry_moments": {"e1": ""}}, "e1") == ""
+    assert W.moment_said({}, "e1") == "" and W.moment_said({"entry_moments": {"e1": ""}}, "e1") == ""
