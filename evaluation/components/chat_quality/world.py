@@ -472,8 +472,9 @@ def snapshot(world=None):
     meta_by_id = {c.get("id"): c for c in listed}
     snap["collection_meta"] = {}
     for key, cid in world["collections"].items():
-        snap["collections"][key] = {
-            e.get("id"): entry_values(e) for e in entries_of(cid) if e.get("id")}
+        entries = [e for e in entries_of(cid) if e.get("id")]
+        snap["collections"][key] = {e["id"]: entry_values(e) for e in entries}
+        snap.setdefault("entry_moments", {}).update({e["id"]: str(e.get("createdAt") or e.get("created_at") or "") for e in entries})
         c = meta_by_id.get(cid) or {}
         snap["collection_meta"][key] = {
             "name": c.get("name"),
@@ -502,6 +503,17 @@ def collection_predates(snap, cid, since):
         return c < t
     except ValueError:
         return False
+
+
+def moment_said(snap, eid):
+    """The moment a log entry stands under, which its values do not hold: without it nobody can tell from the changes that it is dated today."""
+    moment = (snap.get("entry_moments") or {}).get(eid)
+    try:
+        at = datetime.datetime.fromisoformat(str(moment).replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    at = at.replace(tzinfo=datetime.timezone.utc) if at.tzinfo is None else at
+    return f" (dated {at.astimezone():%A %Y-%m-%d %H:%M}, their time)"      # this machine and the test accounts are in one time zone
 
 
 def diff(before, after):
@@ -548,7 +560,7 @@ def diff(before, after):
         was = before["collections"].get(key, {})
         for eid, values in now.items():
             if eid not in was:
-                changes.append(f"collection[{key}] ENTRY ADDED: {values}")
+                changes.append(f"collection[{key}] ENTRY ADDED: {values}{moment_said(after, eid)}")
             elif was[eid] != values:
                 changes.append(f"collection[{key}] ENTRY CHANGED {eid}: {was[eid]} -> {values}")
         for eid, values in was.items():

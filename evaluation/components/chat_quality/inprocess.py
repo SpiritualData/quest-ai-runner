@@ -279,6 +279,9 @@ def client():
         moved = (os.environ.get("QUAL_INPROCESS_BALANCED") or "").strip()
         if moved:
             os.environ["QAR_MODEL_BALANCED"] = moved
+        talks = (os.environ.get("QUAL_TALK_MODEL") or "").strip()      # who writes the replies, fixed for this run: the shared .env can change while a run goes on
+        if talks:
+            os.environ["QUEST_AI_TALK_MODEL"] = talks
         try:
             from app.core.llm_config import llm_config
             core.enforce_llm_config(llm_config, pins)  # a later .env load can re-read over them
@@ -297,7 +300,7 @@ def client():
         from app.business.quests.quest_ai_warmup import warm_quest_ai
         warm_quest_ai()        # what the server does at startup (its hooks are not run here), so the first case is timed like the rest
         STATE["client"] = persistent_portal(TestClient(timed(app), raise_server_exceptions=False))
-        print(f"IN-PROCESS backend {BACKEND_DIR.name}, models: {json.dumps(STATE['models'])}, guide: {'as named for this run' if guide else 'the backend pin'}")
+        print(f"IN-PROCESS backend {BACKEND_DIR.name}, models: {json.dumps(STATE['models'])}, who talks: {os.environ.get('QUEST_AI_TALK_MODEL') or 'the fast tier'}, guide: {'as named for this run' if guide else 'the backend pin'}")
         return STATE["client"]
 
 
