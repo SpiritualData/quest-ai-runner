@@ -265,7 +265,7 @@ class QuestOperations(SystemOperating):
         if meets and hour not in self.told_of_a_clash:      # once: the same hour again is meant
             self.told_of_a_clash.add(hour)
             return Receipt(name, "refused", effect, why=f"at that hour it would meet {meets}. Choose an hour of that day that is free, or another day. If they named this very hour themselves, call it again as it is")
-        leaves, moved = self.leaves(kept, quest_id), (str(kept.get("goal_id") or kept.get("title")), kept.get("due_date"))
+        leaves, moved = self.leaves(kept), (str(kept.get("goal_id")), kept.get("due_date"))
         if leaves and moved not in self.told_of_a_clash:
             self.told_of_a_clash.add(moved)
             return Receipt(name, "refused", effect, why=f"it belongs to a quest with regular days ({leaves}), and that day is none of them. Choose the next of them that has room. If it is no such regular thing, comes on top of them, or they named the day, call it again as it is")
@@ -274,12 +274,13 @@ class QuestOperations(SystemOperating):
         self.waiting.append(Waiting(name, kept, quest_id, sentence))
         return Receipt(name, "waiting", effect, why=f"{sentence} Nothing changes until you say yes.")
 
-    def leaves(self, kept: Mapping[str, Any], quest_id: str = "") -> str:
-        """What they answered about the regular days of the quest a change belongs to, when it goes to another day of the week. Empty otherwise."""
+    def leaves(self, kept: Mapping[str, Any]) -> str:
+        """What they answered about the regular days of a quest when a goal of it goes to another day of the week. Empty otherwise, and for something new: that is most often a thing of its own (a
+        breakfast together, a question to somebody), and each of six such refusals was answered with the same call again, 5 to 6 seconds later (2026-12-26)."""
         day, goal = str(kept.get("due_date") or ""), str(kept.get("goal_id") or "")
-        if not ISO_DAY.fullmatch(day) or any(row.get("day") == day and goal and str(row.get("goal_id") or "") == goal for row in self.busy):      # it stands on that day already, so nothing moves
+        if not goal or not ISO_DAY.fullmatch(day) or any(row.get("day") == day and str(row.get("goal_id") or "") == goal for row in self.busy):      # it stands on that day already, so nothing moves
             return ""
-        row = next((r for r in self.regular if (goal in r["goals"] if goal else r["quest_id"] == quest_id)), None)
+        row = next((r for r in self.regular if goal in r["goals"]), None)
         return str(row["said"]) if row and date.fromisoformat(day).weekday() not in row["days"] else ""
 
     def now_meets(self, inputs: Mapping[str, Any]) -> str:

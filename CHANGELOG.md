@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- `Models.second` names the model that reads a weighty reply over once (the worker's own unless given), so the one who writes and the one who reads can differ.
+- Something new proposed in a quest with regular days is no longer handed back because its day is none of them; a goal that is moved off them still is.
 - A second answer suggested to the same question takes the place of the first on the card, so nobody has to clear up between the two.
 - `Models.teller` names the model that tells which kind of message somebody sent, on what was said alone (the balanced tier unless given): it decides whether their life is weighed.
 - A web search in a chat comes with the text of its first pages, read side by side for at most 2.5 seconds, and one page is waited for at most 6 seconds, so a reply needs fewer rounds and a dead page holds nobody up. A change to a goal that stays on its day is no longer handed back because the day is none of the quest's regular days.

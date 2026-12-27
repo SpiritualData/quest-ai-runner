@@ -343,7 +343,7 @@ def test_a_change_that_leaves_the_regular_days_of_its_quest_is_handed_back_once(
     system = QuestOperations(Means(registry=ToolRegistry([spec])), Turn(message="lighten it", cards=True))
     system.regular = [{"quest_id": "q1", "days": [1, 3], "said": "Tuesday and Thursday", "goals": ["g1"]}]
 
-    assert system.leaves({"goal_id": "g1", "due_date": "2099-12-28"}) == "Tuesday and Thursday" and system.leaves({"title": "run", "due_date": "2099-12-28"}, "q1")      # a Monday
+    assert system.leaves({"goal_id": "g1", "due_date": "2099-12-28"}) == "Tuesday and Thursday" and not system.leaves({"title": "breakfast", "due_date": "2099-12-28"})      # a Monday
     assert not system.leaves({"goal_id": "g1", "due_date": "2099-12-29"}) and not system.leaves({"goal_id": "g2", "due_date": "2099-12-28"}) and not system.leaves({"goal_id": "g1"})
     system.busy = [{"goal_id": "g1", "day": "2099-12-28", "start": 540, "end": 720, "name": "Long run"}]
     assert not system.leaves({"goal_id": "g1", "due_date": "2099-12-28"})      # it stands there already: what was refused once cost whoever waited a whole turn

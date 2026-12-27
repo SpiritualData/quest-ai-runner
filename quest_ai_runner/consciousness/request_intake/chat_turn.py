@@ -83,6 +83,7 @@ class Models:
     worker: str = "fast"
     checker: str = "fast"
     teller: str = "balanced"      # tells which kind of message somebody sent, on what was said alone
+    second: str = ""      # reads a reply that weighs their life over once, for what would help them more; the worker's own model when none is named
     sees_pictures: bool = False
 
     def reading_tiers(self) -> Dict[str, str]:
@@ -192,7 +193,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     emit(ack_event().to_dict())
     quest = LeanOperations(QuestOperations(means, replace(turn_of(chat), cancelled=cancelled)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
     system = state = ConversationOperations(LocalOperations(quest, chat.folder) if chat.local_worker else quest, chat, means, emit)
-    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=(*chat.preferences, *([FROM_THE_GUIDE] if chat.docs_only else [])), liked=chat.liked, private_roots=chat.private_roots, whole_life=whole_life, waits=limits.reads_over_for != float("inf")), models.worker, models.checker, models.teller)
+    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=(*chat.preferences, *([FROM_THE_GUIDE] if chat.docs_only else [])), liked=chat.liked, private_roots=chat.private_roots, whole_life=whole_life, waits=limits.reads_over_for != float("inf")), models.worker, models.checker, models.teller, models.second)
     if chat.docs_only and chat.words.strip():
         parts = guide_first(parts, chat)
     if chat.attachments:
