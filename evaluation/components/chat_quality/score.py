@@ -60,4 +60,6 @@ def scored(record):
     summary = judged.get("summary") or (judged.get("verdict") or {}).get("summary") or ""
     note = "; ".join(hard) if hard else summary[:160]
     numbers = {k: record.get(k) for k in ("seconds_total", "tokens_total", "speed_class", "speed_ok", "tokens_ok") if record.get(k) is not None}
+    if record.get("right_but_late"):
+        numbers["halts"] = False      # right and only slow: still a failure, and the run goes on to the cases not yet read
     return dict(ok=bool(record.get("passed")), got="score " + ("n/a" if score is None else f"{score:.2f}"), note=note, id=record.get("id"), **numbers)

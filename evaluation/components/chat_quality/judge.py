@@ -846,6 +846,13 @@ def only_late(pre):
     return bool(pre["hard_failures"]) and all(str(name).startswith("max_seconds") for name in pre["hard_failures"])
 
 
+def right_apart_from_time(case, pre, judged, threshold=0.7):
+    """Whether the case would pass if its time limit were left out: everything about what it said and did holds."""
+    timeless = {"hard_failures": [n for n in pre["hard_failures"] if not str(n).startswith("max_seconds")],
+                "checks": [c for c in pre.get("checks") or [] if not str(c["name"]).startswith("max_seconds")]}
+    return case_passed(case, timeless, judged, threshold) and not pivot_gate(case, judged["verdict"])
+
+
 def formula_score(case, v):
     """The case score, computed from the verdict's STRUCTURED fields by the formula the judge is
     given, instead of trusted from the number the judge writes.

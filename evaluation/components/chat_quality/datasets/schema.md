@@ -25,7 +25,7 @@ Each is a JSON list of cases (or `{"cases": [...]}`). Files starting with `_` ar
 | `steps[]` | multistep | the decomposition a good answer implies: `{id, description, kind: "sequential"\|"parallel", depends_on: [ids], expect_tool?: name, hard?: bool}`. Sequential = must happen in order; parallel = independent, serialising them is not wrong but a missing one is. `expect_tool` is checked against SSE `exec` tool names when the chat exposes any |
 | `mutates` | no | explicit override. Default: true unless `forbid_writes` is true and there are no `expect_writes`. Mutating cases run serially and the world is reverted after each; non-mutating cases may run in parallel (`--workers N`) |
 | `auto_run` | no | default true (a user who pressed "Allow all"); false parks mutations on approval cards |
-| `judge_always` | no | run the judge even after a hard pre-check failure |
+| `judge_always` | no | run the judge even with no reply to read (every replied case is judged, whatever else it failed) |
 | `evidence_notes` | no | what the author wants the judge to look at |
 | `same_as` | no | the id of a case in any dataset file, which fills every field this case does not give (see "The breadth suite") |
 | `plan` | no | `free`, `trial` or `full` (default: the account's own, full). `free` is the docs-only chat (not with `team_chat`); `trial` reads everywhere as a trial with five days left, nothing stored changes |

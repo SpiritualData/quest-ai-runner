@@ -415,16 +415,16 @@ def run_case(case, world, use_judge=True, parallel=False):
             truth = ("" if empty else W.ground_truth(ground_truth_keys(case))) + setup.truth_note()
             import inprocess
             truth += inprocess.handed_pages()
-            late_only = J.only_late(pre)      # a slow reply is read all the same: whether it is right and whether it came in time are two findings
-            if pre["hard_failures"] and not (late_only or case.get("judge_always", False)):
-                record["judged"] = {"skipped": "hard pre-check failure"}
+            # every reply is read, whatever else the case failed, so that one run finds all that is wrong with it; only with no reply is there nothing to read
+            if "reply_present" in pre["hard_failures"] and not case.get("judge_always", False):
+                record["judged"] = {"skipped": "no reply to read"}
             else:
                 record["judged"] = J.judge(case, evidence, changes, pre, truth, W.PIVOTS, world)
         record["score"] = J.final_score(pre, record.get("judged"))
         record["passed"] = J.case_passed(case, pre, record.get("judged"), PASS_THRESHOLD)
         verdict = (record.get("judged") or {}).get("verdict")
         if verdict and J.only_late(pre):
-            record["right_but_late"] = verdict["score"] >= PASS_THRESHOLD
+            record["right_but_late"] = J.right_apart_from_time(case, pre, record["judged"], PASS_THRESHOLD)
         if verdict:
             record["pivot_gate"] = J.pivot_gate(case, verdict)
         record["_before_after"] = (before, after)
