@@ -63,7 +63,7 @@ ASKED_ENOUGH = frozenset(("propose_quest_improvement", "change_whole_spec", "can
 PUT_UP_ITSELF = frozenset(("propose_quest_improvement", "change_whole_spec"))
 
 #: What keeping how they like replies leaves for this very reply.
-ANSWER_THAT_WAY = "it holds from this reply on: where they found your last answer wrong in form, give what it held once more in the way they like, and say in a few words that you will keep to it."
+ANSWER_THAT_WAY = "it holds from this reply on: where they found your last answer wrong in form, give what it held once more in the way they like, and say in a few words that you will keep to it, also where what they like is as short as one number."
 #: Changes whose receipt a surface with cards draws under the reply, with Undo and Edit.
 RECEIPT_DRAWN = frozenset(("save_answer",))
 
