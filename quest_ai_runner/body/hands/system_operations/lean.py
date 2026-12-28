@@ -88,11 +88,13 @@ class Lean:
     route: Route
     inputs: Mapping[str, Mapping[str, Any]]
     required: Tuple[str, ...] = ()
+    always: str = ""
 
 
-def lean(name: str, does: str, effect: str, targets: str, /, route: Optional[Route] = None, required: str = "", **inputs: Mapping[str, Any]) -> Lean:
+def lean(name: str, does: str, effect: str, targets: str, /, route: Optional[Route] = None, required: str = "", always: str = "",
+         **inputs: Mapping[str, Any]) -> Lean:
     names = tuple(targets.split())
-    return Lean(name, does, effect, names, route or to(names[0]), inputs, tuple(required.split()))
+    return Lean(name, does, effect, names, route or to(names[0]), inputs, tuple(required.split()), always)
 
 
 def save_answer(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
@@ -336,7 +338,7 @@ LEAN: Tuple[Lean, ...] = (
     lean("read_team", "Their team is read: who is on it, with roles, and what each works on; with ai, what its people asked the AI and its AI tasks. "
          "The text of somebody else's daily reflection, and logs of their own, are private to them, so no read gives them: say that, and that they can be asked, or that notes "
          "they kept from it stand on a quest both share.", "reads",
-         "get_team_rundown get_team_ai_activity", read_team, person=text(), period=one_of("day", "week", "month", "quarter", "year"), ai=flag(), topic=text(), days=number(),
+         "get_team_rundown get_team_ai_activity", read_team, always="The text of somebody else's daily reflection, and logs of their own, are private to them, so no read gives them; they can be asked, or notes they kept from it stand on a quest both share.", person=text(), period=one_of("day", "week", "month", "quarter", "year"), ai=flag(), topic=text(), days=number(),
          team_id=text("Only when the read asks which team.")),
     lean("read_ai_tasks", "This conversation's AI tasks that are running or waiting are read, with their status.", "reads", "list_running_tasks"),
     lean("track_request", "A request someone made of the AI is recorded, or its state is updated.", "changes", "record_ask update_ask", track_request,
@@ -462,7 +464,7 @@ class LeanOperations(SystemOperating):
             if any(entries[operation.name].takes_quest for operation in there) and "quest_logs" not in properties:
                 properties["quest"] = {**QUEST_INPUT, "description": "A quest's name, when not the open one."}
             schema = {"type": "object", "properties": properties, "required": list(entry.required)}
-            found.append(Operation(entry.name, entry.does, inputs=schema, effect=entry.effect, open=bool(open_ones),
+            found.append(Operation(entry.name, entry.does, always=entry.always, inputs=schema, effect=entry.effect, open=bool(open_ones),
                                    closed_because="" if open_ones else there[0].closed_because, places=("quest",) if "quest" in properties else (), finds=entry.name in FINDING, explains_itself=entry.name == "quest_guide",
                                    proposable=self.quest.turn.cards and entry.name in PROPOSABLE,
                                    ends_only_talk=any(operation.ends_only_talk for operation in there)))
