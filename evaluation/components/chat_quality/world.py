@@ -210,6 +210,19 @@ def ensure_quests(wait_seconds=0, approve_own=False):
         time.sleep(10)
 
 
+def records_of(qid):
+    """The problem, solution and other specification records on a quest."""
+    body = must_get(f"/api/intents/specs/quest/{qid}")
+    return {str(r.get("recordId")): r for r in unwrap_list(body, "records") if r.get("recordId")}
+
+
+def drop_record(record_id):
+    """Archive a record a case or an earlier run made. The words are what the API asks of a key that writes for a person."""
+    status, body = api("DELETE", f"/api/intents/records/{record_id}", params={"humanStatement": "clean up the test record"})
+    if status >= 300 and status != 404:
+        print(f"  WARN record {record_id} not removed {status} {str(body)[:200]}")
+
+
 def build_contents(state, quest_keys):
     """Goals, measurable outcomes, notes, quest docs, collections and team context."""
     out = state
@@ -455,6 +468,8 @@ def snapshot(world=None):
             "experiments": experiments_of(qid),
             # The chat reads a quest's strategies and can add one, so the judge has to see them and a case's own has to be removed.
             "strategies": {str(x.get("id")): {"title": x.get("title") or x.get("name"), "approach": x.get("approach") or ""} for x in state.get("strategies") or []},
+            "records": {rid: {"type": r.get("type"), "name": (r.get("fields") or {}).get("name"), "description": (r.get("fields") or {}).get("description")}
+                        for rid, r in records_of(qid).items()},
             "goals": {
                 (g.get("id") or g.get("goal_id")): {
                     "name": g.get("name") or g.get("title"), "period": g.get("period"),
@@ -547,6 +562,13 @@ def diff(before, after):
         for sid, way in was_ways.items():
             if sid not in now.get("strategies", {}):
                 changes.append(f"quest[{key}] STRATEGY REMOVED: {way}")
+        was_records = was.get("records", {})
+        for rid, record in now.get("records", {}).items():
+            if rid not in was_records:
+                changes.append(f"quest[{key}] RECORD ADDED: {record}")
+        for rid, record in was_records.items():
+            if rid not in now.get("records", {}):
+                changes.append(f"quest[{key}] RECORD REMOVED: {record}")
         was_exp = was.get("experiments", {})
         for xid, exp in now.get("experiments", {}).items():
             if xid not in was_exp:
@@ -1088,6 +1110,8 @@ def revert(before, after, world=None, attempts_left=2):
             api("DELETE", f"/api/quests/{qid}/notes/{nid}")
         for sid in set(now.get("strategies", {})) - set(was.get("strategies", {})):
             api("DELETE", f"/api/quests/{qid}/strategies/{sid}")
+        for rid in set(now.get("records", {})) - set(was.get("records", {})):
+            drop_record(rid)
         # Experiments: delete the ones a case created, put an edited one's details back.
         was_exp = was.get("experiments", {})
         for xid, exp in now.get("experiments", {}).items():
@@ -1189,6 +1213,9 @@ def restore_drifted_fields(state):
         for way in now.get("strategies") or []:      # the seed gives no quest a strategy: any there is left over from an earlier run, and a reply built on it is judged as invented
             print(f"quest {key}: strategy {way.get('title')!r} left by an earlier run, removed")
             api("DELETE", f"/api/quests/{qid}/strategies/{way.get('id')}")
+        for rid, record in records_of(qid).items():      # nor any specification record
+            print(f"quest {key}: record {(record.get('fields') or {}).get('name')!r} left by an earlier run, removed")
+            drop_record(rid)
         want = {"outcome": spec["outcome"], "current_state": spec["current_state"], "timeline_days": spec["timeline_days"]}
         drifted = [field for field, value in want.items() if now.get(field) != value] + ["name"] * bool(now.get("name"))
         if drifted:

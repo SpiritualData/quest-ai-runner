@@ -39,5 +39,8 @@ def test_a_name_given_to_a_quest_is_a_change_and_is_put_back(monkeypatch):
     monkeypatch.setattr(W, "quest_state", lambda qid: {**W.QUESTS["fitness"], "name": "Riverside sub-52"})
     put_back = []
     monkeypatch.setattr(W, "restore_quest_fields", lambda key, qid: put_back.append(key))
+    monkeypatch.setattr(W, "records_of", lambda qid: {"esr_left": {"fields": {"name": "left behind"}}})
+    dropped = []
+    monkeypatch.setattr(W, "drop_record", dropped.append)
     W.restore_drifted_fields({"quests": {"fitness": "quest_x"}})
-    assert put_back == ["fitness"]
+    assert put_back == ["fitness"] and dropped == ["esr_left"]
