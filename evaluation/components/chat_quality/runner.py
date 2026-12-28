@@ -340,8 +340,9 @@ def run_case(case, world, use_judge=True, parallel=False):
     cards_before = W.card_snapshot() if not parallel else None
     try:
         connect_runner()      # before each case: a heartbeat stays fresh for a short window only
-        import inprocess
-        inprocess.handed_pages()      # pages left over from a case nobody judged belong to no later case
+        if INPROCESS:
+            import inprocess
+            inprocess.handed_pages()      # pages left over from a case nobody judged belong to no later case
         if not parallel:
             forget_earlier_chats()
         setup.enter()
