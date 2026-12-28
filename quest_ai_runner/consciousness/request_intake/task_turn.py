@@ -44,6 +44,7 @@ class QueuedTask:
     private_roots: Tuple[str, ...] = ()
     folder: str = ""                     # the folder the worker starts in
     attachments: Tuple[Mapping[str, Any], ...] = ()     # read before anything is decided, so an answer made without the worker has seen them
+    changes_wait: bool = False           # files are attached: every change is put up for their yes
 
 
 def handing_to_worker(parts: Parts, goal: str, words: str) -> Parts:
@@ -80,7 +81,7 @@ def specified_of_task(task: QueuedTask, means: Means, models: Models) -> Any:
 def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, worker: GoalWorker, limits: Limits = TASK_LIMITS) -> TaskResult:
     """Run ``task`` and say what it came to. A model call that fails before any work is raised, so the executor holds or fails the task and never saves it as
     an answer; one that fails after a worker ran keeps the worker's results."""
-    turn = Turn(message=task.brief, meta=task.meta or {}, persona=task.voice, cancelled=host.stopped)
+    turn = Turn(message=task.brief, meta=task.meta or {}, persona=task.voice, cancelled=host.stopped, from_files=task.changes_wait)
     quest = QuestOperations(replace(means, deep_worker=worker if worker.able else None, environment=None, ask_model=None), turn)
     system = TaskOperations(LeanOperations(quest), quest, task.folder)
     parts = task_is_asked(parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=task.voice, private_roots=task.private_roots), models.worker,
@@ -91,7 +92,7 @@ def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, wor
         look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
         system = WithAttachments(system, task.attachments, look)
         parts = reading_first(parts, task.attachments, limits.steps_at_once)
-    asked = Asked(task.brief, person=task.person, subject=task.quest_id, about=task.about, now=task.now)
+    asked = Asked(task.brief, person=task.person, subject=task.quest_id, about=task.about, now=task.now, changes_wait=task.changes_wait)
     used = tokens_of(models.vendor)
 
     def spent(result: TaskResult) -> TaskResult:

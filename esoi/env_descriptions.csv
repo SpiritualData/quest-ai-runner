@@ -139,3 +139,4 @@ QAR_ESOI_COMMAND,"The command that starts ESOI for the ESOI next adapter, as one
 QAR_ESOI_CONFIG,Folder of the ESOI project (the one holding esoi.toml) the ESOI next adapter reads acts from and answers in.
 QAR_ESOI_PYTHONPATH,"Import path put first on PYTHONPATH when the ESOI next adapter runs ESOI, for a deployment that uses an ESOI checkout instead of the installed package."
 QAR_ONE_REQUEST_FLOW,"1 answers chat, terminal and channel turns through the hub's request flow (quest_ai_runner.api.answer_chat), and runs queued tasks through it, instead of the orchestrator; unset or anything else keeps the orchestrator. The host reads it with one_request_flow_selected()."
+QAR_CHANGES_ASK,"Set by the runner in the worker's environment while a task with attached files runs: that process and what it starts may read Quest and raise asks, and changes nothing."

@@ -38,6 +38,7 @@ import urllib.request
 import uuid
 from typing import Any, Dict, FrozenSet, Mapping, Optional
 
+from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import refused_write
 from quest_ai_runner.body.internal_context.quest.client.quest_client_connection import open_url   # keep-alive; tests patch it here
 from quest_ai_runner.body.internal_context.quest.client import quest_client_read_cache as read_cache
 from quest_ai_runner.world.tools.tools_status import ToolStatus
@@ -323,6 +324,9 @@ class TransportMixin:
                 timeout: float, key: Optional[str]) -> "tuple[int, Any]":
         from quest_ai_runner.world.tools import dry_run_writes   # QAR_DRY_RUN_WRITES: a write that is not allowed is recorded and refused, never sent
         dry_run_writes.quest_exchange(method, path, body)   # raises for a write that is not allowed
+        refusal = refused_write(method, path)      # a child process of a run over attached files changes nothing by itself
+        if refusal:
+            raise QuestApiError(f"Quest API {method} {path} was not sent: {refusal}", status=403)
         url = f"{self.base_url}{path}"
         if params:
             clean = {k: v for k, v in params.items() if v is not None}

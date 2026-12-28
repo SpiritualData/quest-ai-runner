@@ -12,7 +12,7 @@ from typing import Any, Callable, Optional
 from hubofhubs.api import GoalSettings, run_goal_accepts, set_cli_model_translator, set_default_goal_settings
 
 from quest_ai_runner.body.configuration.runtime_settings import core_settings, process_environment
-from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import apply_autopilot_env
+from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import apply_autopilot_env, apply_changes_ask_env
 from hubofhubs.api import prompt_budget
 from quest_ai_runner.consciousness.request_intake.requester import apply_requester_env
 from quest_ai_runner.self.integrity.prompts import standing_instructions
@@ -38,7 +38,7 @@ def goal_settings() -> GoalSettings:
         escalation_marker="",     # no marker line: a worker's ask is found by structure (run_asks.py), never by parsing its text
         run_id_env=RUN_ID_ENV_VAR,
         standing_instructions=lambda: standing_instructions.load_standing_instructions(),
-        apply_requester=lambda env, user_id: apply_autopilot_env(apply_requester_env(env, user_id)),  # and the autopilot whose run it is (its asks name it)
+        apply_requester=lambda env, user_id: apply_changes_ask_env(apply_autopilot_env(apply_requester_env(env, user_id))),  # and the autopilot whose run it is (its asks name it), and whether changes wait
         environment=lambda: sub_agent_environment(process_environment()),
         usage_limits=usage_limit,
         prompt_budget=prompt_budget,

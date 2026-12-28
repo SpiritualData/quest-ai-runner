@@ -59,6 +59,9 @@ IN_THEIR_WORDS = frozenset(("save_answer", "take_back_answer", "take_in_words", 
 #: A yes before these would ask twice.
 ASKED_ENOUGH = frozenset(("propose_quest_improvement", "change_whole_spec", "cancel_queued_task", "message_running_task"))
 
+#: Of those, the ones that are themselves the ask: the only ones not held where the request carries files.
+PUT_UP_ITSELF = frozenset(("propose_quest_improvement", "change_whole_spec"))
+
 #: What keeping how they like replies leaves for this very reply.
 ANSWER_THAT_WAY = "it holds from this reply on: where they found your last answer wrong in form, give what it held once more in the way they like, and say in a few words that you will keep to it."
 #: Changes whose receipt a surface with cards draws under the reply, with Undo and Edit.
@@ -248,7 +251,8 @@ class QuestOperations(SystemOperating):
         call = self.settle(entry, given, person, subject)      # first, so that who it names is known: their own name is not somebody else's
         if isinstance(call, Receipt):
             return call
-        if (name in IN_THEIR_WORDS or name in ASKED_ENOUGH or name in HELD_BY_THE_SYSTEM or effect in FINAL_EFFECTS
+        exempt = PUT_UP_ITSELF if self.turn.from_files else IN_THEIR_WORDS | ASKED_ENOUGH      # a file's words are not the person's
+        if (name in exempt or name in HELD_BY_THE_SYSTEM or effect in FINAL_EFFECTS
                 or others_named(call.inputs, person) or self.asks_for_each_change(name)):      # refused, or waiting for a yes already
             return self.carry_out(name, given, person, subject)
         if not self.turn.cards:
@@ -369,3 +373,13 @@ def carry_out_approved(means: Means, name: str, inputs: Mapping[str, Any], perso
     if name == KEEP_OPERATION:
         return keep_after_yes(means.client_factory(), quest_id, inputs)
     return QuestOperations(means, turn or Turn(), approved=True).carry_out(name, {**inputs, **asked_flags(means, name)}, person, quest_id)
+
+
+def words_of_change(means: Means, name: str, inputs: Mapping[str, Any], person: str, quest_id: str = "") -> str:
+    """What ``person`` is shown before they say yes to one held change, "" when ``name`` is no change here or it cannot all be named."""
+    operations = QuestOperations(means, Turn(), approved=True)
+    entry = operations.entries().get(name)
+    if entry is None or entry.operation.effect == "reads":
+        return ""
+    kept = dict(inputs)
+    return words_for(means, name, Call(kept, person, quest_id, quest_id, operations.quests), PEOPLE_INPUTS)

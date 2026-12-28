@@ -19,7 +19,7 @@ from quest_ai_runner.consciousness.request_intake.async_bridge import run_coro_s
 from quest_ai_runner.consciousness.request_intake.chat_attachments import looking_with, read_item
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, Models, answer_chat
 from quest_ai_runner.body.hands.system_operations.entries import Held
-from quest_ai_runner.body.hands.system_operations.quest_operations import Means, carry_out_approved
+from quest_ai_runner.body.hands.system_operations.quest_operations import Means, carry_out_approved, words_of_change
 from quest_ai_runner.body.internal_context.quest.quest_specification_draft import findings_to_keep, words_to_keep
 from quest_ai_runner.body.hands.system_operations.cards import run_step_of
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
@@ -234,6 +234,7 @@ __all__ = [
     "answer_chat",
     "looking_with",
     "read_item",
+    "words_of_change",
     "InMemoryInbox",
     "JUDGE_WINDOW",
     "KIND_CONTEXT",

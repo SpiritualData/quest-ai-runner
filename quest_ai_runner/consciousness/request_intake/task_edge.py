@@ -6,11 +6,13 @@ from __future__ import annotations
 import logging
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Mapping, Optional, Sequence
 
 from hubofhubs.api import FUTURE_CONTEXT_VIA_FIELD, DeepResult, Mode, ProgressEvent, run_goal_accepts, usage_limit
 
+from quest_ai_runner.body.hands.system_operations.entries import Held
+from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import CHANGES_ASK
 from quest_ai_runner.body.configuration.runtime_settings import core_settings
 from quest_ai_runner.body.hands.system_operations.entries import Means
 from quest_ai_runner.body.hands.system_operations.goal_worker import GoalWorker
@@ -23,7 +25,7 @@ from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import ado
 from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models
 from quest_ai_runner.consciousness.request_intake.host_means import TurnVendor, guide_of, optional
-from quest_ai_runner.consciousness.request_intake.task_findings import put_up_findings
+from quest_ai_runner.consciousness.request_intake.task_findings import put_up_change, put_up_findings
 from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
 from quest_ai_runner.consciousness.request_intake.task_turn import QueuedTask, run_task
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.goal_verifier import Judge, Judged, check
@@ -67,6 +69,7 @@ class TaskRun:
     resume_session_id: str = ""
     goal: str = ""                     # the done-standard the task already states
     attachments: Sequence[Mapping[str, Any]] = ()     # what came with the task, as chat hands a message's files over
+    has_files: bool = False            # files are attached (read here or only by the worker): every change waits for the person's yes
 
 
 @dataclass(frozen=True)
@@ -221,7 +224,8 @@ def working_of(services: Services, run: TaskRun, host: TaskHost) -> Callable[[st
         keys = scope_keys(meta)
         where = where_things_are(folder, keys)      # in the preamble, or in the brief of a runner that takes none
         takes_preamble = run_goal_accepts(runners[0], "context_preamble")
-        brief = "\n\n".join(part for part in (brief, "" if takes_preamble else where) if part) + notes_asked(card_updater(services), runners[-1]) + RECORDS_THROUGH_OPERATIONS
+        notes = "" if run.has_files else notes_asked(card_updater(services), runners[-1])      # nothing a file says is kept for later runs
+        brief = "\n\n".join(part for part in (brief, "" if takes_preamble else where) if part) + notes + RECORDS_THROUGH_OPERATIONS
 
         pins = meta.get("tool_pins") or ()
         ids = "".join(f"\nThis run's {name} is {value}: add --{name} {value} to a call that takes it." for name, value in
@@ -264,6 +268,13 @@ def working_of(services: Services, run: TaskRun, host: TaskHost) -> Callable[[st
     return work
 
 
+def holding(client: Any, meta: Mapping[str, Any], person: str) -> Callable[[Held], str]:
+    """``Means.hold`` of a task with attached files: each change becomes an ask of the person, which Quest carries out once they say yes."""
+    def hold(held: Held) -> str:
+        return put_up_change(client, held, person, str(meta.get("task_id") or ""))
+    return hold
+
+
 def run_queued_task(services: Services, run: TaskRun) -> TaskResult:
     """Run one task through the request flow and have the finished record written back."""
     meta = dict(run.meta)
@@ -280,18 +291,27 @@ def run_queued_task(services: Services, run: TaskRun) -> TaskResult:
     assembler = services.context_assembler
     means = Means(registry=services.tools, client_factory=lambda: client, retrieval=services.retrieval, assembler=assembler, web=services.web,
                   guidance=services.guidance, guide=guide_of(lambda: client), ask_model=ask)
+    if run.has_files:
+        means = replace(means, hold=holding(client, meta, person), held_where="in your asks")
     models = Models(TurnVendor(provider), services.registry.resolve_tier, sees_pictures=bool(run.attachments))
     hand_first = run.goal or (f"Go on with this task: {' '.join(run.brief.split())}" if run.resume_session_id else "")
     task = QueuedTask(run.brief, person=person, quest_id=run.quest_id, about=run.about, now=time.strftime("%Y-%m-%dT%H:%M%z (%A)"), voice=run.voice,
                       meta=meta, hand_first=hand_first, private_roots=tuple(getattr(services.config, "private_path_roots", ()) or ()),
-                      folder=working_dir_of(services.deep_runner, run.working_dir or None) or "", attachments=tuple(run.attachments))
-    result = run_task(task, means, models, host, worker)
+                      folder=working_dir_of(services.deep_runner, run.working_dir or None) or "", attachments=tuple(run.attachments),
+                      changes_wait=run.has_files)
+    asking = CHANGES_ASK.set(run.has_files)      # the worker's process and what it starts are told too
+    try:
+        result = run_task(task, means, models, host, worker)
+    finally:
+        CHANGES_ASK.reset(asking)
     if worker.refused_login is not None:
         raise worker.refused_login      # the executor holds the task until someone signs in again
-    learn(assembler, services.config.pathway_log, task, result)
+    if not run.has_files:
+        learn(assembler, services.config.pathway_log, task, result)
     put_up_findings(client, models, run.quest_id, str(meta.get("task_request") or "") or run.brief, meta, result)
-    card_updater(services).after_runs(result.deep_results, task.brief, ctx_meta=meta,
-                                  written=lambda count: log.info("Updated %d context card(s) for next time.", count))
+    if not run.has_files:
+        card_updater(services).after_runs(result.deep_results, task.brief, ctx_meta=meta,
+                                      written=lambda count: log.info("Updated %d context card(s) for next time.", count))
     return result
 
 

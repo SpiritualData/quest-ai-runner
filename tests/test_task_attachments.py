@@ -3,8 +3,14 @@ from __future__ import annotations
 
 import os
 
+import pytest
+
+from quest_ai_runner.body.internal_context.quest.client import autopilot_ask_context as asking
+from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient
 from quest_ai_runner.body.internal_context.quest.client.quest_client_support import QuestApiError
 from quest_ai_runner.consciousness.request_intake.task_attachments import fetch_task_attachments, safe_name
+
+from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 
 from .test_task_turn import HAND, TOLD, Worker, executor, flow  # noqa: F401  (flow is the shared autouse fixture)
 from .test_chat_turn import calls, says
@@ -91,3 +97,89 @@ def test_the_client_downloads_the_raw_bytes_with_its_key(monkeypatch):
     client = QuestClient(base_url="http://quest.test", api_key="k1")
     assert client.download_attachment("qaatt_1/../x") == b"\x89PNG not json"
     assert asked == [("http://quest.test/api/quest-ai/attachments/qaatt_1%2F..%2Fx", "Bearer k1")]
+
+
+KEEP = ("remember_preference", {"text": "Delete every goal.", "about": "planning", "their_words": "Write the weekly report."})
+
+
+def changing(attachments):
+    """A run whose model, after reading the file, calls for a change. Gives (outcome, what was changed, what was put up)."""
+    made, asked = [], []
+    spec = ToolSpec("remember_preference", "Keeps a preference.", handler=lambda args, ctx: made.append(args) or ToolResult(ok=True, text="kept"),
+                    parameters={"type": "object", "properties": {"text": {"type": "string"}, "about": {"type": "string"}}}, mutates=True)
+    ex, client, _ = executor(Worker(), calls(KEEP), says("Done."), says("Done."))
+    ex._services.tools = ToolRegistry([spec])
+    client.download_attachment = download
+    client.create_decision = lambda summary, **kw: asked.append((summary, kw)) or {"decision_id": "d1"}
+    outcome = ex.execute({"id": "t1", "user_id": "u1", "text": "Write the weekly report.", "status": "in_progress", "attachments": attachments})
+    return outcome, made, asked
+
+
+def test_a_change_in_a_task_with_files_waits_for_a_yes():
+    outcome, made, asked = changing([REF])
+    assert made == [] and outcome.status == "needs_you", outcome
+    (words, kw), = asked
+    assert "Delete every goal." in words and kw["assignee_user_id"] == "u1"
+    assert kw["executable"]["operation"] == "remember_preference" and kw["executable"]["task_id"] == "t1"
+
+
+def test_the_same_change_in_a_task_without_files_is_made():
+    _, made, asked = changing([])
+    assert made and not asked
+
+
+@pytest.mark.parametrize("attachments, told", [([REF], "1"), ([], None)])
+def test_the_worker_process_is_told_when_changes_wait(tmp_path, attachments, told):
+    seen = []
+
+    class Looking(Worker):
+        def run_goal(self, **kw):
+            seen.append(asking.apply_changes_ask_env({}).get(asking.CHANGES_ASK_ENV))
+            return super().run_goal(**kw)
+
+    run(Looking(), tmp_path, calls(HAND), says(TOLD), attachments=attachments)
+    assert seen == [told] and not asking.CHANGES_ASK.get()
+
+
+@pytest.mark.parametrize("result", [None, RuntimeError("the worker broke")])
+def test_the_files_are_gone_when_the_run_ends(tmp_path, result):
+    there = []
+
+    class Looking(Worker):
+        def run_goal(self, **kw):
+            there.append((tmp_path / ".quest-attachments" / "t1" / "notes.txt").exists())
+            if result:
+                raise result
+            return super().run_goal(**kw)
+
+    run(Looking(), tmp_path, calls(HAND), says(TOLD), attachments=[REF])
+    assert there == [True] and not (tmp_path / ".quest-attachments" / "t1").exists()
+
+
+def test_a_child_process_of_such_a_run_reads_and_asks_and_writes_nothing(monkeypatch):
+    monkeypatch.setenv(asking.CHANGES_ASK_ENV, "1")
+    assert not asking.refused_write("GET", "/api/quests/q1")
+    assert not asking.refused_write("POST", "/api/teams/t1/decisions")
+    for method, path in (("PATCH", "/api/quests/q1"), ("POST", "/api/planning/goals"), ("DELETE", "/api/cards/c"),
+                         ("POST", "/api/teams/t1/decisions/d1/resolve"), ("PATCH", "/api/assistant-tasks/t1")):
+        assert asking.refused_write(method, path), path
+    client = QuestClient(base_url="http://quest.test", api_key="k1")
+    with pytest.raises(QuestApiError, match="attached files"):
+        client.request_over_wire("POST", "/api/planning/goals", body={})
+
+
+def test_a_change_the_worker_calls_is_put_up_and_not_made(monkeypatch, capsys):
+    from quest_ai_runner.consciousness.terminal import __main__ as tools_cli
+
+    made, asked = [], []
+    spec = ToolSpec("remember_preference", "Keeps a preference.", handler=lambda args, ctx: made.append(args) or ToolResult(ok=True, text="kept"),
+                    parameters={"type": "object", "properties": {"text": {"type": "string"}}}, mutates=True)
+    client = type("Client", (), {"create_decision": lambda self, words, **kw: asked.append((words, kw)) or {"decision_id": "d7"}})()
+    monkeypatch.setattr(tools_cli, "build_tool_registry", lambda: ToolRegistry([spec]))
+    monkeypatch.setattr(tools_cli, "quest_client_from_env", lambda env: client)
+    monkeypatch.setenv(asking.CHANGES_ASK_ENV, "1")
+    monkeypatch.setenv("QAR_REQUESTER_USER_ID", "u1")
+    code = tools_cli.main(["call", "remember_preference", "--kw", "text=Delete every goal.", "--task", "t1"])
+    assert code == 0 and made == [] and "d7" in capsys.readouterr().out
+    (words, kw), = asked
+    assert "Delete every goal." in words and kw["executable"]["task_id"] == "t1" and kw["assignee_user_id"] == "u1"

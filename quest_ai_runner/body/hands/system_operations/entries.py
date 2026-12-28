@@ -50,6 +50,7 @@ class Turn:
     answers_only: bool = False                                   # their plan answers and runs nothing
     docs_only: bool = False                                      # their plan uses the public documentation only
     shared: bool = False                                         # others read the conversation
+    from_files: bool = False                                     # the request carries files, so no change counts as said by the person
     persona: str = ""                                            # the representative's instructions, carried to handed-on work
     cards: bool = False                                          # this surface shows a waiting change on a card with Run, Edit and Cancel
     cancelled: Callable[[], bool] = lambda: False                # true once the person pressed Stop

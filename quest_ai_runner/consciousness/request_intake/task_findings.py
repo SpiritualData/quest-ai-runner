@@ -4,6 +4,8 @@ Role: a task's words can be an AI's own, so nothing in them is settled by anyone
 goes into the person's asks as one ask, which writes it with their yes. While one such ask is open on a quest no second one is raised, so work that runs every day never piles them up."""
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 from typing import Any, Mapping
 
@@ -43,6 +45,19 @@ def put_up(client: Any, held: Held, person: str, team_id: str = "") -> str:
     executable = {"kind": EXECUTABLE_KIND, "operation": held.operation, "inputs": findings_to_keep(held.operation, held.inputs), "quest_id": held.quest_id}
     made = client.create_decision(held.words, kind=FINDINGS_KIND, quest_id=held.quest_id, assignee_user_id=person or None, team_id=team_id or None, default_on_silence="hold", executable=executable)
     return str(getattr(made, "id", "") or (made or {}).get("decision_id") or "")
+
+
+def put_up_change(client: Any, held: Held, person: str, task_id: str) -> str:
+    """The id of the ask that holds one change of a task with attached files, "" when Quest would not file it, so the change is not made."""
+    executable = {"kind": EXECUTABLE_KIND, "operation": held.operation, "inputs": dict(held.inputs), "quest_id": held.quest_id, "task_id": task_id}
+    same = json.dumps(executable, sort_keys=True, default=str)      # one ask for one change, and similar changes stay apart
+    try:
+        made = client.create_decision(held.words, kind="approve", quest_id=held.quest_id or None, assignee_user_id=person or None, default_on_silence="hold",
+                                      executable=executable, dedupe_key="task-files:" + hashlib.sha256(same.encode()).hexdigest()[:32])
+        return str(getattr(made, "id", "") or (made or {}).get("decision_id") or "")
+    except Exception:      # noqa: BLE001
+        log.warning("a change of task %s could not be put up for a yes", task_id, exc_info=True)
+        return ""
 
 
 def waits_already(client: Any, quest_id: str) -> bool:

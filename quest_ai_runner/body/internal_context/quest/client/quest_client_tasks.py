@@ -289,7 +289,8 @@ class TasksMixin:
         if handler:
             body["handler"] = handler
         try:
-            return self._request("PATCH", f"/api/assistant-tasks/{task_id}", params=SLIM_REPLY, body=body)
+            # ``reads_attachments``: this runner opens a task's attached files. A query flag, so an older Quest ignores it.
+            return self._request("PATCH", f"/api/assistant-tasks/{task_id}", params={**SLIM_REPLY, "reads_attachments": "true"}, body=body)
         except (QuestApiError, QuestNotConfigured) as e:
             log.warning("claim failed for task %s: %s", task_id, e)
             return None

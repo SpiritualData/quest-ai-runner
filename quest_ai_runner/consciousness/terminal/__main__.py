@@ -28,8 +28,9 @@ import sys
 import time
 from typing import Optional
 
+from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import CHANGES_ASK_REFUSAL, changes_ask_here
 from quest_ai_runner.body.internal_context.quest.client.quest_client_transport import process_download_line
-from quest_ai_runner.world.tools.tools import ToolContext, build_tool_registry
+from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, build_tool_registry, quest_client_from_env
 from quest_ai_runner.world.tools.tools_status import ACCEPTED_STATUSES, ToolStatus
 
 
@@ -54,6 +55,29 @@ def write_download_line(tool: str) -> None:
             f.write(time.strftime("%Y-%m-%dT%H:%M:%S ") + line + "\n")
     except Exception:  # noqa: BLE001 -- accounting must never fail a tool call
         pass
+
+
+#: Tools that only put something in front of the person for their yes.
+ASKS = frozenset(("create_decision", "file_email_draft", "draft_email_for_approval", "propose_calendar_block"))
+
+
+def put_up_instead(registry: ToolRegistry, name: str, inputs: dict, quest_id: Optional[str], task_id: Optional[str]) -> int:
+    """A change called by a run over attached files: filed for the person's yes, which Quest carries out, and not made here."""
+    from quest_ai_runner.body.hands.system_operations.entries import Held, Means
+    from quest_ai_runner.body.hands.system_operations.quest_operations import words_of_change
+    from quest_ai_runner.consciousness.request_intake.task_findings import put_up_change
+
+    person = (os.getenv("QAR_REQUESTER_USER_ID") or "").strip()
+    quest = str(inputs.get("quest_id") or quest_id or "")
+    client = quest_client_from_env(os.environ)
+    words = words_of_change(Means(registry=registry, client_factory=lambda: client), name, inputs, person, quest)
+    ask = put_up_change(client, Held(name, inputs, quest, words), person, task_id or "") if words else ""
+    if not ask:
+        print(f"{name} was not run, and it could not be put up for a yes: {CHANGES_ASK_REFUSAL}.", file=sys.stderr)
+        return 1
+    print(f"{name} was not run. This task has attached files, so the change waits for the person's yes (ask {ask}); Quest makes it once they approve. "
+          "Do not make it another way and do not ask again.")
+    return 0
 
 
 def main(argv: Optional[list] = None) -> int:
@@ -125,6 +149,10 @@ def main(argv: Optional[list] = None) -> int:
     except (OSError, ValueError) as e:
         print(f"Bad --args/--kw: {e}", file=sys.stderr)
         return 2
+    if changes_ask_here() and args.name not in ASKS:
+        spec = registry.get(args.name)
+        if spec is not None and spec.mutates:
+            return put_up_instead(registry, args.name, call_args, args.quest, args.task)
     # One shell call = one process: let the owning-team answer outlive it (beside the download log), so the next call asks nobody.
     os.environ.setdefault("QAR_QUEST_CACHE_DIR", os.path.join(os.path.dirname(download_log_path()), "cache"))
     try:

@@ -33,4 +33,6 @@ class TaskOperations(SystemOperating):
         return self.lean.carry_out(name, inputs, person, subject)
 
     def hold(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
+        if name == WORKER:      # the work was asked for by the task itself; what the worker changes is held in its own process (``CHANGES_ASK``)
+            return self.lean.carry_out(name, inputs, person, subject)
         return self.lean.hold(name, inputs, person, subject)

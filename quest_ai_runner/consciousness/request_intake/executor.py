@@ -33,7 +33,7 @@ from hubofhubs.api import usage_limit
 from hubofhubs.api import Mode
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import drained_block
 from quest_ai_runner.consciousness.request_intake.requester import requester_from_task
-from quest_ai_runner.consciousness.request_intake.task_attachments import fetch_task_attachments, saying_failed
+from quest_ai_runner.consciousness.request_intake.task_attachments import fetch_task_attachments, remove_task_attachments, saying_failed
 from quest_ai_runner.consciousness.request_intake.resume_request import is_resume_request, resume_note
 from quest_ai_runner.body.internal_context.run_store.task_result import with_text
 from hubofhubs.api import ControlMessage, RunControl
@@ -97,6 +97,7 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
                 guidance_manager: Optional[Any] = None):
         self._client = client
         self._services = services
+        self._attachment_folders: Dict[str, str] = {}      # task id -> the files downloaded for the run in progress
         wire_quest_ports(client, services)
         # Where a STANDING instruction goes so that future runs retrieve it (a
         # ``GuidanceCardManager``-shaped object, or None). The ledger tracks whether a rule is
@@ -319,14 +320,17 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
                 rep_preamble: Optional[str] = None) -> ExecutionOutcome:
         """Run ONE claimed task and report its outcome. An autopilot run sets the autopilot it belongs to for its asks (see
         ``autopilot_ask_context``) and clears it when it ends, so no later task inherits it."""
-        if not _is_autopilot_run(task):
-            return self._execute_task(task, rep_preamble=rep_preamble)
-        from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import ASK_AUTOPILOT_ID
-        token = ASK_AUTOPILOT_ID.set(str(task.get("autopilot_id") or "") or None)
         try:
-            return self._execute_task(task, rep_preamble=rep_preamble)
-        finally:
-            ASK_AUTOPILOT_ID.reset(token)
+            if not _is_autopilot_run(task):
+                return self._execute_task(task, rep_preamble=rep_preamble)
+            from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import ASK_AUTOPILOT_ID
+            token = ASK_AUTOPILOT_ID.set(str(task.get("autopilot_id") or "") or None)
+            try:
+                return self._execute_task(task, rep_preamble=rep_preamble)
+            finally:
+                ASK_AUTOPILOT_ID.reset(token)
+        finally:      # however the run ended: what was downloaded for it goes, so no later run reads it
+            remove_task_attachments(self._attachment_folders.pop(str(task.get("id") or task.get("task_id") or ""), ""))
 
     def _execute_task(self, task: Dict[str, Any], *,
                       rep_preamble: Optional[str] = None) -> ExecutionOutcome:
@@ -596,6 +600,8 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
         # What the person attached is saved where this run works, and the brief says where each file is.
         runners = getattr(self._services, "deep_runner_ladder", None) or (getattr(self._services, "deep_runner", None),)
         attached = fetch_task_attachments(self._client, task, working_dir_of(runners[-1], working_dir_override) or "")
+        self._attachment_folders[task_id] = attached.folder
+        has_files = bool(task.get("attachments"))      # what a file says is not the person's yes: its changes wait for one
         if attached.brief:
             text = f"{text}\n\n{attached.brief}"
         if attached.failed:
@@ -611,7 +617,7 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
                     quest_id=str((context_meta or {}).get("quest_id") or quest_id or ""), meta=context_meta or {}, voice=rep_preamble or "",
                     model_hint=model_hint or "", working_dir=working_dir_override or "",
                     control=self._build_run_control(task_id, on_poll=sink.flush_due), resume_session_id=resume_session_id or "", goal=goal,
-                    attachments=attached.items))
+                    attachments=attached.items, has_files=has_files))
             finally:
                 sink.flush()   # the throttle's held-back last event, posted before the terminal report
 
