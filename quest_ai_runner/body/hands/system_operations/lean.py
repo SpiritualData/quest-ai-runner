@@ -305,7 +305,8 @@ LEAN: Tuple[Lean, ...] = (
     lean("change_habit", "A habit they have gets new minutes, days, time, frequency or name.", "changes", "update_quest_habit",
          lambda inputs, has, turn: [("update_quest_habit", given(inputs, minutes="duration"))], "habit",
          habit=text("Its name, their words."), minutes=number(), days=many("Weekdays."), time=text(CLOCK), frequency=text(), cue=text("What it follows."), new_name=text()),
-    lean("add_log_entry", "An entry is logged in a log, tracker or journal, or a habit is ticked for a day.", "adds", "add_collection_entry",
+    lean("add_log_entry", "An entry is logged in a log, tracker or journal, or a habit is ticked for a day. A file of past entries (CSV, JSON) they import "
+         "themselves on the Collections screen with Import: read quest_guide, which gives the button, and say that.", "adds", "add_collection_entry",
          required="collection", collection=text("The log's or habit's name."), values=record("Field name to value, only what they said."), date=text("YYYY-MM-DD, default today."),
          status=one_of("done", "partly", "skipped"), minutes=number()),
     lean("change_log_entry", "An entry already logged is corrected.", "changes", "update_collection_entry", required="collection",
