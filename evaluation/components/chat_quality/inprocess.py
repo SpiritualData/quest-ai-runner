@@ -164,6 +164,30 @@ def record_call_sites():
         sub.record_call = recorded
 
 
+#: Opens the part of what stands around a person's days that holds public pages searched for it, which the assistant is told to link.
+PAGES_HANDED = "Public pages read for these thoughts beforehand"
+
+
+def record_handed_pages():
+    """Keep what the thoughts about the person's days handed the assistant, so that the judge knows the public pages a reply may rest on without searching."""
+    from app.business.quests import opening
+    real = opening.noticed_for
+
+    async def noted(*args, **kwargs):
+        text = await real(*args, **kwargs)
+        STATE.setdefault("handed", []).append(text)
+        return text
+
+    opening.noticed_for = noted
+
+
+def handed_pages():
+    """What was handed since the last call, for the judge: a figure or a link from these pages is not an invented one. Empty when there were none."""
+    found = [text[text.find(PAGES_HANDED):] for text in STATE.pop("handed", []) if PAGES_HANDED in text]
+    return "" if not found else ("\n\nPublic web pages the assistant was handed with this user's days, and told to link where a reply rests on one. A figure or a "
+                                 "link that is in them is grounded, though no search shows in the run:\n" + "\n".join(dict.fromkeys(found)))
+
+
 def block_outbound_email():
     """A case that parks a change creates a decision-request, and the backend mails its assignee
     ("Decision needed: ...") through Resend with the real key its .env carries. An eval must never
@@ -290,6 +314,7 @@ def client():
             STATE["models"] = {"error": str(e)}
         record_llm_usage()
         record_call_sites()
+        record_handed_pages()
         block_outbound_email()
         import faulthandler
         import logging
