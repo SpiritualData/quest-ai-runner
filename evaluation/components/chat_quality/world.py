@@ -468,7 +468,8 @@ def snapshot(world=None):
             "experiments": experiments_of(qid),
             # The chat reads a quest's strategies and can add one, so the judge has to see them and a case's own has to be removed.
             "strategies": {str(x.get("id")): {"title": x.get("title") or x.get("name"), "approach": x.get("approach") or ""} for x in state.get("strategies") or []},
-            "records": {rid: {"type": r.get("type"), "name": (r.get("fields") or {}).get("name"), "description": (r.get("fields") or {}).get("description")}
+            "records": {rid: {"type": r.get("type"), "name": (r.get("fields") or {}).get("name"), "description": (r.get("fields") or {}).get("description"),
+                              **({"knowledge": (r.get("fields") or {}).get("knowledge")} if (r.get("fields") or {}).get("knowledge") else {})}
                         for rid, r in records_of(qid).items()},
             "goals": {
                 (g.get("id") or g.get("goal_id")): {
@@ -566,6 +567,8 @@ def diff(before, after):
         for rid, record in now.get("records", {}).items():
             if rid not in was_records:
                 changes.append(f"quest[{key}] RECORD ADDED: {record}")
+            elif was_records[rid] != record:
+                changes.append(f"quest[{key}] RECORD CHANGED {record.get('name')!r}: {was_records[rid]} -> {record}")
         for rid, record in was_records.items():
             if rid not in now.get("records", {}):
                 changes.append(f"quest[{key}] RECORD REMOVED: {record}")
