@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+
+## [0.7.34] - 2026-12-27
+
+- Hub v0.7.31.
+- A habit is still made when the strategy named for it was removed; a habit ticked without its timer is not read as 0 seconds; chat knows a file of past entries is imported on the Collections screen; work queued for a computer says which one where only one is connected.
 - A new work source, `next_step_messages`: an autopilot that checks it runs only when Quest says someone is due their next step message.
 
 ## [0.7.33] - 2026-12-27
