@@ -58,6 +58,15 @@ what_a_quest_is:
     and the intent itself can change. A quest is therefore never a to-do list or a task container;
     tasks, requests and progress belong to goals, habits and notes.
 
+# What may be offered as a solution (Joshua, 2026-12-27). Every prompt that suggests or names a solution renders this one sentence set:
+# here through the strategies rules below, and elsewhere through prompts/esoi_field_definitions.SOLUTION_IS.
+what_a_solution_is: &what_a_solution_is >-
+  A solution (a strategy) is structure for an effective, reusable system: a way of doing something that
+  is applied again and again and could carry over to later quests under the same containing solution. A
+  one-off task, a milestone, or a finished or still unfinished deliverable (finishing one episode,
+  sending one message, launching one page) is never a solution: it is a goal or task that a solution
+  carries out. Work already done shows where the person is and is never suggested.
+
 universal_rules:
   - "Write in the person's own words. Keep their specific nouns, names, numbers and dates."
   - "Specific beats inspiring. No filler, no exclamation marks, no emoji, no em dashes. When you write in English, use American spelling (for example practice, color, organize)."
@@ -230,6 +239,7 @@ fields:
       The approach is the strategy statement: wherever a strategy is shown, show its name and approach.
     summary: "Distinct candidate strategies, each tied to a problem it addresses."
     rules:
+      - *what_a_solution_is
       - "Each strategy is a different way to address a stated problem, with a short title and an approach: an inspiring sentence and normative principle which clarifies how the solution solves problems, which applies to every implementation. This is also the solution's human-readable strategy statement. Start with a verb and name no actor (worded in command form like a responsibility)."
       - "Ground each in the current state and preferences. Respect the person's constraints."
       - "Offer genuinely different alternatives, not one idea reworded."
