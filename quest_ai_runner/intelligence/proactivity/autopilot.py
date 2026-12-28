@@ -46,8 +46,9 @@ from quest_ai_runner.intelligence.proactivity.autopilot_personas import (
 from quest_ai_runner.consciousness.request_intake.local_time import now_in_zone
 from quest_ai_runner.intelligence.proactivity.autopilot_routing import route_goals
 from quest_ai_runner.intelligence.proactivity.autopilot_units import AUTOPILOT_RUN_KIND, label_of, on_duty, unit_named, units_of
-from quest_ai_runner.intelligence.proactivity.autopilot_sources import SOURCES, also_checks_text, source_section
+from quest_ai_runner.intelligence.proactivity.autopilot_sources import SOURCES, also_checks_text, gates_run, source_section
 from quest_ai_runner.intelligence.proactivity.autopilot_purpose_improvements import register_for as register_improvements_source
+from quest_ai_runner.intelligence.proactivity.autopilot_purpose_next_step import register_for as register_next_step_source
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.autopilot_esoi import read_readiness, readiness_and_pick
 from quest_ai_runner.intelligence.proactivity import autopilot_kpi_report
 from quest_ai_runner.intelligence.proactivity.autopilot_result import RUN_BRIEF_HEADER, AutopilotResult, RunPlan, _quest_label, _quest_pass_lock, _task_label
@@ -127,6 +128,7 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
         self._client = client
         if callable(getattr(client, "send_request", None)):
             register_improvements_source(client)     # the quest_improvements work source reads Quest through this lane's client
+            register_next_step_source(client)        # and so does next_step_messages
         # The runner's escalation sink (``RunnerConfig.escalation``). Used for ONE thing here: the
         # visible ask raised when the daily budget stops a pass part-way (autopilot_budget_ask.py).
         # None keeps the old behaviour of a log line and a note only.
@@ -249,6 +251,8 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
         own = capped_instructions(unit.get("instructions"), f"autopilot {unit['id']}")
         # Work sources this autopilot ALSO checks (its also_checks): each a no-model read; only what is due joins the brief.
         also_text = None if source_name else also_checks_text(unit, self._now())
+        if not source_name and not also_text and gates_run(unit):
+            return plan.skip("Nothing was due for this autopilot, so it did nothing.")
         if not own and not assigned and not source_text and not also_text:
             return plan.skip("None of the quest's goals matched this autopilot's purpose, so it did nothing.")
         text = self._compose_run(quest, quest_id, unit, ctx, assigned, own, source_text)

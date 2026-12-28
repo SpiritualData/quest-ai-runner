@@ -394,3 +394,29 @@ def test_also_checks_adds_due_ideas_to_the_autopilots_own_run_and_nothing_when_n
             SOURCES["quest_improvements"] = saved
         else:
             SOURCES.pop("quest_improvements", None)
+
+
+def test_next_step_messages_gates_the_run_until_someone_is_due():
+    from datetime import datetime, timezone
+    from quest_ai_runner.intelligence.proactivity.autopilot_purpose_next_step import next_step_purpose
+    from quest_ai_runner.intelligence.proactivity.autopilot_sources import SOURCES, also_checks_text, gates_run, register_source
+
+    class Quest:
+        state = {"people": []}
+
+        def send_request(self, method, path, **kw):
+            return self.state
+
+    quest, now = Quest(), datetime.now(timezone.utc)
+    unit = {"also_checks": ["next_step_messages"]}
+    saved = SOURCES.get("next_step_messages")
+    try:
+        register_source(next_step_purpose(quest))
+        assert gates_run(unit) and not gates_run({"also_checks": ["quest_improvements"]}) and also_checks_text(unit, now) is None
+        quest.state = {"people": [{"user_id": "u1", "step": "first_quest"}]}
+        assert "user u1: next step first_quest" in also_checks_text(unit, now)
+    finally:
+        if saved is not None:
+            SOURCES["next_step_messages"] = saved
+        else:
+            SOURCES.pop("next_step_messages", None)

@@ -25,12 +25,14 @@ class WorkSource:
     ``due_items(now)`` returns what the purpose has to do now (one mapping per item, with at least ``id`` and ``what``); an empty list
     refuses the pass. ``scope`` says in one sentence what the work is; ``rules`` are the standing rules of that work, verbatim in every
     pass; ``allowed_writes`` names the only Quest writes the work may make, so the text can say everything else is out of bounds.
+    ``gates_run``: an autopilot that only ``also_checks`` this source runs only when something is due (in it or in another checked source).
     """
     name: str
     scope: str
     rules: str
     due_items: Callable[[datetime], Sequence[Mapping[str, Any]]]
     allowed_writes: Sequence[str] = ("add_quest_note", "create_decision")
+    gates_run: bool = False
 
 
 SOURCES: Dict[str, WorkSource] = {}
@@ -63,6 +65,11 @@ def also_checks_text(unit: Mapping[str, Any], now: datetime) -> Optional[str]:
         if items:
             parts.append(also_section(source, items))
     return "\n\n".join(parts) or None
+
+
+def gates_run(unit: Mapping[str, Any]) -> bool:
+    """Whether a source this autopilot checks holds its run back until something is due."""
+    return any(getattr(SOURCES.get(str(name or "").strip()), "gates_run", False) for name in list(unit.get("also_checks") or [])[:5])
 
 
 def source_section(source: WorkSource, items: Sequence[Mapping[str, Any]]) -> str:

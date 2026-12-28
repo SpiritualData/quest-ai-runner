@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A new work source, `next_step_messages`: an autopilot that checks it runs only when Quest says someone is due their next step message.
+
 ## [0.7.33] - 2026-12-27
 
 - Attached-file folders that a killed run left behind are removed after 7 days.
