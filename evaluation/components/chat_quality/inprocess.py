@@ -238,6 +238,12 @@ def keep_cash_out():
         os.environ.pop(name, None)
 
 
+def use_the_api():
+    """Answer on the paid API, as the live app does: the backend's .env asks for the subscription first and was read over this process's own settings."""
+    os.environ["LLM_SUBSCRIPTION_FIRST"] = "0"
+    os.environ["LLM_SUBSCRIPTION_ONLY"] = "0"
+
+
 def subscription_usage():
     """What the Claude Code subscription answered so far (``calls``, ``tokens_in``, ``tokens_out``, ``cost_usd`` as the CLI's list-price equivalent, ``models``)."""
     try:
@@ -276,6 +282,8 @@ def client():
         load_dotenv(BACKEND_DIR / ".env", override=True)
         if subscription_only():
             keep_cash_out()   # after the .env, which carries the dev API keys and would otherwise put them back
+        else:
+            use_the_api()
         # Cases must not see each other. QAR keeps a file-backed "recent turns" memory of the cards
         # earlier turns selected (quest and global scopes cross conversations), so EXPT-014's reply
         # ("I added the 90-minute experiment") was quoted back as fact in EXPT-019 and EXPT-023.
@@ -300,6 +308,8 @@ def client():
             os.environ["QUEST_DOCS_PATH"] = guide
         if subscription_only():
             keep_cash_out()
+        else:
+            use_the_api()
         moved = (os.environ.get("QUAL_INPROCESS_BALANCED") or "").strip()
         if moved:
             os.environ["QAR_MODEL_BALANCED"] = moved
