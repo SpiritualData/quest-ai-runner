@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.35] - 2026-12-28
+
+- Hub v0.7.32.
+- What a team read keeps private is stated as a limit the reply check is shown, so a reply does not offer it.
+- A goal or habit keeps the person's words for when that are no clock time.
+- A list the person calls by a name of their own may be a table or log of theirs, not their goals.
+- Reading what they wrote before no longer fails on a model caller that takes no reasoning hint.
+
 
 ## [0.7.34] - 2026-12-27
 
