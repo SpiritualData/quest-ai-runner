@@ -292,6 +292,18 @@ def conversation_quests(case, world):
     raise ValueError(f"bad conversation_scope {scope}")
 
 
+#: Opens the part of the days read that holds public pages searched for the person's days, which the assistant is told to link.
+PAGES_HANDED = "Public pages read for these thoughts beforehand"
+
+
+def handed_pages(status, days):
+    """The public pages the assistant was handed with the person's days, for the judge: a figure or a link from them is not an invented one. Empty when there are none."""
+    text = str((days or {}).get("text") or "") if status == 200 else ""
+    at = text.find(PAGES_HANDED)
+    return "" if at < 0 else ("\n\nPublic web pages the assistant was handed with this user's days, and told to link where a reply rests on one. A figure or a link "
+                             "that is in them is grounded, though no search shows in the run:\n" + text[at:])
+
+
 def ground_truth_keys(case):
     """Which quests' seeded data the judge is shown, the case's quest FIRST.
 
@@ -410,6 +422,7 @@ def run_case(case, world, use_judge=True, parallel=False):
                        "side_effects_ambiguous": bool(parallel and changes)})
         if use_judge:
             truth = ("" if empty else W.ground_truth(ground_truth_keys(case))) + setup.truth_note()
+            truth += "" if empty else handed_pages(*api("GET", "/api/planning/days"))
             late_only = J.only_late(pre)      # a slow reply is read all the same: whether it is right and whether it came in time are two findings
             if pre["hard_failures"] and not (late_only or case.get("judge_always", False)):
                 record["judged"] = {"skipped": "hard pre-check failure"}
