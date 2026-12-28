@@ -293,7 +293,7 @@ class Poller(PassesMixin, SyncMixin):
         try:
             due = self.client.discover_due(
                 now=datetime.now(timezone.utc), team_ids=self.discovery_team_ids(),
-                env_id=self.cfg.env_id)
+                env_id=self._discovery_env_id())
         except (QuestApiError, QuestNotConfigured) as e:
             (log.debug if pool is not None else log.info)(
                 "discovery unavailable (%s) — will retry next scan", e)
@@ -521,7 +521,7 @@ class Poller(PassesMixin, SyncMixin):
                      task_id, request.get("publisher"))
             return False
         pinned = str(task.get("env_id") or request.get("env_id") or "")
-        if pinned and pinned != str(self.cfg.env_id or ""):
+        if pinned and not self._own_env(pinned):
             log.info("task %s is pinned to another environment -- not claiming", task_id)
             return False
         return True
@@ -905,6 +905,16 @@ class Poller(PassesMixin, SyncMixin):
 
     # --- fast lane: real-time tasks, served faster than the background scan ----------------------
 
+    def _own_env(self, env_id: str) -> bool:
+        """True for this lane's environment, under its current id or one it had before (``cfg.former_env_ids``)."""
+        former = getattr(self.cfg, "former_env_ids", None) or []
+        return env_id == str(self.cfg.env_id or "") or env_id in former
+
+    def _discovery_env_id(self) -> Optional[str]:
+        """The environment filter sent with discovery. The server matches one id, so a lane that was renamed asks
+        unfiltered and lets ``_claimable_team`` drop what is pinned elsewhere."""
+        return None if getattr(self.cfg, "former_env_ids", None) else self.cfg.env_id
+
     def _claimable_team(self, task: Dict[str, Any]) -> bool:
         """False for a task on a team outside ``cfg.claim_teams`` (see that field), and for a task on
         a ``cfg.pinned_only_teams`` team that is not pinned to this lane's env, for a task pinned to another
@@ -913,7 +923,7 @@ class Poller(PassesMixin, SyncMixin):
         allowed = self.cfg.claim_teams
         team = task.get("team_id")
         pinned = str(task.get("env_id") or "")
-        if pinned and pinned != str(self.cfg.env_id or ""):
+        if pinned and not self._own_env(pinned):
             log.debug("skipping task %s: pinned to environment %s, not this lane's %s",
                       task.get("task_id") or task.get("id"), pinned, self.cfg.env_id)
             return False
@@ -923,7 +933,7 @@ class Poller(PassesMixin, SyncMixin):
             return False
         if team and team in self.cfg.pinned_only_teams:
             pinned = str(task.get("env_id") or "")
-            if pinned and pinned == str(self.cfg.env_id or ""):
+            if pinned and self._own_env(pinned):
                 return True
             log.debug("skipping task %s: team %s is pinned-only and the task is not pinned to env %s",
                       task.get("task_id") or task.get("id"), team, self.cfg.env_id)
@@ -1050,7 +1060,7 @@ class Poller(PassesMixin, SyncMixin):
                     # that asked per team and filtered the rest would discard work and reconnect
                     # in a tight loop for as long as it sat at the head of the queue.
                     task = self.client.wait_for_interactive(
-                        team_ids=self.discovery_team_ids(), env_id=self.cfg.env_id,
+                        team_ids=self.discovery_team_ids(), env_id=self._discovery_env_id(),
                         timeout=self.cfg.wait_timeout_seconds,
                     )
                     elapsed = _time.monotonic() - started
@@ -1066,7 +1076,7 @@ class Poller(PassesMixin, SyncMixin):
                     if interval <= 0:
                         return  # fast lane explicitly disabled
                     for t in self.client.list_interactive_due(
-                        team_ids=self.discovery_team_ids(), env_id=self.cfg.env_id,
+                        team_ids=self.discovery_team_ids(), env_id=self._discovery_env_id(),
                     ):
                         self._dispatch_fast_task(t)
                     if stop_event.wait(interval):

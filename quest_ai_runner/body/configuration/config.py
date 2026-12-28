@@ -64,7 +64,7 @@ if TYPE_CHECKING:
 # loudly, instead. Keep this in sync when a new plain-data field is added to ``RunnerConfig``.
 _FILE_SCALAR_FIELDS = {
     "quest_base_url", "quest_api_key", "team_id", "discovery_team_id", "team_ids", "claim_teams", "pinned_only_teams", "claim_unpinned", "org_id",
-    "runner_label", "env_name", "env_description", "env_id", "lane_user_id",
+    "runner_label", "env_name", "env_description", "env_id", "former_env_ids", "lane_user_id",
     "model_fallback", "model_provider_overrides",
     "context_cards_dir", "card_tidy",
     "channel_allowed_senders", "channel_ack_after_seconds", "channel_progress_min_seconds",
@@ -184,6 +184,9 @@ class RunnerConfig:
     env_id: Optional[str] = None             # which of the team's environments this runner is
                                              # (omit = the team's default env; set it when a team
                                              # attaches SEVERAL runners so each is its own env)
+    # Ids this environment had before it was renamed. Work still pinned to one of them (old tasks someone
+    # replies to, a server setting that names the old id) is this runner's, so a rename never strands work.
+    former_env_ids: List[str] = field(default_factory=list)
 
     # --- adapters (consumer chooses which) ---
     retrieval: Optional[RetrievalAdapter] = None     # FilesAdapter / CachedDbAdapter / a composite

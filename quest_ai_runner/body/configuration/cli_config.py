@@ -381,6 +381,7 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         corpus_root=corpus,
         runner_label=os.getenv("QAR_RUNNER_LABEL") or None,
         env_id=os.getenv("QAR_ENV_ID") or None,
+        former_env_ids=_team_ids_from_env(os.getenv("QAR_FORMER_ENV_IDS")),
         lane_user_id=os.getenv("QAR_LANE_USER_ID") or None,
         # Who human-only confirm/decision requests route to by default (QuestDecisionSink's
         # fallback assignee). Documented since custom_consumer.py/.env.example but never actually
