@@ -262,7 +262,7 @@ GOAL_MORE = {"done_when": text("How anyone can check it is done."), "description
 LEAN: Tuple[Lean, ...] = (
     # ---- goals and the day
     lean("add_goal", "A new goal is on a quest, or in their days with no quest, for a day, week, month, quarter or year.", "adds", "create_quest_goal create_goal create_or_update_quest_goal", add_goal,
-         "title when", title=text("Verb first, their words."), when=text(WHEN), time=text(CLOCK), minutes=number("Length when placed at a time."),
+         "title when", title=text("Verb first, their words. Their words for when that are no clock time, as after dinner, stay in it."), when=text(WHEN), time=text(CLOCK), minutes=number("Length when placed at a time."),
          of_no_quest=flag("It is part of their life and of none of their quests, as an evening with a friend."), assignee=text("A member of the quest, by name."), spec_solution_id=text("The strategy it serves."), spec_metric_id=text(), metric_target_value=number(), **GOAL_MORE),
     lean("change_goal", "An existing goal has a new title, day, time or other detail, or is marked done or not done.", "changes", "update_goal complete_goal", change_goal,
          "goal_id", goal_id=text(ID), title=text(), day=text("YYYY-MM-DD: moves it to this day."), time=text(CLOCK), minutes=number(), done=flag(),
@@ -301,7 +301,7 @@ LEAN: Tuple[Lean, ...] = (
          text=text("In their words. About replies: with a measure, such as: At most 45 words. One idea at a time."), about=one_of("quest", "schedule", "replies"), replace=flag("true only when they ask to replace what is saved.")),
     # ---- habits and logs
     lean("add_habit", "A new recurring habit is on a quest.", "adds", "create_quest_habit", asked("create_quest_habit", minutes="duration"), "name",
-         name=text("Verb first, with the smallest amount that counts."), frequency=one_of("daily", "weekly", "monthly", "quarterly", "yearly"),
+         name=text("Verb first, with the smallest amount that counts. Their words for when that are no clock time stay in it."), frequency=one_of("daily", "weekly", "monthly", "quarterly", "yearly"),
          days=many("Weekdays, like Mon."), time=text(CLOCK), minutes=number(), description=text(), linked_goal_id=text(), start_date=text("YYYY-MM-DD."),
          strategy_id=text()),
     lean("change_habit", "A habit they have gets new minutes, days, time, frequency or name.", "changes", "update_quest_habit",
