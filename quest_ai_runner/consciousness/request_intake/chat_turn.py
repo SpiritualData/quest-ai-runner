@@ -27,7 +27,7 @@ from quest_ai_runner.consciousness.request_intake.local_time import person_clock
 from quest_ai_runner.intelligence.subconscious.told_before import told_before
 
 #: Somebody looks at the chat until the reply is there: after this many seconds a reply that was written again goes out without another reading.
-CHAT_LIMITS = Limits(reads_over_for=20.0)
+CHAT_LIMITS = Limits(reads_over_for=20.0, betters_for=10.0)
 DID_NOT_CATCH = "I didn't catch that. Could you say it again?"
 
 log = logging.getLogger("quest-ai-runner.chat")
