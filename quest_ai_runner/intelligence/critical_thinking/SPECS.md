@@ -81,6 +81,8 @@
 - replayed-tasks-accepted
   - **Sentence:** Replayed tasks are accepted on the first attempt at least as often as without the slice (task_replay).
 
+**Knowledge:** Gap seen on a real run, 2026-12-27: the default slice source reads only a folder under an esoi.toml. On a quest folder that holds a synced ESOI_SPEC.md and no esoi.toml, slice_for returned None for two requests naming its solution and metric, so the selected arm (slice-and-writeback) gave no slice and read no metric there; the slice in that run's brief came from elsewhere. A SliceSource for synced quest folders is the extension that would close it.
+
 **Parameters:** arm (the arm), metric_meters (the meters that read a metric, QAR_METRIC_METERS), reading_bound (the bound on a reading)
 
 **Inputs:** goal_text (the goal text), working_folder (the working folder of the run)
