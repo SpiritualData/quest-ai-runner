@@ -117,7 +117,7 @@ def record_llm_usage():
 
     cff.set_llm_background_callback(callback)
     atexit.register(lambda: (WORK_DIR / "inprocess_usage.json").write_text(
-        json.dumps({"models": STATE["models"], "usage": usage, "subscription_sources": subscription_usage().get("sources", {})}, indent=1)))
+        json.dumps({"models": STATE["models"], "usage": usage, "paid": STATE.get("paid") or {}, "subscription_sources": subscription_usage().get("sources", {})}, indent=1)))
 
 
 def record_call_sites():
@@ -238,6 +238,37 @@ def keep_cash_out():
         os.environ.pop(name, None)
 
 
+def count_api_calls():
+    """Count the tokens of every call made with Anthropic's library, by model, so a paid run's cost is known: several callers report to no counter of the app's."""
+    from anthropic.resources.messages import AsyncMessages, Messages
+    paid = STATE.setdefault("paid", {})
+
+    def add(model, response):
+        used = getattr(response, "usage", None)
+        with USAGE_LOCK:
+            row = paid.setdefault(str(model), {"calls": 0, "input": 0, "cache_read": 0, "cache_write": 0, "output": 0, "uncounted": 0})
+            row["calls"] += 1
+            if used is None:      # a stream: its tokens come later and are not seen here
+                row["uncounted"] += 1
+                return
+            for name, field in (("input", "input_tokens"), ("cache_read", "cache_read_input_tokens"), ("cache_write", "cache_creation_input_tokens"), ("output", "output_tokens")):
+                row[name] += int(getattr(used, field, 0) or 0)
+
+    create, create_async = Messages.create, AsyncMessages.create
+
+    def counted(self, *args, **kwargs):
+        response = create(self, *args, **kwargs)
+        add(kwargs.get("model"), response)
+        return response
+
+    async def counted_async(self, *args, **kwargs):
+        response = await create_async(self, *args, **kwargs)
+        add(kwargs.get("model"), response)
+        return response
+
+    Messages.create, AsyncMessages.create = counted, counted_async
+
+
 def use_the_api():
     """Answer on the paid API, as the live app does: the backend's .env asks for the subscription first and was read over this process's own settings."""
     os.environ["LLM_SUBSCRIPTION_FIRST"] = "0"
@@ -284,6 +315,7 @@ def client():
             keep_cash_out()   # after the .env, which carries the dev API keys and would otherwise put them back
         else:
             use_the_api()
+            count_api_calls()
         # Cases must not see each other. QAR keeps a file-backed "recent turns" memory of the cards
         # earlier turns selected (quest and global scopes cross conversations), so EXPT-014's reply
         # ("I added the 90-minute experiment") was quoted back as fact in EXPT-019 and EXPT-023.
