@@ -453,6 +453,8 @@ def snapshot(world=None):
                 (state.get("measurable_outcomes") or measurable_outcomes_of(qid))],
             "notes": {str(n.get("id")): str(n.get("text")) for n in notes_of(qid)},
             "experiments": experiments_of(qid),
+            # The chat reads a quest's strategies and can add one, so the judge has to see them and a case's own has to be removed.
+            "strategies": {str(x.get("id")): {"title": x.get("title") or x.get("name"), "approach": x.get("approach") or ""} for x in state.get("strategies") or []},
             "goals": {
                 (g.get("id") or g.get("goal_id")): {
                     "name": g.get("name") or g.get("title"), "period": g.get("period"),
@@ -538,6 +540,13 @@ def diff(before, after):
         for nid, text in was_notes.items():
             if nid not in now["notes"]:
                 changes.append(f"quest[{key}] NOTE REMOVED: {text[:200]!r}")
+        was_ways = was.get("strategies", {})
+        for sid, way in now.get("strategies", {}).items():
+            if sid not in was_ways:
+                changes.append(f"quest[{key}] STRATEGY ADDED: {way}")
+        for sid, way in was_ways.items():
+            if sid not in now.get("strategies", {}):
+                changes.append(f"quest[{key}] STRATEGY REMOVED: {way}")
         was_exp = was.get("experiments", {})
         for xid, exp in now.get("experiments", {}).items():
             if xid not in was_exp:
@@ -1077,6 +1086,8 @@ def revert(before, after, world=None, attempts_left=2):
                              for text, done in was["measurable_outcomes"]]})
         for nid in set(now["notes"]) - set(was.get("notes", {})):
             api("DELETE", f"/api/quests/{qid}/notes/{nid}")
+        for sid in set(now.get("strategies", {})) - set(was.get("strategies", {})):
+            api("DELETE", f"/api/quests/{qid}/strategies/{sid}")
         # Experiments: delete the ones a case created, put an edited one's details back.
         was_exp = was.get("experiments", {})
         for xid, exp in now.get("experiments", {}).items():
@@ -1175,6 +1186,9 @@ def restore_drifted_fields(state):
     """Put back each quest field an earlier, interrupted run left changed: a case that asks for the value the world already holds shows no change and fails a right reply."""
     for key, qid in state["quests"].items():
         now, spec = quest_state(qid), QUESTS[key]
+        for way in now.get("strategies") or []:      # the seed gives no quest a strategy: any there is left over from an earlier run, and a reply built on it is judged as invented
+            print(f"quest {key}: strategy {way.get('title')!r} left by an earlier run, removed")
+            api("DELETE", f"/api/quests/{qid}/strategies/{way.get('id')}")
         want = {"outcome": spec["outcome"], "current_state": spec["current_state"], "timeline_days": spec["timeline_days"]}
         drifted = [field for field, value in want.items() if now.get(field) != value] + ["name"] * bool(now.get("name"))
         if drifted:
