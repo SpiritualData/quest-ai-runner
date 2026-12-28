@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 from typing import Any, List, Mapping, Sequence
 
-from hubofhubs.api import Note, shortlist
+from hubofhubs.api import Note, answer_with_reasoning, shortlist
 from hubofhubs.api import digest_by_need as hub
 
 from quest_ai_runner.intelligence.subconscious.digest_by_need import DigestByNeed
@@ -46,9 +46,9 @@ class AtOnce:
 
     def answer(self, messages: Sequence[Mapping[str, Any]], **options: Any) -> str:
         *before, last = messages
-        if not isinstance(last.get("content"), str):
-            return self.caller.answer(messages, **options)
-        return self.caller.answer([*before, {**last, "content": f"{last['content']}\n\n{AT_ONCE}"}], **options)
+        if isinstance(last.get("content"), str):
+            messages = [*before, {**last, "content": f"{last['content']}\n\n{AT_ONCE}"}]
+        return answer_with_reasoning(self.caller, list(messages), **options)      # a hint the caller does not take is left out; this signature alone says it takes any
 
 
 def told(row: Mapping[str, Any]) -> str:

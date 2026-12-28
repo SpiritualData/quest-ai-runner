@@ -47,3 +47,14 @@ def test_a_look_over_their_days_asks_for_what_still_holds():
     model = Picks("900")
     assert MONEY["said"] in told_before("", [MONEY, *small_talk(150)], model, "fast")
     assert "all their coming days" in model.prompts[0]
+
+
+def test_a_hint_the_callers_model_does_not_take_is_left_out():
+    class Plain:
+        def answer(self, messages, *, model, system=None):
+            return messages[-1]["content"]
+
+    from quest_ai_runner.intelligence.subconscious.told_before import AT_ONCE, AtOnce
+
+    said = AtOnce(Plain()).answer([{"role": "user", "content": "x"}], model="m", reasoning="minimal", step="select")
+    assert said == f"x\n\n{AT_ONCE}"
