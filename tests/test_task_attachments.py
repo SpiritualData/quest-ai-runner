@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import time
 
 import pytest
 
@@ -54,6 +55,22 @@ def test_a_link_in_the_attachment_folder_is_not_followed(tmp_path):
     (work / ".quest-attachments").symlink_to(outside)
     got = fetch_task_attachments(Downloads(), {"task_id": "t1", "attachments": [REF]}, str(work))
     assert os.listdir(outside) == [] and "not saved" in got.brief and got.items
+
+
+def test_folders_left_behind_are_removed_after_seven_days_without_following_links(tmp_path):
+    root = tmp_path / ".quest-attachments"
+    outside = tmp_path / "outside"
+    for folder in (root / "old", root / "new", outside):
+        folder.mkdir(parents=True)
+        (folder / "f.txt").write_text("x")
+    (root / "linked").symlink_to(outside)
+    (root / "old" / "link").symlink_to(outside)
+    long_ago = time.time() - 8 * 24 * 3600
+    os.utime(root / "old", (long_ago, long_ago))
+    os.utime(outside, (long_ago, long_ago))
+    fetch_task_attachments(Downloads(), {"task_id": "t1", "attachments": []}, str(tmp_path))
+    assert not (root / "old").exists() and (root / "new").exists()
+    assert (root / "linked").is_symlink() and (outside / "f.txt").exists()
 
 
 def run(worker, tmp_path, *turns, attachments):
