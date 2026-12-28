@@ -271,7 +271,7 @@ LEAN: Tuple[Lean, ...] = (
     lean("remove_goal", "A goal is deleted.", "removes", "delete_quest_goal", required="goal_id", goal_id=text(ID)),
     lean("hand_over_goal", "An existing goal is handed to a teammate, who is told why and what to do first.", "changes", "assign_goal",
          required="goal_id assigned_to_user_id reason next_step", goal_id=text(ID), assigned_to_user_id=text("The teammate."), reason=text(), next_step=text()),
-    lean("list_goals", "A quest's goals are read, with ids, days and state.", "reads", "list_quest_goals",
+    lean("list_goals", "A quest's goals are read, with ids, days and state. A list they call by a name of its own may be a table or log they keep, with items no goal holds: read_logs too.", "reads", "list_quest_goals",
          text_contains=text("Words of the title."), due_within_days=number(), include_overdue=flag(), changed_within_days=number("Done or added lately."),
          open_only=flag("false to include done goals."), assignee_user_id=text(), spec_solution_id=text(), offset=number(), limit=number()),
     lean("read_schedule", "One day of their schedule is read, across quests, with free time and overlaps.", "reads", "get_schedule",
@@ -320,7 +320,7 @@ LEAN: Tuple[Lean, ...] = (
          collection=text(), name=text(), type=text(), options=many(), rating_max=number()),
     lean("remove_log_field", "A field just added, still empty, is removed.", "removes", "remove_collection_field", required="collection field",
          collection=text(), field=text()),
-    lean("read_logs", "A log, habit or tracker is read with its totals; with no name, everything a quest logs.", "reads", "read_collection quest_records",
+    lean("read_logs", "A log, habit, table or tracker is read with its totals; with no name, everything a quest logs.", "reads", "read_collection quest_records",
          by("collection", "read_collection", "quest_records"), collection=text(), from_date=text(), to_date=text(), field=text(), value=text(), limit=number(),
          quest_logs=text("The quest whose log, by name.")),
     # ---- where things stand
