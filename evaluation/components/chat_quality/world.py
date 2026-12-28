@@ -464,6 +464,7 @@ def snapshot(world=None):
                     "criteria": g.get("criteria"),
                     "description": g.get("description"),
                     "scheduled_date": g.get("scheduled_date"),
+                    "scheduled_duration": g.get("scheduled_duration"),
                     "scheduled_start": starts.get(g.get("id") or g.get("goal_id")),
                     # HH:MM of the start, the person's local time, so a case can assert the time asked for.
                     "scheduled_time": str(starts.get(g.get("id") or g.get("goal_id")) or "")[11:16] or None,
