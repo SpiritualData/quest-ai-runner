@@ -261,9 +261,15 @@ def shown_value(value: Any) -> str:
     return trim(value, 200)
 
 
+def unrun_timer(value: Any) -> bool:
+    """A habit ticked without running its timer: no time was recorded, so a read says nothing of it rather than "0 seconds"."""
+    return isinstance(value, Mapping) and value.get("unit") == "seconds" and not value.get("value")
+
+
 def values_text(collection: Mapping[str, Any], stored: Mapping[str, Any]) -> str:
     """``Distance km 6; Effort 3`` for the stored values of the collection's fields, in field order."""
-    parts = [f"{f.get('name')} {shown_value(stored[str(f['id'])])}" for f in fields_of(collection) if str(f["id"]) in stored]
+    parts = [f"{f.get('name')} {shown_value(stored[str(f['id'])])}" for f in fields_of(collection)
+             if str(f["id"]) in stored and not unrun_timer(stored[str(f["id"])])]
     status = stored.get("completionType") or stored.get("status")
     if status:
         parts.insert(0, STATUS_NAMES.get(str(status), str(status)))
