@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.33] - 2026-12-27
+
 - Attached-file folders that a killed run left behind are removed after 7 days.
 - A task with attached files changes nothing in Quest by itself: each change, also one the deep worker calls, is put up for the person's yes and Quest makes it after that. The downloaded files are removed when the run ends, and the claim says that this runner reads attached files.
 - A long run from a terminal or a channel is kept in Quest as an ended AI task (ended unfinished, over two minutes, or a file changed), so it can be found on another device. `QAR_KEEP_LONG_RUNS=0` turns it off.
