@@ -9,6 +9,7 @@ Quest client factory and the loader are in ``tools``; asks, progress, notes and 
 """
 from __future__ import annotations
 
+from functools import partial
 from typing import Any, Callable, Dict, Mapping, Optional, Tuple
 
 from quest_ai_runner.world.tools.tools import (
@@ -594,8 +595,13 @@ def create_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
             strategy_id = str((accepted[0] if accepted else {}).get("id") or "")
         try:
             # A quest with no strategies still takes a habit: with no strategy id Quest lists it as uncategorized.
-            habit = client.create_habit(quest_id, strategy_id or None, name,
-                                        frequency=str(args.get("frequency") or "daily"), **fields)
+            create = partial(client.create_habit, quest_id, name=name, frequency=str(args.get("frequency") or "daily"), **fields)
+            try:
+                habit = create(strategy_id=strategy_id or None)
+            except Exception as e:  # noqa: BLE001 - a strategy removed since it was read: a habit needs none, so it is made without
+                if not (strategy_id and f"Strategy {strategy_id} not found" in str(e)):
+                    raise
+                habit = create(strategy_id=None)
         except Exception as e:  # QuestWriteError / QuestNotConfigured: report, never raise
             return write_failed(e, "Nothing was created")
         return result_of_write(
