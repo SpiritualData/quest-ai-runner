@@ -75,9 +75,19 @@ def hand_work(name: str, runner: Any, turn: Turn, call: Call) -> Receipt:
         return Receipt(name, "failed", "hands_on", why=f"{lead} {sentence(plain(result.error or output))}".strip())
     passages = (Passage(output, where="the worker's report"),) if output else ()
     if result.deferred:
-        return Receipt(name, "handed_on", "hands_on", said=f"The work {named} is queued{start_words(start)}{repeat_words(again)} and has not run yet.", passages=passages,
+        return Receipt(name, "handed_on", "hands_on", said=f"The work {named} is queued{computer_words(name, runner, turn)}{start_words(start)}{repeat_words(again)} and has not run yet.", passages=passages,
                        reference=str(result.session_id or ""))
     return Receipt(name, "done", "hands_on", said=f"The work {named} is done.", passages=passages, reference=str(result.session_id or ""))
+
+
+def computer_words(name: str, runner: Any, turn: Turn) -> str:
+    """`` for your connected computer “X”`` where queued work can only run on that one, so the person can tell whether it holds what the work needs."""
+    listed = None if turn.shared or name != "hand_to_environment" else getattr(runner, "computers", None)
+    try:
+        names = [str(row["name"]) for row in (listed() if listed else ()) or () if row.get("name")]
+    except Exception:      # noqa: BLE001  the receipt is true without it
+        return ""
+    return f" for your connected computer \u201c{names[0]}\u201d" if len(names) == 1 else ""
 
 
 def invoke_alone(spec: ToolSpec, turn: Turn, call: Call):
