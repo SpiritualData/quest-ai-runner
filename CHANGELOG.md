@@ -6,7 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.36] - 2026-12-29
+
+- Hub v0.7.33.
 - Scheduling links: create and update take booking-page `questions`, and a link's bookings carry the owner-only `answers`.
+- `QAR_FORMER_ENV_IDS` (comma-separated) lists the ids an environment had before a rename, so running work pinned to a former id still reaches it.
+- Chat does not write a late reply again for an optional improvement after 10 seconds.
+- A kept reply preference is confirmed even when the answer wanted is one number.
 
 ## [0.7.35] - 2026-12-28
 
