@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.38] - 2026-12-29
+
+- The account's quest list is kept on disk 15 minutes instead of 5 across tool calls.
 - A question posted to a chat no longer opens with a bare count of tool calls.
 
 ## [0.7.37] - 2026-12-29
