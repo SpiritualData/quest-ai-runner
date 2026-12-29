@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.37] - 2026-12-29
+
+- Hub v0.7.34.
 - A team chat knows a connected computer exists (never its name or contents) and queues work needing files or accounts there, instead of saying it cannot be done. Work a person orders there is queued without asking them again.
 - A quest named loosely is placed by the shared quest ranking (`place-on-a-quest`), taking the top one, instead of being refused.
 - A task's question to a person is filed under its quest, reaches a personal lane's own owner when they are the configured default, and a filing failure is said once.
