@@ -261,7 +261,7 @@ class QuestOperations(SystemOperating):
             return call
         exempt = PUT_UP_ITSELF if self.turn.from_files else IN_THEIR_WORDS | ASKED_ENOUGH      # a file's words are not the person's
         if (name in exempt or name in HELD_BY_THE_SYSTEM or effect in FINAL_EFFECTS
-                or (name == "hand_to_environment" and self.turn.shared)      # the yes would be asked of the same person who just ordered the work, in a chat with no card
+                or (name == "hand_to_environment" and self.turn.shared and not self.turn.cards)      # no card here: the yes would only be asked again of the person who just ordered it
                 or others_named(call.inputs, person) or self.asks_for_each_change(name)):      # carried out, refused, or waiting for a yes already
             return self.carry_out(name, given, person, subject)
         if not self.turn.cards:

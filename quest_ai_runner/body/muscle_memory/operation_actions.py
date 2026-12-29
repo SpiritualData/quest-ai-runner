@@ -35,6 +35,8 @@ def type_of(name: str, schema: Mapping[str, Any]) -> str:
     """The field type of an argument: from its name (a quest, a goal, a day, a time) and then its schema type."""
     if name == "quest_id":
         return "quest"
+    if name == "environment":
+        return "environment"
     if name.endswith("goal_id") and name != "parent_goal_id":
         return "goal"
     if name in DATE_NAMES or name.endswith("_date"):

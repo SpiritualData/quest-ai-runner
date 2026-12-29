@@ -16,6 +16,10 @@ from quest_ai_runner.body.hands.system_operations.sentences import EVERY, plain,
 from quest_ai_runner.body.hands.system_operations.which_quest import name_of
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolSpec
 
+#: The choice on a hand-over card that leaves the computer open.
+ANY_COMPUTER = "any"
+
+
 CONNECT_FIRST = ("no computer is connected. To have work done on their own computer, it has to be connected by running Quest AI Runner on it.")
 
 
@@ -24,7 +28,7 @@ def accepted(function: Any, offered: Mapping[str, Any]) -> Mapping[str, Any]:
     parameters = inspect.signature(function).parameters
     every = any(p.kind is p.VAR_KEYWORD for p in parameters.values())
     # ``start`` and ``recurrence`` only where they are named: a runner that merely tolerates one would start now, once, while the receipt says otherwise
-    return {key: value for key, value in offered.items() if value and (key in parameters or every and key not in ("start", "recurrence"))}
+    return {key: value for key, value in offered.items() if value and (key in parameters or every and key not in ("start", "recurrence", "environment"))}
 
 
 def start_words(start: str) -> str:
@@ -55,11 +59,18 @@ def hand_work(name: str, runner: Any, turn: Turn, call: Call) -> Receipt:
     named = f"\u201c{shown(goal)}\u201d"
     start = str(call.inputs.get("start") or "")
     again = recurrence_of(str(call.inputs.get("repeat") or ""), call.inputs.get("repeat_on") or (), start)
-    extra = accepted(runner.run_goal, {"recurrence": again, "context_preamble": turn.persona, "requester_user_id": call.person, "quest_id": call.quest_id, "start": start})
+    computer = str(call.inputs.get("environment") or "")
+    computer = "" if computer == ANY_COMPUTER else computer
+    if computer and computer not in connected(runner):
+        return Receipt(name, "refused", "hands_on", why=f"no computer called \u201c{shown(computer)}\u201d is connected")
+    extra = accepted(runner.run_goal, {"recurrence": again, "context_preamble": turn.persona, "requester_user_id": call.person, "quest_id": call.quest_id, "start": start,
+                                       "environment": computer})
     if start and "start" not in extra:
         return Receipt(name, "refused", "hands_on", why="work can't be set to start later here")
     if again and "recurrence" not in extra:
         return Receipt(name, "refused", "hands_on", why="work can't be set to repeat here")
+    if computer and "environment" not in extra:
+        return Receipt(name, "refused", "hands_on", why="the computer can't be chosen here")
     if run_goal_accepts(runner, "cancel_check"):
         extra = {**extra, "cancel_check": turn.cancelled}
     try:
@@ -75,18 +86,23 @@ def hand_work(name: str, runner: Any, turn: Turn, call: Call) -> Receipt:
         return Receipt(name, "failed", "hands_on", why=f"{lead} {sentence(plain(result.error or output))}".strip())
     passages = (Passage(output, where="the worker's report"),) if output else ()
     if result.deferred:
-        return Receipt(name, "handed_on", "hands_on", said=f"The work {named} is queued{computer_words(name, runner, turn)}{start_words(start)}{repeat_words(again)} and has not run yet.", passages=passages,
+        return Receipt(name, "handed_on", "hands_on", said=f"The work {named} is queued{computer_words(name, runner, turn, computer)}{start_words(start)}{repeat_words(again)} and has not run yet.", passages=passages,
                        reference=str(result.session_id or ""))
     return Receipt(name, "done", "hands_on", said=f"The work {named} is done.", passages=passages, reference=str(result.session_id or ""))
 
 
-def computer_words(name: str, runner: Any, turn: Turn) -> str:
-    """`` for your connected computer “X”`` where queued work can only run on that one, so the person can tell whether it holds what the work needs."""
-    listed = None if turn.shared or name != "hand_to_environment" else getattr(runner, "computers", None)
+def connected(runner: Any) -> list:
+    """The names of the computers ``runner`` can hand work to now; empty where it lists none."""
+    listed = getattr(runner, "computers", None)
     try:
-        names = [str(row["name"]) for row in (listed() if listed else ()) or () if row.get("name")]
-    except Exception:      # noqa: BLE001  the receipt is true without it
-        return ""
+        return [str(row["name"]) for row in (listed() if listed else ()) or () if row.get("name")]
+    except Exception:      # noqa: BLE001  the hand-over is made or refused without it
+        return []
+
+
+def computer_words(name: str, runner: Any, turn: Turn, chosen: str = "") -> str:
+    """`` for your connected computer “X”`` where queued work can only run on that one, so the person can tell whether it holds what the work needs."""
+    names = [] if turn.shared or name != "hand_to_environment" else [chosen] if chosen else connected(runner)
     return f" for your connected computer \u201c{names[0]}\u201d" if len(names) == 1 else ""
 
 
@@ -141,6 +157,7 @@ def acting_entries(means: Means, turn: Turn) -> Sequence[Entry]:
               "Work that needs their own computer, files or signed-in apps.", "Work that can be done here and now.",
               partial(hand_work, "hand_to_environment", means.environment, turn), effect="hands_on",
               properties={**goal, "start": "When it starts, YYYY-MM-DD or YYYY-MM-DDTHH:MM. Empty for now.",
-                          "repeat": "daily, weekly or monthly, when it is done again and again. Empty for once."}, required=("goal",), quest="may",
+                          "repeat": "daily, weekly or monthly, when it is done again and again. Empty for once.",
+                          "environment": "The name of the connected computer they asked for. Empty when they named none."}, required=("goal",), quest="may",
               closed="" if means.environment else CONNECT_FIRST, keywords=("computer", "tonight", "later", "background")),
     )

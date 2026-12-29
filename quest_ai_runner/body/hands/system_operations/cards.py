@@ -15,6 +15,7 @@ from quest_ai_runner.body.muscle_memory.argument_provenance import source_of
 from quest_ai_runner.body.muscle_memory.operation_actions import fields_for
 from quest_ai_runner.body.muscle_memory.practiced_actions import ALSO, EDITED, KEPT, PART, view_of
 from quest_ai_runner.body.muscle_memory.reply_presentation import Names
+from quest_ai_runner.body.hands.system_operations.hand_off import ANY_COMPUTER, connected
 from quest_ai_runner.body.muscle_memory.standard_operations import default_practiced_operations
 
 #: Reads a card needs for the names behind ids.
@@ -44,8 +45,12 @@ def declaration_of(operation: str, inputs: Mapping[str, Any]) -> Mapping[str, An
     return next((dict(entry) for entry in default_practiced_operations() if entry.get("name") == name), {})
 
 
+#: Card titles where the operation's own name is a maker's word.
+TITLES = {"hand_to_environment": "Work for your computer"}
+
+
 def title_of(operation: str, declared: Mapping[str, Any]) -> str:
-    return str(declared.get("title") or operation.replace("_", " ").capitalize())
+    return str(declared.get("title") or TITLES.get(operation) or operation.replace("_", " ").capitalize())
 
 
 def own_inputs(arguments: Mapping[str, Any]) -> Dict[str, Any]:
@@ -196,6 +201,21 @@ def made_together(record: Mapping[str, Any], ran: Sequence[Mapping[str, Any]]) -
     return {**record, "steps": done["steps"], "items": len(made), "declared": {**record["declared"], "undo": done["declared"].get("undo") or {}}}
 
 
+def where_it_runs(waiting: Waiting, computers: Sequence[str]) -> Dict[str, str]:
+    """The computer a waiting hand-over goes to, so that its card names it and it can be changed there. Nothing for any other change."""
+    if waiting.operation != "hand_to_environment" or not computers:
+        return {}
+    return {"environment": str(waiting.inputs.get("environment") or "") or (computers[0] if len(computers) == 1 else ANY_COMPUTER)}
+
+
+def offer_computers(record: Dict[str, Any], computers: Sequence[str]) -> None:
+    """Put the computers that can be chosen on the card's computer field."""
+    choices = [*({"value": name, "label": name} for name in computers), {"value": ANY_COMPUTER, "label": "Any of your connected computers"}]
+    for field in record["declared"]["fields"]:
+        if field.get("type") == "environment":
+            field.update(label="Where it runs", choices=choices)
+
+
 def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
     """What a turn's changes add to its result: ``practiced`` (what the screen shows), ``practiced_record`` (what is stored), the card's ``sentence``."""
     if not chat.cards:
@@ -205,8 +225,10 @@ def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
     out: Dict[str, Any] = {}
     record = None
     if system.waiting:
-        changes = [(w.operation, {**w.inputs, **({"quest_id": w.quest_id} if w.quest_id else {})}) for w in system.waiting]
+        computers = connected(means.environment)
+        changes = [(w.operation, {**w.inputs, **({"quest_id": w.quest_id} if w.quest_id else {}), **where_it_runs(w, computers)}) for w in system.waiting]
         record = record_of("awaiting_approval", changes, chat.words, spec_of, chat.subject)
+        offer_computers(record, computers)
         out["sentence"] = " ".join(w.sentence for w in system.waiting)
         if system.turn.made:      # what was changed at once stays seen, and can be taken back, beside the card
             record[ALSO] = done_record(system.turn.made, chat.words, spec_of, chat.subject, system.turn.stood)

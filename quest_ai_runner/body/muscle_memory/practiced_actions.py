@@ -67,6 +67,8 @@ class Kit:
         return shown
 
     def choices(self, name: str, field: Mapping[str, Any]) -> List[Dict[str, str]]:
+        if field.get("choices") is not None:      # listed when the record was made
+            return list(field["choices"])[:OPTIONS_LIMIT]
         self.ensure({str(field.get("type"))})
         rows = self.names.quests if field.get("type") == "quest" else self.names.goals
         return [{"value": key, "label": label} for key, label in list(rows.items())[:OPTIONS_LIMIT]]
