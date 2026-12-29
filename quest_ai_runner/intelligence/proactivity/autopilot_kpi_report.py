@@ -21,19 +21,38 @@ END = "END KPI REPORT"
 _BLOCK = re.compile(rf"^[ \t>*#`-]*{START}[ \t*`:]*\n(.*?)\n[ \t>*#`-]*{END}", re.S | re.M)
 
 
+VERDICTS = {"helpful": "Helpful", "not_helpful": "Not helpful"}
+
+
+def quoted(text: Any) -> str:
+    return re.sub(r"\s+", " ", str(text or "")).strip()[:400]
+
+
+def output_name(run: Dict[str, Any]) -> str:
+    """Which output a verdict was on, as words: its day and first line, so the run knows what was rated."""
+    day, headline = str(run.get("at") or "")[:10], quoted(run.get("headline"))
+    return "your output" + (f" of {day}" if day else " from your last run") + (f' ("{headline[:120]}")' if headline else "")
+
+
 def feedback_lines(feedback: Optional[Dict[str, Any]]) -> List[str]:
-    """What people said since earlier runs (the sheet's one-press verdict on the last run, the KPI comments), as brief lines; [] when nothing."""
+    """What people said since earlier runs (the verdict and words on an output of this autopilot, the KPI comments), as brief lines; [] when nothing."""
     feedback = feedback or {}
     lines: List[str] = []
-    reaction = ((feedback.get("last_run") or {}).get("reaction") or "")
+    last = feedback.get("last_run") or {}
+    reaction, note = last.get("reaction"), quoted(last.get("note"))
+    said = f' They wrote: "{note}"' if note else ""
     if reaction == "helpful":
-        lines.append("- The person marked your last run Helpful: keep what worked.")
+        lines.append(f"- The person marked {output_name(last)} Helpful: keep what worked.{said}")
     elif reaction == "not_helpful":
-        lines.append("- The person marked your last run Not helpful: change your approach this run, and say in one line what you changed.")
+        lines.append(f"- The person marked {output_name(last)} Not helpful: change your approach this run, and say in one line what you changed.{said}")
+    for run in feedback.get("earlier_notes") or []:
+        verdict = VERDICTS.get(run.get("reaction"))
+        if verdict and quoted(run.get("note")):
+            lines.append(f'- Earlier, on {output_name(run)}, marked {verdict}: "{quoted(run.get("note"))}"')
     for c in feedback.get("comments") or []:
-        text = re.sub(r"\s+", " ", str(c.get("text") or "")).strip()
+        text = quoted(c.get("text"))
         if text:
-            lines.append(f"- {c.get('author') or 'A team member'} on the {c.get('kpi') or 'KPI'} row: \"{text[:400]}\"")
+            lines.append(f"- {c.get('author') or 'A team member'} on the {c.get('kpi') or 'KPI'} row: \"{text}\"")
     if lines:
         lines = ["Feedback from people on this autopilot (act on it this run):"] + lines + [""]
     return lines
@@ -41,7 +60,7 @@ def feedback_lines(feedback: Optional[Dict[str, Any]]) -> List[str]:
 
 def brief_section(kpis: List[Dict[str, Any]], feedback: Optional[Dict[str, Any]] = None) -> str:
     """The part of a run brief that asks the run to report its KPIs. ``kpis`` are the autopilot's stored definitions (may be empty); ``feedback`` is
-    what people said on the Autopilots sheet (the last run's verdict, KPI comments)."""
+    what people said on the Autopilots sheet (verdicts and words on its outputs, KPI comments)."""
     lines = ["## KPIs", ""] + feedback_lines(feedback)
     if kpis:
         lines.append("This autopilot reports these KPIs. Report each one for THIS run:")

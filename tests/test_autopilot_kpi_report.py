@@ -64,6 +64,13 @@ def test_feedback_from_the_sheet_reaches_the_next_run():
     assert "Feedback" not in kr.brief_section([], None)
 
 
+def test_the_brief_says_which_output_was_rated_and_carries_the_words():
+    brief = kr.brief_section([], {"last_run": {"at": "2026-12-28T09:00:00", "headline": "Sent 3 replies", "reaction": "not_helpful", "note": "Too long."},
+                                  "earlier_notes": [{"at": "2026-12-27T09:00:00", "headline": "Cut costs", "reaction": "helpful", "note": "Keep this."}]})
+    assert 'marked your output of 2026-12-28 ("Sent 3 replies") Not helpful' in brief and 'They wrote: "Too long."' in brief
+    assert 'Earlier, on your output of 2026-12-27 ("Cut costs"), marked Helpful: "Keep this."' in brief
+
+
 def test_a_value_without_a_number_is_left_out_and_unknown_names_make_it_false():
     client = Client()
     text = 'KPI REPORT\n{"values": [{"name": "Cost", "value": null}, {"name": "Replies", "value": 2}]}\nEND KPI REPORT'

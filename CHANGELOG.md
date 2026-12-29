@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 - `lane restart --if-idle` sees a running Claude Code task from the native install (its process is named by its version), so it no longer interrupts one. It also sees runs in their own session, and stopping a lane stops those runs too, so none carries on beside its rerun.
+- An autopilot run's brief says which earlier output a person rated (its day and first line) and carries their words on it and on older outputs.
 - Runners run 5 tasks at once by default (was 2). Two of those slots (`reserved_real_time_slots`) are kept for work a person is waiting on.
 - The real-time channel starts a task and goes straight back to listening, so one running task no longer delays the next.
 
