@@ -39,7 +39,7 @@ def test_dispatch_goes_real_time_first_then_oldest():
 
 def test_dispatch_only_submits_free_slots_and_leaves_the_rest_queued():
     client = MockQuestClient([_ctx(1), _ctx(2), _ctx(3)])
-    poller, _ = _poller_with_assembler(client, max_concurrent_tasks=2)
+    poller, _ = _poller_with_assembler(client, max_concurrent_tasks=2, reserved_real_time_slots=0)
     gate = threading.Event()
     poller._handle_one = lambda t: (gate.wait(5), str(t["id"]))[1]
 
@@ -142,7 +142,7 @@ def test_one_autopilot_run_at_a_time_and_the_next_starts_when_it_ends():
 
 def test_autopilot_runs_are_not_limited_unless_configured():
     client = MockQuestClient([_work(1), _work(2)])
-    poller, _ = _poller_with_assembler(client, max_concurrent_tasks=2)
+    poller, _ = _poller_with_assembler(client, max_concurrent_tasks=2, reserved_real_time_slots=0)
     gate = threading.Event()
     poller._handle_one = lambda t: (gate.wait(5), str(t["id"]))[1]
 
@@ -185,3 +185,34 @@ def test_the_fast_lane_and_the_no_pool_scan_count_against_the_autopilot_limit_to
     poller._dispatch_fast_task(_work(2))
     assert ran == ["work-2"] and poller._inflight_autopilot == set()  # released when it ended
     assert poller._claim_slot("person-1", _work(3, kind="")) is True and poller._claim_slot("work-9", _work(9)) is True
+
+
+def test_five_slots_by_default_and_background_work_leaves_two_for_people():
+    client = MockQuestClient([_ctx(i, context_request=None) for i in range(1, 7)])
+    poller, _ = _poller_with_assembler(client)
+    gate = threading.Event()
+    poller._handle_one = lambda t: (gate.wait(5), str(t["id"]))[1]
+    waiting = lambda i: _ctx(i, context_request=None, real_time=True)
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        first = poller._dispatch_due(pool)
+        started = [poller._dispatch_fast_task(waiting(i), pool) for i in (7, 8, 9)]
+        gate.set()
+
+    assert poller.cfg.max_concurrent_tasks == 5
+    assert len(first) == 3                      # background work takes three at most
+    assert started == [True, True, False]       # the two kept slots, then all five are busy
+
+
+def test_fast_lane_returns_while_the_task_is_still_running():
+    poller, _ = _poller_with_assembler(MockQuestClient([]))
+    gate, done = threading.Event(), []
+    poller._handle_one = lambda t: (gate.wait(5), done.append(t["id"]))[1]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert poller._dispatch_fast_task(_ctx(1, context_request=None, real_time=True), pool) is True
+        assert poller._dispatch_fast_task(_ctx(2, context_request=None, real_time=True), pool) is True
+        assert done == []
+        gate.set()
+
+    assert sorted(done) == ["ctx-1", "ctx-2"]

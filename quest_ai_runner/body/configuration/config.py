@@ -70,7 +70,7 @@ _FILE_SCALAR_FIELDS = {
     "channel_allowed_senders", "channel_ack_after_seconds", "channel_progress_min_seconds",
     "channel_turn_timeout_seconds", "channel_state_path",
     "corpus_root", "context_preamble",
-    "poll_interval_seconds", "dispatch_interval_seconds", "poll_lookahead_minutes", "max_concurrent_tasks", "max_concurrent_autopilot_tasks",
+    "poll_interval_seconds", "dispatch_interval_seconds", "poll_lookahead_minutes", "max_concurrent_tasks", "reserved_real_time_slots", "max_concurrent_autopilot_tasks",
     "default_assignee_user_id", "decision_assignees", "decision_default_deadline_hours",
     "wait_channel_enabled", "context_poll_seconds", "wait_timeout_seconds",
     "rep_sync_direction",
@@ -382,7 +382,10 @@ class RunnerConfig:
     # <= 0 puts dispatch back on the long scan (the pre-split behaviour).
     dispatch_interval_seconds: float = 10.0
     poll_lookahead_minutes: float = 30.0
-    max_concurrent_tasks: int = 2
+    max_concurrent_tasks: int = 5
+    # Slots inside ``max_concurrent_tasks`` that only work a person is waiting on (``real_time`` or "Start now") may
+    # take, so scheduled and autopilot runs can never make a person queue. At most half the slots; 0 = none kept.
+    reserved_real_time_slots: int = 2
     # At most this many AUTOPILOT WORK runs at once (the batches an autopilot pass creates, one per
     # character on duty), inside ``max_concurrent_tasks``. 0 = no separate limit. Set to 1 where the
     # autopilots share something only one can use at a time (one signed-in browser, one branch a

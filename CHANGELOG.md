@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Runners run 5 tasks at once by default (was 2). Two of those slots (`reserved_real_time_slots`) are kept for work a person is waiting on.
+- The real-time channel starts a task and goes straight back to listening, so one running task no longer delays the next.
+
 ## [0.7.36] - 2026-12-29
 
 - Hub v0.7.33.

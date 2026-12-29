@@ -313,8 +313,8 @@ moves all of them at once.
 
 - **State store.** `QAR_STATE_PATH` holds the signature dedup store for exactly-once handling.
   Persist it across restarts (e.g. a `ReadWritePaths` dir under systemd). It is gitignored.
-- **Concurrency.** `max_concurrent_tasks` (in `RunnerConfig`) bounds how many tasks run at once via
-  a thread pool. `max_concurrent_autopilot_tasks` (default 0, no separate limit) bounds the
+- **Concurrency.** `max_concurrent_tasks` (in `RunnerConfig`) (default 5) bounds how many tasks run at once via
+  a thread pool. `reserved_real_time_slots` (default 2, at most half) keeps slots for work a person is waiting on. `max_concurrent_autopilot_tasks` (default 0, no separate limit) bounds the
   autopilot work runs inside that: set it to 1 when the autopilots share one signed-in browser or
   one branch, and a queued autopilot run waits for the running one, starting in the order the day's
   passes queued them (each quest's run time, then its roster order). Work a person asked for is

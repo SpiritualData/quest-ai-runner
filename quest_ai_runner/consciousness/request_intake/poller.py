@@ -213,6 +213,8 @@ class Poller(PassesMixin, SyncMixin):
         self._inflight: set = set()
         # Ids of the autopilot work runs in flight, for ``max_concurrent_autopilot_tasks``.
         self._inflight_autopilot: set = set()
+        self._inflight_background: set = set()   # the in-flight tasks nobody is waiting on
+        self._pool: Optional[ThreadPoolExecutor] = None
         # ``{task id: folder key}`` of the autopilot runs in flight: at most ONE per quest folder (or per quest, when it has no folder) at a time, because
         # two deep runs editing one synced folder at once corrupt each other's work. ``QAR_MAX_PARALLEL`` stays the process cap.
         self._inflight_folders: Dict[str, str] = {}
@@ -443,8 +445,7 @@ class Poller(PassesMixin, SyncMixin):
         """Background thread: pick up due tasks every ``dispatch_interval_seconds`` (seconds, not
         the minutes-long housekeeping scan), so a new task starts almost at once."""
         interval = self.cfg.dispatch_interval_seconds
-        pool = ThreadPoolExecutor(max_workers=max(1, self.cfg.max_concurrent_tasks),
-                                  thread_name_prefix="qar-task")
+        pool = self._task_pool()
         try:
             while not stop_event.is_set():
                 try:
@@ -459,6 +460,7 @@ class Poller(PassesMixin, SyncMixin):
                     return
         finally:
             pool.shutdown(wait=False)
+            self._pool = None
 
     def _recover_orphans(self) -> None:
         """Re-queue tasks a previous life of this runner claimed and never reported.
@@ -683,14 +685,24 @@ class Poller(PassesMixin, SyncMixin):
         limit = int(getattr(self.cfg, "max_concurrent_autopilot_tasks", 0) or 0)
         autopilot = limit > 0 and task is not None and self._is_autopilot_work(task)
         folder = self._autopilot_folder_key(task) if task is not None and self._is_autopilot_run(task) else ""
+        counted = task is not None and task.get("context_request") is None   # a context fetch is seconds: never held
+        background = counted and not (task.get("real_time") or task.get("start_requested_at"))
+        slots = max(1, self.cfg.max_concurrent_tasks)
+        reserved = max(0, min(self.cfg.reserved_real_time_slots, slots // 2))
         with self._inflight_lock:
             if task_id in self._inflight:
                 return False
+            if counted and len(self._inflight) >= slots:
+                return False
+            if background and len(self._inflight_background) >= slots - reserved:
+                return False          # the rest of the slots are kept for people who are waiting
             if folder and folder in self._inflight_folders.values():
                 return False          # one autopilot run per quest folder at a time: it stays queued and unseen, a later tick starts it
             running = len(self._inflight_autopilot)
             if not (autopilot and running >= limit):
                 self._inflight.add(task_id)
+                if background:
+                    self._inflight_background.add(task_id)
                 if autopilot:
                     self._inflight_autopilot.add(task_id)
                 if folder:
@@ -705,6 +717,7 @@ class Poller(PassesMixin, SyncMixin):
         with self._inflight_lock:
             self._inflight.discard(task_id)
             self._inflight_autopilot.discard(task_id)
+            self._inflight_background.discard(task_id)
             self._inflight_folders.pop(task_id, None)
 
     def _handle_one_guarded(self, task: Dict[str, Any]) -> Optional[str]:
@@ -944,8 +957,8 @@ class Poller(PassesMixin, SyncMixin):
                   task.get("task_id") or task.get("id"), team)
         return False
 
-    def _dispatch_fast_task(self, task: Dict[str, Any]) -> None:
-        """Claim-and-run ONE task delivered by the fast lane (wait channel or fallback poll).
+    def _dispatch_fast_task(self, task: Dict[str, Any], pool: Optional[ThreadPoolExecutor] = None) -> bool:
+        """Claim and start ONE task delivered by the fast lane (wait channel or fallback poll).
 
         Eligibility for the fast lane is the backend's generic ``real_time`` flag, not a task type --
         any task-creation path (a live chat delegate, a context-request, or a future real-time-
@@ -959,16 +972,24 @@ class Poller(PassesMixin, SyncMixin):
         (see ``_claim_slot``)."""
         task_id = str(task.get("id") or task.get("task_id") or "")
         if not task_id or self.state.seen(_task_signature(task)) or not self._claimable_team(task):
-            return
+            return False
+        if self._claim_cooldown.get(task_id, 0.0) > time.monotonic():
+            return False
         if not self._claim_slot(task_id, task):
-            return  # the background scan already has this one in flight, or an autopilot run waits its turn
-        try:
-            self._handle_one(task)
-        except Exception:  # noqa: BLE001 -- the fast lane must never die on a bad task
-            log.error("fast lane: handling task %s crashed", task_id, exc_info=True)
-        finally:
-            self._release_slot(task_id)
-            self.state.release_in_flight(task_id)
+            return False  # already in flight here, or no slot for it yet: it stays queued
+        if pool is not None and task.get("context_request") is None:
+            pool.submit(self._run_claimed, task)   # the channel goes straight back to listening
+        else:
+            self._run_claimed(task)
+        return True
+
+    def _task_pool(self) -> ThreadPoolExecutor:
+        """The one worker pool the dispatch loop and the fast lane share, so both fill the same slots."""
+        with self._inflight_lock:
+            if self._pool is None:
+                self._pool = ThreadPoolExecutor(max_workers=max(1, self.cfg.max_concurrent_tasks),
+                                                thread_name_prefix="qar-task")
+            return self._pool
 
     def discovery_team_id(self) -> str:
         """The team scope BOTH discovery paths must use (background scan and fast lane).
@@ -1051,6 +1072,7 @@ class Poller(PassesMixin, SyncMixin):
                 and not self.cfg.team_ids):
             return  # no team AND no explicit owner-scoped discovery -- nothing to poll for
 
+        last_offered = ""
         while not stop_event.is_set():
             try:
                 if self.cfg.wait_channel_enabled:
@@ -1065,7 +1087,12 @@ class Poller(PassesMixin, SyncMixin):
                     )
                     elapsed = _time.monotonic() - started
                     if task:
-                        self._dispatch_fast_task(task)
+                        offered = str(task.get("id") or task.get("task_id") or "")
+                        started_now = self._dispatch_fast_task(task, self._task_pool())
+                        # The server offers a task until its claim lands: pause rather than spin on the same one.
+                        if (not started_now or offered == last_offered) and stop_event.wait(0.5):
+                            return
+                        last_offered = offered
                     elif elapsed < 1.0:
                         # Looks like a fast failure, not a clean ~timeout-length empty wait.
                         if stop_event.wait(min(5.0, max(1.0, self.cfg.context_poll_seconds))):
@@ -1078,7 +1105,7 @@ class Poller(PassesMixin, SyncMixin):
                     for t in self.client.list_interactive_due(
                         team_ids=self.discovery_team_ids(), env_id=self._discovery_env_id(),
                     ):
-                        self._dispatch_fast_task(t)
+                        self._dispatch_fast_task(t, self._task_pool())
                     if stop_event.wait(interval):
                         return
             except Exception:  # noqa: BLE001 -- the fast lane must never die
