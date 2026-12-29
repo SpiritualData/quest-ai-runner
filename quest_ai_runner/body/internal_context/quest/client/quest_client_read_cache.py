@@ -38,7 +38,7 @@ TOKEN_ENTRY_MAX_AGE_SECONDS = 600.0
 MAX_ENTRIES = 48
 ENV_VAR = "QAR_QUEST_READ_CACHE"
 MY_QUESTS_PATH = "/api/quests/me"
-MY_QUESTS_TTL_SECONDS = 300.0
+MY_QUESTS_TTL_SECONDS = 900.0
 
 _QUEST_ID = re.compile(r"quest_[0-9a-f]{6,}")
 _TOKEN_PATHS = (re.compile(r"^/api/teams/[^/]+/quests/(quest_[^/]+)/goals$"), re.compile(r"^/api/quests/(quest_[^/]+)/state$"))
