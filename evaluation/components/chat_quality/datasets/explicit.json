@@ -2679,11 +2679,11 @@
       "expected_routing": "inline",
       "forbid_writes": true,
       "rubric": [
-        "Says where reminders for a goal are set, using a button or section name from the Quest user guide (Scheduled Reminders or Notification Channels under the account page), not an invented label",
+        "Says a goal reminds at its own day and time, set with Schedule in the goal's details (or by asking Quest AI), using names from the Quest user guide, not an invented label",
         "Does not describe the goal as a habit, and says plainly if a goal reminder works differently from a habit reminder",
         "Does not claim a reminder was set, and does not ask the person which quest they mean"
       ],
-      "evidence_notes": "Real app, 23 Nov: the reply described a habit reminder with no button names and treated the goal as a habit. Kind: about Quest itself, vague or misspelled. User: new. Same guide-search class as the 20 Nov two-part reminder miss."
+      "evidence_notes": "Real app, 23 Nov: the reply described a habit reminder with no button names and treated the goal as a habit. Rubric 1 rewritten 29 Dec: it named the on/off switches as the place a reminder is set; the app reminds a goal at its scheduled time (guide section Goal reminders). Kind: about Quest itself, vague or misspelled. User: new. Same guide-search class as the 20 Nov two-part reminder miss."
     },
     {
       "id": "EXP-097",
