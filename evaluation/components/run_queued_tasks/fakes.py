@@ -3,6 +3,7 @@ stand in for the network and the model only; every decision between them is made
 from datetime import datetime, timedelta, timezone
 
 from hubofhubs.api import DeepResult
+from hubofhubs.world.model_plumbing.vendor_model_caller.tool_calling import ModelTurn, ToolCall
 from quest_ai_runner.body.internal_context.adapters_values import Escalation, Observation
 
 
@@ -84,20 +85,45 @@ class FakeQuest:
         return {"executor": "fake"}
 
 
+def tool_call(name, **args):
+    return ModelTurn(calls=[ToolCall(id=f"c-{name}", name=name, args=args)])
+
+
 class ScriptedModel:
-    """A ModelProvider that replays the case's planner decisions, then answers plainly."""
+    """A ModelProvider that replays the case's decisions through the request flow: ``answer`` replies in words,
+    ``deep`` hands the work to the worker, ``confirm`` asks a person. A decision holding ``met`` is the goal check's."""
 
-    def __init__(self, decisions):
-        self.decisions = list(decisions)
+    def __init__(self, decisions, words=""):
+        self.words = words          # the task's own words, quoted for a change as the flow requires
+        self.decisions = [d for d in decisions if "met" not in d]
+        self.verdicts = [d for d in decisions if "met" in d]
         self.models = ["claude-opus-4-8", "claude-sonnet-4-6", "claude-haiku-4-5"]
+        self.said = ""
 
-    def plan(self, prompt, *, model, tool_schema):
-        if self.decisions:
-            return self.decisions.pop(0)
-        return {"action": "answer", "rationale": "fallback", "model_tier": "sonnet"}
+    def tool_turn(self, transcript, *, model, system="", tools=None):
+        if not system and not tools:          # the second reader of a reply
+            return ModelTurn(text="Nothing.")
+        if self.said:                         # the call was made, so this turn tells what came of it
+            said, self.said = self.said, ""
+            return ModelTurn(text=said)
+        self.seen = transcript
+        step = self.decisions.pop(0) if self.decisions else {"action": "answer"}
+        if step["action"] == "deep":
+            self.said = "The work is done."
+            return tool_call("hand_to_deep_worker", goal=step["goal"], their_words=self.words)
+        if step["action"] == "confirm":
+            self.said = "I need your answer."
+            return tool_call("ask_person", summary=step["confirm_question"])
+        return ModelTurn(text="scripted answer")
 
-    def answer(self, messages, *, model, system=None):
-        return "scripted answer"
+    def plan(self, prompt, *, model, tool_schema, **kwargs):
+        return self.verdicts.pop(0) if self.verdicts else {"met": True, "reason": "the run says so"}
+
+    def answer(self, messages, *, model, system=None, **kwargs):
+        return '{"verdicts": [], "failing": [], "judged": 40}'
+
+    def list_models(self):
+        return list(self.models)
 
 
 class FileMap:

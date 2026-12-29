@@ -26,7 +26,7 @@ def lifecycle(args):
     deep = args.get("deep")
     cfg = RunnerConfig(
         quest_base_url="http://quest.invalid", quest_api_key="qsk_offline", team_id=args.get("team_id", "team1"),
-        retrieval=fakes.FileMap({"README.md": "fact"}), model_provider=fakes.ScriptedModel(args["decisions"]),
+        retrieval=fakes.FileMap({"README.md": "fact"}), model_provider=fakes.ScriptedModel(args["decisions"], "".join(t.get("text", "") for t in args["tasks"][:1])),
         deep_runner=fakes.FixedDeep(**deep) if deep else None,
         escalation=fakes.FixedEscalation(args["escalation_id"]) if args.get("escalation_id") else None)
     handled = []
