@@ -172,3 +172,43 @@ def test_a_run_started_through_the_claude_wrapper_counts_as_in_flight():
 
     assert deep_run_in_flight(1, members=lambda _: [(5, "python"), (7, "claude-real")]) == (7, "claude-real")
     assert deep_run_in_flight(1, members=lambda _: [(5, "python")]) is None
+
+
+def test_claude_named_by_its_version_counts_as_a_deep_run(tmp_path):
+    """2026-12-29: the native install's comm is its version number, so restart-if-idle cut off two running tasks."""
+    from quest_ai_runner.consciousness.request_intake.lane_supervisor import deep_run_in_flight, process_group_members
+
+    proc = tmp_path / "42"
+    proc.mkdir()
+    (proc / "stat").write_text("42 (2.1.358) S 1 7 7 0")
+    (proc / "comm").write_text("2.1.358\n")
+    (proc / "cmdline").write_bytes(b"/home/u/.local/share/claude/versions/2.1.358\0-p\0")
+
+    assert deep_run_in_flight(7, members=lambda g: process_group_members(g, str(tmp_path))) == (42, "claude")
+
+
+def test_a_run_in_its_own_session_is_still_the_lanes():
+    """A deep run starts a new session, so looking only in the lane's process group found no run to protect."""
+    import os
+    import signal
+    import subprocess
+    import sys
+    import time
+
+    from quest_ai_runner.consciousness.request_intake.lane_supervisor import deep_run_in_flight
+
+    code = "import subprocess,time; subprocess.Popen(['sleep','30'], start_new_session=True); time.sleep(30)"
+    lane = subprocess.Popen([sys.executable, "-c", code], start_new_session=True)
+    found = None
+    try:
+        deadline = time.monotonic() + 5
+        while found is None and time.monotonic() < deadline:
+            found = deep_run_in_flight(lane.pid, comms=("sleep",))
+            time.sleep(0.05)
+    finally:
+        if found:
+            os.kill(found[0], signal.SIGKILL)
+        lane.kill()
+        lane.wait()
+
+    assert found is not None

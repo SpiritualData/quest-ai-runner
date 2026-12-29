@@ -114,6 +114,12 @@ def lane_status(spec: LaneSpec) -> Tuple[bool, Optional[int]]:
     return (lock_is_held(spec.lock_path) and pid is not None), pid
 
 
+def process_name(entry: Path) -> str:
+    """The process's ``comm``, except Claude Code's native install, whose file (so its ``comm``) is named by its version: that is ``claude``."""
+    program = (entry / "cmdline").read_bytes().split(b"\0", 1)[0]
+    return "claude" if b"/claude/versions/" in program else (entry / "comm").read_text().strip()
+
+
 def process_group_members(pgid: int, proc_root: str = "/proc") -> List[Tuple[int, str]]:
     """``(pid, comm)`` of every live process in group ``pgid``."""
     members: List[Tuple[int, str]] = []
@@ -124,14 +130,44 @@ def process_group_members(pgid: int, proc_root: str = "/proc") -> List[Tuple[int
             stat = (entry / "stat").read_text()
             fields = stat[stat.rindex(")") + 2:].split()
             if fields[0] != "Z" and int(fields[2]) == pgid:  # a zombie is dead, only unreaped
-                members.append((int(entry.name), (entry / "comm").read_text().strip()))
+                members.append((int(entry.name), process_name(entry)))
         except (OSError, ValueError):
             continue
     return members
 
 
+def process_tree(pgid: int, proc_root: str = "/proc") -> List[Tuple[int, str]]:
+    """``(pid, name)`` of group ``pgid`` and everything it started. A deep run starts its own session, so it is a child
+    of a group member without being in the group."""
+    children: Dict[int, List[int]] = {}
+    names: Dict[int, str] = {}
+    for entry in Path(proc_root).iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text()
+            fields = stat[stat.rindex(")") + 2:].split()
+            if fields[0] != "Z":
+                children.setdefault(int(fields[1]), []).append(int(entry.name))
+                names[int(entry.name)] = process_name(entry)
+        except (OSError, ValueError):
+            continue
+    found = [pid for pid, _ in process_group_members(pgid, proc_root)]
+    for pid in found:  # grows as it is walked: each member's children, and theirs
+        found += [child for child in children.get(pid, []) if child not in found]
+    return [(pid, names[pid]) for pid in found if pid in names]
+
+
+def signal_processes(pids: Sequence[int], signum: int) -> None:
+    for pid in pids:
+        try:
+            os.kill(pid, signum)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+
 def deep_run_in_flight(pgid: int, comms: Sequence[str] = DEEP_CHILD_COMMS,
-                       members: Callable[[int], List[Tuple[int, str]]] = process_group_members
+                       members: Callable[[int], List[Tuple[int, str]]] = process_tree
                        ) -> Optional[Tuple[int, str]]:
     """The ``(pid, comm)`` of a deep-run child (default ``claude`` or ``node``) in the group, if any."""
     for pid, comm in members(pgid):
@@ -178,12 +214,15 @@ def ensure_lane(spec: LaneSpec, say: Callable[[str], None] = print) -> bool:
 
 
 def stop_lane(spec: LaneSpec, grace: float = STOP_GRACE_SECONDS, say: Callable[[str], None] = print) -> bool:
-    """TERM the whole process group, KILL it after ``grace`` seconds. True when nothing is left."""
+    """TERM the whole process group and the runs it started, KILL after ``grace`` seconds. True when the lane is gone."""
     running, pid = lane_status(spec)
     if not running or pid is None:
         say(f"{spec.name}: not running")
         spec.pid_path.unlink(missing_ok=True)
         return True
+    # Listed before the group dies: afterwards its runs have no parent left to be found by, and would go on beside their reruns.
+    started = [member for member, _ in process_tree(pid)]
+    signal_processes(started, signal.SIGTERM)
     try:
         os.killpg(pid, signal.SIGTERM)
     except ProcessLookupError:
@@ -202,6 +241,7 @@ def stop_lane(spec: LaneSpec, grace: float = STOP_GRACE_SECONDS, say: Callable[[
         say(f"{spec.name}: killed after {grace:.0f}s grace (pid {pid})")
     else:
         say(f"{spec.name}: stopped (pid {pid})")
+    signal_processes(started, signal.SIGKILL)
     spec.pid_path.unlink(missing_ok=True)
     return not lock_is_held(spec.lock_path)
 
