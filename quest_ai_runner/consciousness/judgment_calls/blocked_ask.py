@@ -94,7 +94,8 @@ def file_blocked_ask(sink: Any, summarize: Callable[[str], str], emit: Any, ctx_
         blocked_goal_id=blocked_goal_of(meta), block_type=block_type_of(blocker),
         run_for_user_ids=run_for_of(meta), rep_id=rep_id_of(meta))
     if not outcome.filed:
-        res.output = ((done + "\n\n") if done else "") + ("I need one thing from you to finish this, but I could not file the question for you: " + question)
+        if question not in (res.output or ""):      # the goal loop may have said it already
+            res.output = ((done + "\n\n") if done else "") + ("I need one thing from you to finish this, but I could not file the question for you: " + question)
         return False
     res.decision_id = outcome.decision_id
     res.output = ask_text(done, question, teammate_name(assignee, participants))

@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A team chat knows a connected computer exists (never its name or contents) and queues work needing files or accounts there, instead of saying it cannot be done. Work a person orders there is queued without asking them again.
+- A quest named loosely is placed by the shared quest ranking (`place-on-a-quest`), taking the top one, instead of being refused.
+- A task's question to a person is filed under its quest, reaches a personal lane's own owner when they are the configured default, and a filing failure is said once.
 - `lane restart --if-idle` sees a running Claude Code task from the native install (its process is named by its version), so it no longer interrupts one. It also sees runs in their own session, and stopping a lane stops those runs too, so none carries on beside its rerun.
 - An autopilot run's brief says which earlier output a person rated (its day and first line) and carries their words on it and on older outputs.
 - Runners run 5 tasks at once by default (was 2). Two of those slots (`reserved_real_time_slots`) are kept for work a person is waiting on.

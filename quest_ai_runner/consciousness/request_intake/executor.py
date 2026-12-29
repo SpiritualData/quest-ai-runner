@@ -546,7 +546,7 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
         if run_rep:
             context_meta = {**(context_meta or {}), "rep_id": run_rep}
         # The quest the run works on, so an ask it raises is filed against it (an autopilot run, or a task on a goal inside a quest, carries the QUEST's id in goal_id).
-        ask_quest = quest_id or (goal_id if (related_goal_id or _is_autopilot_run(task)) else None)
+        ask_quest = quest_id or (goal_id if (related_goal_id or _is_autopilot_run(task) or str(goal_id or "").startswith("quest_")) else None)
         if ask_quest and not (context_meta or {}).get("quest_id"):
             context_meta = {**(context_meta or {}), "quest_id": str(ask_quest)}
         if composed_by_autopilot:

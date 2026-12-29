@@ -334,6 +334,9 @@ class QuestDecisionSink(EscalationSinkBase):
             assignee = str(candidate() or "")
             if assignee and assignee != own:
                 return assignee
+        # The operator named this runner's own account as the default: a personal lane runs on the person's own key, and that person does answer.
+        if own and str(self._default_assignee or "") == own:
+            return own
         raise QuestNotConfigured(
             f"cannot raise a decision ({escalation.summary!r}) for quest "
             f"{escalation.quest_id!r}: no explicit assignee, no goal owner, no person the run works for, no configured default "

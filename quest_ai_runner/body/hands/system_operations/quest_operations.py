@@ -4,6 +4,7 @@ Role: it lists the operations, settles which quest a call means, and calls the h
 do what; the plan and the deployment decide what is closed, and ``consent`` what waits for a yes."""
 from __future__ import annotations
 
+import json
 import logging
 import re
 from contextvars import copy_context
@@ -14,6 +15,7 @@ from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 from esoi import implementation
 from hubofhubs.api import Operation, Receipt, ScopedThreadPoolExecutor, SystemOperating, clean_value
 
+from quest_ai_runner.intelligence.higher_mind.objectives.quest_judge import select_and_rank_quests
 from quest_ai_runner.body.hands.system_operations.cards import Waiting, goal_row, taken_back
 from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, PEOPLE_INPUTS, others_named, own_name_settled, with_consent
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn
@@ -92,6 +94,9 @@ def likeliest_first(entries: Sequence[Entry], request: str) -> Sequence[Operatio
 #: Above the connected computers: the worker told somebody that their folder was out of reach while the computer that holds it was connected.
 COMPUTERS_GUIDE = ("Computers connected here through Quest AI Runner, with what each holds. A file, folder, program or signed-in app on one of them is within reach of a task for an AI agent, "
                    "which runs there: hand such work over, and never say that it is out of reach or read for it here.")
+#: The same where others read along: without it the worker looked for the person's files in the chat and told the team that the work could not be done (2026-12-29).
+SHARED_COMPUTER_GUIDE = ("A COMPUTER IS CONNECTED. Work that needs files, scripts, outside accounts or signed-in apps that this chat cannot open is queued on it with hand_to_environment "
+                         "(with repeat for work done again and again). Queue it rather than searching the chat for those files or saying it cannot be done here. Do not name the computer.")
 
 
 @implementation("carry-out-a-systems-operations", "quest_operations")
@@ -173,13 +178,16 @@ class QuestOperations(SystemOperating):
         return f"{DAYS_GUIDE}\n{found['text']}" if isinstance(found, Mapping) and found.get("text") else ""
 
     def computers_connected(self) -> str:
-        """The computers that a task for an AI agent can run on, each with what it holds. Empty where others read along, and where the deployment can't tell."""
-        listed = None if self.turn.shared or self.turn.docs_only else getattr(self.means.environment, "computers", None)
+        """The computers that a task for an AI agent can run on, each with what it holds. Where others read along, only that one is connected: its name and contents are the person's own.
+        Empty where the deployment can't tell."""
+        listed = None if self.turn.docs_only else getattr(self.means.environment, "computers", None)
         try:
             rows = listed() if listed else ()
         except Exception as error:      # noqa: BLE001  the turn goes on without it
             log.warning("the connected computers could not be read: %s", type(error).__name__)
             rows = ()
+        if self.turn.shared:
+            return SHARED_COMPUTER_GUIDE if rows else ""
         lines = [f"- {row['name']}" + (f": {row['holds']}" if row.get("holds") else "") for row in rows or () if row.get("name")]
         return "\n".join([COMPUTERS_GUIDE, *lines]) if lines else ""
 
@@ -253,7 +261,8 @@ class QuestOperations(SystemOperating):
             return call
         exempt = PUT_UP_ITSELF if self.turn.from_files else IN_THEIR_WORDS | ASKED_ENOUGH      # a file's words are not the person's
         if (name in exempt or name in HELD_BY_THE_SYSTEM or effect in FINAL_EFFECTS
-                or others_named(call.inputs, person) or self.asks_for_each_change(name)):      # refused, or waiting for a yes already
+                or (name == "hand_to_environment" and self.turn.shared)      # the yes would be asked of the same person who just ordered the work, in a chat with no card
+                or others_named(call.inputs, person) or self.asks_for_each_change(name)):      # carried out, refused, or waiting for a yes already
             return self.carry_out(name, given, person, subject)
         if not self.turn.cards:
             if self.means.hold is None:
@@ -319,7 +328,7 @@ class QuestOperations(SystemOperating):
             inputs = clean_value(inputs, AS_GIVEN)
         if entry.takes_quest:
             named = str(inputs.get("quest") or inputs.get("quest_id") or inputs.get("quest_logs") or "").strip()
-            quest_id, why_not = ("", "") if inputs.get("of_no_quest") is True else which_quest(named, self.quests, subject, self.turn.shared)
+            quest_id, why_not = ("", "") if inputs.get("of_no_quest") is True else which_quest(named, self.quests, subject, self.ranked_quests)
             if why_not:
                 return Receipt(name, "refused", effect, why=why_not)
         if quest_id:
@@ -332,6 +341,21 @@ class QuestOperations(SystemOperating):
         if effect != "reads":
             inputs = own_name_settled(inputs, person, lambda: self.members_of(quest_id))
         return Call(inputs, person, subject, quest_id, self.quests)
+
+    def ranked_quests(self, named: str, quests: Sequence[ReachableQuest]) -> Sequence[str]:
+        """Their quests for ``named`` and the message it came in, best first: the host's ``place-on-a-quest``, else the library's quest judge."""
+        words = "\n".join(part for part in (named.replace("_", " "), self.turn.message) if part)
+        try:
+            if self.means.place is not None:
+                return tuple(self.means.place(words))
+            if self.means.ask_model is None:
+                return ()
+            rows = [{"quest_id": q.quest_id, "title": q.name or q.outcome, "state": q.stands} for q in quests]
+            judge = lambda prompt, tool: self.means.ask_model(f"{prompt}\n\nAnswer with JSON only, fitting this schema:\n{json.dumps(tool.get('input_schema') or tool)}")
+            return tuple(select_and_rank_quests(rows, words, judge)[1])
+        except Exception as error:      # noqa: BLE001  the quests whose words fit are still there to take
+            log.warning("the quests could not be ranked: %s: %s", type(error).__name__, error)
+            return ()
 
     def members_of(self, quest_id: str) -> Sequence[Mapping[str, Any]]:
         """Who is on the quest, none when it cannot be told."""

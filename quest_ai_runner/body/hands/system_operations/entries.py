@@ -36,6 +36,7 @@ class Means:
     deep_worker: Any = None                                      # DeepRunner that works now
     environment: Any = None                                      # DeepRunner that queues for a connected computer
     ask_model: Optional[Callable[[str], str]] = None
+    place: Optional[Callable[[str], Sequence[str]]] = None       # words -> their quest ids, best first: the host's ``place-on-a-quest``
     hold: Optional[Callable[["Held"], str]] = None             # files a call for the person's yes and gives the ask's id, empty when it could not
     held_where: str = "in your asks"                             # where the person gives that yes, as they are told
 

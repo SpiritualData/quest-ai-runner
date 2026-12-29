@@ -207,16 +207,18 @@ def test_the_likeliest_operations_come_first():
 
 # ---- which quest ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
-def test_a_quest_named_by_words_is_one_quest_or_no_call():
+def test_a_quest_named_by_words_is_the_one_that_fits_else_the_top_of_the_ranking():
     quest = Quest()
     system = operations(quest)
     done = call(system, "add_quest_note", {"text": "buy shoes", "quest": "marathon"}, subject="")
     assert done.state == "done" and quest.notes[RUN] == [{"text": "buy shoes"}] and "Run a marathon" in done.said
-    several = call(system, "add_quest_note", {"text": "x", "quest": "run"})
-    assert several.state == "refused" and "Run a marathon" in several.why and "Run a swim club" in several.why
-    none = call(system, "add_quest_note", {"text": "x", "quest": "sailing"})
-    assert none.state == "refused" and "sailing" in none.why
+    nowhere = call(system, "add_quest_note", {"text": "x", "quest": "sailing"})
+    assert nowhere.state == "refused" and "sailing" in nowhere.why      # nothing here can rank, and no quest's words fit
     assert quest.notes[HOME] == Quest().notes[HOME]              # the quest of the chat never stands in for a name that did not fit
+    asked = []
+    ranked = QuestOperations(Means(registry=registry_for(quest), client_factory=lambda: quest, place=lambda words: asked.append(words) or [SWIM, RUN]))
+    assert call(ranked, "add_quest_note", {"text": "swim", "quest": "swim_club_for_adults"}, subject="").state == "done"
+    assert quest.notes[SWIM][-1] == {"text": "swim"} and asked[0].startswith("swim club for adults")
 
 
 def test_words_in_the_id_input_are_resolved_and_an_invented_id_is_refused():

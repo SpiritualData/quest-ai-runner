@@ -281,8 +281,9 @@ class ReportingMixin:
             nobody = (f" Nobody has been asked: {filed.error}." if filed.error else " Nobody has been asked.")
             summary += nobody
             self._report_progress(task_id, "error", text="Waiting on a person, but the ask could not be filed." + nobody)
-            chat_text = (f"{work}\n\n" if work else "") + (
-                "I need one thing from you to finish this, but I could not file the question as an ask: " + question + nobody)
+            # The chat says the question once, and not the error's own text, which stays on the task.
+            chat_text = f"{work}\n\nNobody has been asked automatically." if question in work else (
+                (f"{work}\n\n" if work else "") + f"I need one thing from you to finish this: {question}\nNobody has been asked automatically.")
             self._post_conv(conv_id, chat_text, kind="decision", task_id=task_id, card_id=card_id)
             self.dispatch_report("report_needs_you", task_id, summary, "", session_id=session_id,
                                  **with_metrics)

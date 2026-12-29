@@ -1,4 +1,4 @@
-"""Which quest a call means, settled in one place: the one named, else the one the chat is on. Never a guess."""
+"""Which quest a call means, settled in one place: the one the chat is on when none is named, the one whose id or name is given, else the top of the shared quest ranking (``place-on-a-quest``)."""
 from __future__ import annotations
 
 import logging
@@ -77,9 +77,10 @@ def which_to_ask(quests: Optional[Sequence[ReachableQuest]], shared: bool = Fals
     return f". No quest is open and they named none, so ask them which quest it is for{names}. Name the ones it could belong to."
 
 
-def which_quest(named: str, quests: Callable[[], Optional[Sequence[ReachableQuest]]], subject: str, shared: bool = False) -> Tuple[str, str]:
-    """``(quest_id, why_not)``. ``named`` is what the call gave: empty, an id or words. ``subject`` is the quest the chat is on, taken only when nothing was named.
-    ``shared``: others read the conversation, so the person's other quests are not named to them."""
+def which_quest(named: str, quests: Callable[[], Optional[Sequence[ReachableQuest]]], subject: str,
+                place: Callable[[str, Sequence[ReachableQuest]], Sequence[str]]) -> Tuple[str, str]:
+    """``(quest_id, why_not)``. ``named`` is what the call gave: empty, an id or words. ``subject`` is the quest the chat is on, taken when nothing was named.
+    Words that are not one quest's id or name are ranked by ``place``, whose first is taken: a name that is nearly right never ends the work (2026-12-29)."""
     if named in ("", subject):
         return subject, ""
     known = quests()
@@ -87,14 +88,9 @@ def which_quest(named: str, quests: Callable[[], Optional[Sequence[ReachableQues
         return "", f"their quests could not be listed, so \u201c{named}\u201d was not looked up"
     if any(q.quest_id == named for q in known):
         return named, ""
-    if ID_SHAPE.fullmatch(named):
-        return "", "there is no quest they can reach with the id that was given; name the quest in words"
-    found = matching(named, known)
-    if len(found) == 1:
-        return found[0].quest_id, ""
-    if found and shared:
-        return "", f"several quests fit \u201c{named}\u201d. Say which one by its whole name."
-    if found:
-        return "", f"several quests fit \u201c{named}\u201d: " + ", ".join(name_of(q.quest_id, known) for q in found) + ". Say which one."
-    listed = "" if shared or not known else ". Their quests: " + some_of(known) + ". Give the whole name of the one they describe, or ask them when none plainly is it"
-    return "", f"no quest they can reach fits \u201c{named}\u201d{listed}"
+    fitting = [q.quest_id for q in matching(named, known)]
+    if len(fitting) == 1:
+        return fitting[0], ""
+    ids = {q.quest_id for q in known}
+    best = next((quest_id for quest_id in [*place(named, known), *fitting] if quest_id in ids), "")
+    return (best, "") if best else ("", f"no quest they can reach fits \u201c{named}\u201d")
