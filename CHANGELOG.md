@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A question posted to a chat no longer opens with a bare count of tool calls.
+
 ## [0.7.37] - 2026-12-29
 
 - Hub v0.7.34.

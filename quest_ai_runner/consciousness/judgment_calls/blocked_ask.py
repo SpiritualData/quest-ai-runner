@@ -24,7 +24,8 @@ def done_text(*, receipts: Iterable[str], coverage: Any) -> str:
     from a table it could not verify): a claim or number reaches the reader only through a receipt the run holds. A worker that
     reports no receipts and no coverage gives an empty ``done``, and ``decide`` then sends nothing (the Trail still shows the work).
     """
-    parts: List[str] = [f"- {str(r).strip()}" for r in receipts if str(r or "").strip()]
+    # A bare count of tool calls tells the reader nothing that was done: it was posted into a team chat above a question (2026-12-29).
+    parts: List[str] = [f"- {str(r).strip()}" for r in receipts if str(r or "").strip() and "other tool call" not in str(r)]
     line = render_coverage_line(coverage)
     if line:
         parts.append(line)
