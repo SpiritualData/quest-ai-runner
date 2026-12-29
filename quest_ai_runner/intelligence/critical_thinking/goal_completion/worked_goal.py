@@ -239,6 +239,10 @@ class GoalRun:
         return AGAIN if self.more_runners else STOP
 
     def needs_someone(self, result: DeepResult, attempt: int) -> str:
+        # A run the answer check gave up on fell short by its own work: judging that text for a person files the thing it was reporting as a new ask.
+        end = str(getattr(result, "end_reason", "") or "")
+        if end.startswith("unmet_stopped:") and end != "unmet_stopped:needs_human":
+            return ""
         output = (result.output or "").strip()
         question = self.ports.asks.needed(output, self.base) if output else ""
         return STOP if question and self.put_to_person(question, result, "needs_person") else ""

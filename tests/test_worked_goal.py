@@ -143,6 +143,13 @@ def test_a_need_for_a_person_is_asked_once_and_ends_the_work():
     assert result.decision_id == "d9" and asks.asked == ["Which date?"] and not result.met
 
 
+def test_an_answer_the_check_gave_up_on_files_no_ask():
+    asks = Filed(needed="Do you approve the listing?")
+    gave_up = DeepResult(met=False, output="The oldest open ask is the listing approval.", end_reason="unmet_stopped:answer_stalled")
+    result, _ = work(Worker(gave_up), [MET], asks=asks)
+    assert asks.asked == [] and not result.decision_id
+
+
 def test_stop_and_pause_end_the_work_at_once():
     for flag in ("paused", "cancelled"):
         worker = Worker(DeepResult(met=False, output="half", session_id="s", **{flag: True}))
