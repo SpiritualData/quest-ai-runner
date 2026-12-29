@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Scheduling links: create and update take booking-page `questions`, and a link's bookings carry the owner-only `answers`.
+
 ## [0.7.35] - 2026-12-28
 
 - Hub v0.7.32.

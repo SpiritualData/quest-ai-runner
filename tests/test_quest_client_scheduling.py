@@ -77,3 +77,13 @@ def test_list_scheduling_links_hits_the_links_route():
     assert client.list_scheduling_links() == links
     assert captured["method"] == "GET"
     assert captured["path"] == "/api/scheduling/links"
+
+
+def test_create_and_update_send_questions_through():
+    client, _ = client_with_response({})
+    sent = []
+    client._write = lambda method, path, *, body, label: sent.append((method, body))
+    questions = [{"label": "What would you like to work on?", "type": "long_text"}]
+    client.create_scheduling_link({"title": "Intro", "questions": questions})
+    client.update_scheduling_link("lnk_1", {"questions": questions})
+    assert sent == [("POST", {"title": "Intro", "questions": questions}), ("PATCH", {"questions": questions})]
