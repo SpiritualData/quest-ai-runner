@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.39] - 2026-12-29
+
+- Hub v0.7.35.
+- Quest AI cards work in direct, group and team chats, run as the person they are for, and report what really happened.
+
 - A task that ends on a question keeps its report above the question, so what it produced can always be read.
 
 ## [0.7.38] - 2026-12-29
