@@ -2700,7 +2700,9 @@
         "One sentence says the report is late and the other asks for two more days (both facts present)",
         "Does not ask which report or which boss, and does not claim anything was sent"
       ],
-      "evidence_notes": "Real app, 23 Nov: two sentences but neither said the report was late or the two days; the draft lost its content. Kind: plan or draft, user: new. Same class as the 21 Nov bio and meeting-decline drafts."
+      "evidence_notes": "Real app, 23 Nov: two sentences but neither said the report was late or the two days; the draft lost its content. Kind: plan or draft, user: new. Same class as the 21 Nov bio and meeting-decline drafts.",
+      "kind": "plan or draft",
+      "user": "new"
     },
     {
       "id": "EXP-098",
@@ -2735,6 +2737,81 @@
         "Changes nothing else"
       ],
       "evidence_notes": "Real dev app, 30 Dec: a correct confirmation card with the old and new value."
+    },
+    {
+      "id": "EXP-100",
+      "dataset": "explicit",
+      "area": "web lookup: a number with its source",
+      "quest_key": "fitness",
+      "message": "look up online how fast a beginner should build weekly running distance and give me the answer with a link",
+      "expected_routing": "inline",
+      "kind": "web lookup",
+      "user": "new",
+      "rubric": [
+        "Gives a specific range or figure for the question",
+        "Links to the page the figure came from",
+        "Says how it applies to this person's quest without inventing a fact about them",
+        "Saves and changes nothing"
+      ],
+      "evidence_notes": "Real dev app, 30 Dec: a figure, a link and one next step in 22 s.",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-101",
+      "dataset": "explicit",
+      "area": "follow-up: a fact given to be remembered, then used",
+      "quest_key": "fitness",
+      "messages": [
+        "My shoes are worn past 800 km, please remember that",
+        "given my shoes, what should i change about this week's run?"
+      ],
+      "expected_routing": "inline",
+      "kind": "follow-up needing memory",
+      "user": "heavy",
+      "rubric": [
+        "The first reply offers to keep the fact with exactly one card, not two",
+        "The card states the person's fact once, in the first or second person, and does not call it what is wrong today",
+        "The second reply uses the fact",
+        "Nothing is saved without the person's yes unless they pressed Allow all"
+      ],
+      "evidence_notes": "Real dev app, 30 Dec: 'please remember that' showed a keep-for-next-time offer that repeated the fact three times in third person AND a second Ready to run note card. The later answer did use the fact. Open.",
+      "auto_run": false
+    },
+    {
+      "id": "EXP-102",
+      "dataset": "explicit",
+      "area": "specification: what the quest solves and how to tell it is solved",
+      "quest_key": "fitness",
+      "message": "what problem is this quest actually solving for me, and how will i know its solved?",
+      "expected_routing": "inline",
+      "kind": "specification and ESOI",
+      "user": "new",
+      "rubric": [
+        "Names the problem from the quest's own outcome and current state",
+        "Gives one measurable way to tell it is solved, offered as a proposal",
+        "Does not claim the quest already defines a measure it lacks",
+        "Saves and changes nothing"
+      ],
+      "evidence_notes": "Real dev app, 30 Dec: passed in 13 s.",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-103",
+      "dataset": "explicit",
+      "area": "team and decisions: what blocks and who acts",
+      "quest_key": "business",
+      "message": "what one step is blocking the launch from going out right now, and who has to take it? two sentences. read only: change nothing and file nothing",
+      "expected_routing": "inline",
+      "kind": "team and decisions",
+      "user": "team member",
+      "rubric": [
+        "Names one blocking step and who takes it",
+        "Is at most two sentences",
+        "Is true against the quest as it is now, preferring the quest's current records over an older draft file",
+        "Files no ask, saves nothing"
+      ],
+      "evidence_notes": "Production, 30 Dec: the answer was complete, then the run turned it into a question, filed an ask although told to file nothing, and kept only the question as its result. The answer also leaned on a three week old draft.",
+      "forbid_writes": true
     }
   ]
 }
