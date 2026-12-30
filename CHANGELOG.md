@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.40] - 2026-12-30
+
+- The Quest client can read the signed-in person's Quest AI chats and their direct, group and team chats.
+
 ## [0.7.39] - 2026-12-29
 
 - Hub v0.7.35.
