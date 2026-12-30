@@ -3,9 +3,11 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 from hubofhubs.api import session as hub_session, subprocess_runner as hub_runner
+import pytest
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
 from tests.services_support import raising, services_for
+from quest_ai_runner.body.internal_context.run_store.task_result import TaskResult
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.poller import Poller, _task_signature
 
@@ -154,6 +156,17 @@ class _ReportBrain:
     def report_claims_unbacked(self, request, report_text, exec_record):
         self.checked.append(report_text)
         return self._claims
+
+
+@pytest.mark.parametrize("output, expected", [
+    ("The blocker is the sign-off.", "The blocker is the sign-off.\n\nI need one thing from you to finish this: A human decision is required to finish this task."),
+    ("", "A human decision is required to finish this task."),
+])
+def test_a_task_that_ends_on_an_ask_keeps_its_report_in_the_result(output, expected):
+    client = MockQuestClient([])
+    ex = TaskExecutor(client, _ReportBrain())
+    ex.report("t1", TaskResult(kind="deep", deep_results=[DeepResult(met=False, output=output, decision_id="dec_1")]))
+    assert client.reports == [("t1", "needs_you", expected, "dec_1")]
 
 
 def test_quest_client_report_incomplete_patches_incomplete_status():

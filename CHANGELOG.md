@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A task whose worker raised the question itself also keeps its report in the task's result.
+
 ## [0.7.40] - 2026-12-30
 
 - The Quest client can read the signed-in person's Quest AI chats and their direct, group and team chats.

@@ -245,10 +245,15 @@ class ReportingMixin:
         if decision_id:
             # The worker raised the ask in its own process and printed only its id, so read the
             # question back: it is what the task's result, its progress line and the chat say.
-            summary = self.ask_question_text(decision_id) or "A human decision is required to finish this task."
+            question = self.ask_question_text(decision_id) or "A human decision is required to finish this task."
             # A confirm-before-act run carries the prepared output (e.g. the code awaiting review).
-            chat_text = next((d.output for d in deep if d.output), None) or summary
-            self._report_progress(task_id, "done", text=f"Paused, needs you: {summary}")
+            chat_text = next((d.output for d in deep if d.output), None) or question
+            # The task's own result keeps what the run produced, with the question under it: a task with no
+            # chat has no other place to read it (a finished two-sentence answer was lost this way, 2026-12-30).
+            work = "\n\n".join(cut_future_context(d.output).strip() for d in deep if (d.output or "").strip()).strip()
+            summary = (question if not work else work if question in work
+                       else f"{work}\n\nI need one thing from you to finish this: {question}")
+            self._report_progress(task_id, "done", text=f"Paused, needs you: {question}", output=summary)
             # CHAT FIRST, then the terminal status: see _post_conv's note on ordering.
             self._post_conv(conv_id, chat_text, kind="decision", task_id=task_id,
                             card_id=card_id)
