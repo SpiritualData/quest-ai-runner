@@ -868,6 +868,8 @@ def propose_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             until = quest_day(made.get("end_date"))
             ends = f", running until {until.strftime('%B %d, %Y').replace(' 0', ' ')}" if until and not undated else ""
             under = f", under {made['area']}" if made.get("area") else ""
+            if made.get("created"):      # the host was told the person pressed the button for this: their press was the approval
+                return ToolResult(ok=True, data=made, text=f"Created your new quest: '{outcome}'{ends}{under}.")
             return ToolResult(ok=True, data=made, text=(f"Your new quest is on an approval card: '{outcome}'{ends}{under}. "
                                                         "It is not created yet. Approve the card and it is."))
 

@@ -10,6 +10,7 @@ from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_EXPLANA
                            RequestRecord, Response, request_flow_OUT_OF_ROUNDS, request_flow_OUT_OF_TIME, request_flow_Step)
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import WORDS_TOOL
+from quest_ai_runner.body.hands.system_operations.cards import TOLD_SENTENCE
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
 from quest_ai_runner.body.hands.system_operations.reads import SUBSCRIPTION
 from quest_ai_runner.body.muscle_memory.practiced_actions import TOLD
@@ -158,8 +159,9 @@ def close(response: Response, host: ChatHost, plan_feature: str = "", records: M
             host.send(EVENT_DECISION, text=words, decision_id=reference, data={BESIDE: True})
         outcome = {"outcome": "asked"} if asks and not beside else {"outcome": "stopped", **STOPPED_AS.get(response.stopped, {"stop_reason": "attempt_cap"})} if response.stopped else {"outcome": "met"}
         only_the_card = response.text.strip() == " ".join(r.said or r.why for r in changed).strip()      # nothing was written beside it: the card's sentence says it without the button
-        text = records.get("sentence") if only_the_card and all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
-        kept = {key: value for key, value in records.items() if key != "sentence"}      # the card, its record and what became of an earlier one
+        card_says = (getattr(host, "shared", False) and records.get(TOLD_SENTENCE)) or records.get("sentence")
+        text = card_says if only_the_card and all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
+        kept = {key: value for key, value in records.items() if key not in ("sentence", TOLD_SENTENCE)}      # the card, its record and what became of an earlier one
         if not only_the_card:      # the words stay, whatever becomes of the change
             kept.update({key: {**kept[key], TOLD: True} for key in ("practiced", "practiced_record") if kept.get(key)})
         changes = changes_of(receipts)

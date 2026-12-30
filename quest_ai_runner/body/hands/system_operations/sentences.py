@@ -44,6 +44,8 @@ SENTENCES: Mapping[str, Tuple[str, str]] = {
     "place_quest": ("{quest} is moved to the place you chose", "move {quest}"),
     "create_sub_intent": ("The sub-intent \u201c{name}\u201d is created", "create the sub-intent \u201c{name}\u201d"),
     "propose_metric_value": ("The value is recorded for the metric", "record a value for the metric"),
+    "propose_quest": ("Your new quest is on an approval card: {outcome}", "create a new quest, \u201c{outcome}\u201d"),
+    "update_quest_habit": ("The habit \u201c{habit}\u201d is changed", "change the habit \u201c{habit}\u201d"),
 }
 QUEST_FIELDS = ("outcome", "name", "purpose", "current_state", "preferences", "acceptance_criteria", "scope")
 for name in QUEST_FIELDS:

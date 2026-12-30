@@ -311,6 +311,13 @@ def test_a_new_quest_is_only_ever_proposed():
     assert asked == [("Walk daily by March 31, 2027", {"end_date": "2027-03-31", "area": None, "conv_id": "c1"})]
     assert not specs["propose_quest"].handler({}, ToolContext()).ok
 
+    class Pressed(Proposals):
+        def propose_quest(self, outcome, **kwargs):
+            return WriteResult.from_payload({"decision_id": "dec_2", "created": True, "area": "Health", "end_date": "2027-03-31"})
+
+    made = {spec.name: spec for spec in record_tool_specs(Pressed)}["propose_quest"].handler({"outcome": "Walk daily", "end_date": "2027-03-31"}, ToolContext())
+    assert made.text.startswith("Created your new quest") and "not created" not in made.text
+
 
 class HabitsFake:
     """One weekly habit and one monthly habit, and the writes made to them."""

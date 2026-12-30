@@ -83,6 +83,8 @@ ALSO = "also"
 EDITED = "edited"
 #: Whether the reply says more than the change on its card does.
 TOLD = "told"
+#: On a view: the change was only put up for the person's approval, nothing exists yet.
+ASKED_APPROVAL = "askedApproval"
 #: The key under which a record holds what each input it changes held before, by input name, so a saved card still says it.
 WAS = "was"
 #: Between the number of a change and the name of its input, on a card that holds several changes.
@@ -107,7 +109,9 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
     told_before(record, view["parameters"], kit)
     second = same_day({p["name"]: (p["type"], p["value"]) for p in view["parameters"]})
     view["parameters"] = [p for p in view["parameters"] if p["name"] not in second]      # one day held under two names is shown once, as the day
-    return {**view, **({KEPT: kept, "said": said} if kept else {}), **({TOLD: True} if record.get(TOLD) else {}), **also}
+    # Carried out as far as an ask for the person's approval: the screen must not call that done.
+    asked = record.get("state") == "done" and any((step.get("data") or {}).get("decision_id") and not (step.get("data") or {}).get("created") for step in record.get("steps") or ())
+    return {**view, **({KEPT: kept, "said": said} if kept else {}), **({TOLD: True} if record.get(TOLD) else {}), **({ASKED_APPROVAL: True} if asked else {}), **also}
 
 
 def told_before(record: Mapping[str, Any], parameters: List[Dict[str, Any]], kit: "Kit") -> None:

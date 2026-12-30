@@ -26,6 +26,10 @@ UNSEEN = frozenset(("user_asked_for_this_field", "confirm_delete", "human_statem
 TAKE_BACK = "take_back"
 
 
+#: Beside ``sentence``: the same said so that it stays true after the button, for a chat whose reply is not rewritten.
+TOLD_SENTENCE = "sentence_that_stays_true"
+
+
 @dataclass(frozen=True)
 class Waiting:
     """One change on a card: the operation, its inputs, its quest and the sentence that says what it would do."""
@@ -216,6 +220,12 @@ def offer_computers(record: Dict[str, Any], computers: Sequence[str]) -> None:
             field.update(label="Where it runs", choices=choices)
 
 
+def told_of_card(asked: Sequence[str]) -> str:
+    """What the reply says of a card in a chat other people read. Those words are not rewritten when the button is pressed, so they must still be true then."""
+    named = "; ".join(line.strip().rstrip("?.") for line in asked)
+    return f"I put this on a card for your yes: {named[:1].lower()}{named[1:]}."
+
+
 def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
     """What a turn's changes add to its result: ``practiced`` (what the screen shows), ``practiced_record`` (what is stored), the card's ``sentence``."""
     if not chat.cards:
@@ -230,6 +240,7 @@ def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
         record = record_of("awaiting_approval", changes, chat.words, spec_of, chat.subject)
         offer_computers(record, computers)
         out["sentence"] = " ".join(w.sentence for w in system.waiting)
+        out[TOLD_SENTENCE] = told_of_card([w.sentence for w in system.waiting])
         if system.turn.made:      # what was changed at once stays seen, and can be taken back, beside the card
             record[ALSO] = done_record(system.turn.made, chat.words, spec_of, chat.subject, system.turn.stood)
         was = numbered([standing(means.client_factory, operation, inputs, str(inputs.get("quest_id") or "")) for operation, inputs in changes])

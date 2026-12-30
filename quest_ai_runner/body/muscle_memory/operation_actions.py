@@ -128,7 +128,7 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
         "title": "Start a new quest", "question": "What is the quest for, and by when?", "questions": {"outcome": "What is the quest for, and by when?"},
         "fields": [{"name": "outcome", "label": "What it is for", "type": "text", "required": True}, {"name": "end_date", "label": "End date", "type": "date", "required": False, "default": []},
                    {"name": "area_of_life", "label": "Area of life", "type": "text", "required": False, "default": []}],
-        "will": "I will put a new quest on an approval card: '{outcome}'."},
+        "will": "I will create a new quest: '{outcome}'."},
     "update_quest_habit": {
         "title": "Change a habit", "question": "Which habit, and what should change?",
         "fields": [{"name": "habit", "label": "Habit", "type": "text", "required": True}, {"name": "duration", "label": "Minutes each time", "type": "number", "required": False, "default": []},

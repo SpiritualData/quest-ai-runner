@@ -46,3 +46,14 @@ def test_the_chosen_computer_is_the_one_the_work_goes_to():
     assert runner.given == {"environment": "Laptop"} and "\u201cLaptop\u201d" in receipt.said
     call.inputs["environment"] = "Gone"
     assert hand_off.hand_work("hand_to_environment", runner, turn, call).state == "refused"
+
+
+def test_a_card_in_a_shared_chat_is_told_in_words_that_stay_true_after_the_button():
+    assert cards.told_of_card(["Create a new quest, \u201cBake bread\u201d?"]) == "I put this on a card for your yes: create a new quest, \u201cBake bread\u201d."
+
+
+def test_a_change_that_only_asked_for_approval_is_not_shown_as_done():
+    record = cards.done_record([("propose_quest", {"outcome": "Bake bread"}, {"decision_id": "dec_1"}, "", {})], "a new quest", lambda name: None)
+    assert view_of(record)["askedApproval"] is True
+    made = cards.done_record([("propose_quest", {"outcome": "Bake bread"}, {"decision_id": "dec_1", "created": True}, "", {})], "a new quest", lambda name: None)
+    assert "askedApproval" not in view_of(made)

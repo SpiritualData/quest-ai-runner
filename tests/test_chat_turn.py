@@ -209,6 +209,10 @@ def test_words_written_beside_a_card_are_the_reply_and_not_the_cards_own_sentenc
         close(made(record=made(receipts=(waits,)), text=text, stopped=""), host, records={"sentence": "Create the goal?", "practiced": {"title": "Add"}, "practiced_record": {}})
     replies = [more for more in sent if more.get("text")]
     assert [more["text"] for more in replies] == ["Noor comes first.", "Create the goal?"]
+
+    del sent[:]
+    close(made(record=made(receipts=(waits,)), text=waits.why, stopped=""), host, records={"sentence": "Create the goal?", "sentence_that_stays_true": "I put this on a card for your yes: create the goal."})
+    assert [more["text"] for more in sent if more.get("text")] == ["I put this on a card for your yes: create the goal."]
     assert [more["data"]["practiced"].get("told") for more in replies] == [True, None]      # only words of its own stay once the card is answered
 
 
