@@ -192,6 +192,16 @@ def test_list_team_reps_returns_empty_list_on_failure():
 
 # --- create_rep ----------------------------------------------------------------------------
 
+def test_send_shared_chat_message_posts_only_what_is_given():
+    client, captured = client_capturing_call()
+    captured["_response"] = {"message": {"message_id": "tmsg_1"}}
+    client.send_shared_chat_message("conv_1", "Hello", reply_to_id="tmsg_0")
+    assert (captured["method"], captured["path"]) == ("POST", "/api/conversations/conv_1/messages")
+    assert captured["body"] == {"message": "Hello", "mentioned_user_ids": [], "reply_to_id": "tmsg_0"}
+    with pytest.raises(ValueError):
+        client.send_shared_chat_message("conv_1", "  ")
+
+
 def test_create_rep_builds_person_less_body_by_default():
     client, captured = client_capturing_call()
     captured["_response"] = {"rep_id": "rep_1"}

@@ -96,6 +96,24 @@ class RepsMixin:
         resp = self._request("GET", f"/api/conversations/{conversation_id}/messages", params=params) or {}
         return resp.get("messages") or []
 
+    def send_shared_chat_message(self, conversation_id: str, message: str, *, reply_to_id: Optional[str] = None,
+                                 mentioned_user_ids: Optional[List[str]] = None,
+                                 client_message_id: Optional[str] = None) -> WriteResult:
+        """POST /api/conversations/{id}/messages: post to a direct, group or team chat as the signed-in person.
+
+        Everyone in the chat sees it at once, and an AI rep named in ``mentioned_user_ids`` answers. Pass the same
+        ``client_message_id`` when retrying, so the message is stored once. Raises ``QuestWriteError`` on failure.
+        """
+        self._require()
+        if not message.strip():
+            raise ValueError("message cannot be empty")
+        body: Dict[str, Any] = {"message": message, "mentioned_user_ids": mentioned_user_ids or []}
+        if reply_to_id:
+            body["reply_to_id"] = reply_to_id
+        if client_message_id:
+            body["client_message_id"] = client_message_id
+        return self._write("POST", f"/api/conversations/{conversation_id}/messages", body=body, label="Sending the chat message")
+
     def create_rep(self, display_name: str, *, team_id: Optional[str] = None,
                    persona: Optional[str] = None, area: Optional[str] = None,
                    owner_user_id: Optional[str] = None) -> WriteResult:
