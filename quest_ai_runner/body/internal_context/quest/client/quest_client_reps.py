@@ -50,6 +50,52 @@ class RepsMixin:
             log.warning("list_team_chat failed: %s", e)
             return []
 
+    def list_quest_ai_conversations(self, *, search: Optional[str] = None, quest_id: Optional[str] = None,
+                                    limit: int = 20, offset: int = 0) -> List[Dict[str, Any]]:
+        """GET /api/quest-ai/conversations: the signed-in person's own Quest AI chats, newest first.
+
+        Read-only. ``search`` matches the title or anything said in the chat. Raises on an API error.
+        """
+        self._require()
+        params: Dict[str, Any] = {"limit": limit, "offset": offset}
+        if search:
+            params["search"] = search
+        if quest_id:
+            params["quest_id"] = quest_id
+        resp = self._request("GET", "/api/quest-ai/conversations", params=params)
+        return resp if isinstance(resp, list) else []
+
+    def get_quest_ai_conversation(self, conversation_id: str) -> Dict[str, Any]:
+        """GET /api/quest-ai/conversations/{id}: one Quest AI chat with every message, both sides.
+
+        Read-only. Raises on an API error (404 when the chat is not the signed-in person's).
+        """
+        self._require()
+        return self._request("GET", f"/api/quest-ai/conversations/{conversation_id}") or {}
+
+    def list_shared_chats(self) -> List[Dict[str, Any]]:
+        """GET /api/conversations: the direct, group and team chats the signed-in person takes part in, newest first.
+
+        Read-only. Raises on an API error.
+        """
+        self._require()
+        resp = self._request("GET", "/api/conversations")
+        rows = resp.get("conversations") if isinstance(resp, dict) else resp
+        return rows if isinstance(rows, list) else []
+
+    def list_shared_chat_messages(self, conversation_id: str, *, limit: int = 50,
+                                  before: Optional[str] = None) -> List[Dict[str, Any]]:
+        """GET /api/conversations/{id}/messages: a direct, group or team chat's messages, oldest first.
+
+        Read-only. ``before`` (a message id) pages to older messages. Raises on an API error.
+        """
+        self._require()
+        params: Dict[str, Any] = {"limit": limit}
+        if before:
+            params["before"] = before
+        resp = self._request("GET", f"/api/conversations/{conversation_id}/messages", params=params) or {}
+        return resp.get("messages") or []
+
     def create_rep(self, display_name: str, *, team_id: Optional[str] = None,
                    persona: Optional[str] = None, area: Optional[str] = None,
                    owner_user_id: Optional[str] = None) -> WriteResult:
