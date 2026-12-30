@@ -18,11 +18,8 @@ CONCISE_LIMIT = 600
 
 
 def done_text(*, receipts: Iterable[str], coverage: Any) -> str:
-    """What was done, for the reader: the runner's own receipts (counts and titles from tool results), then the declared coverage line.
-
-    The worker's own prose is NEVER part of it (Joshua's rule, after a real turn repeated per-frequency figures the worker had derived
-    from a table it could not verify): a claim or number reaches the reader only through a receipt the run holds. A worker that
-    reports no receipts and no coverage gives an empty ``done``, and ``decide`` then sends nothing (the Trail still shows the work).
+    """The short account filed ON the question: the runner's own receipts (counts and titles from tool results), then the declared coverage
+    line. The worker's report is not in it; it is the run's output, above the question (``file_blocked_ask``).
     """
     # A bare count of tool calls tells the reader nothing that was done: it was posted into a team chat above a question (2026-12-29).
     parts: List[str] = [f"- {str(r).strip()}" for r in receipts if str(r or "").strip() and "other tool call" not in str(r)]
@@ -99,7 +96,9 @@ def file_blocked_ask(sink: Any, summarize: Callable[[str], str], emit: Any, ctx_
             res.output = ((done + "\n\n") if done else "") + ("I need one thing from you to finish this, but I could not file the question for you: " + question)
         return False
     res.decision_id = outcome.decision_id
-    res.output = ask_text(done, question, teammate_name(assignee, participants))
+    # The person can always read what the task produced: its report stays, with the question under it (Joshua, 2026-12-29).
+    report = str(getattr(res, "output", "") or "").strip()
+    res.output = ask_text(report if report and report != question else done, question, teammate_name(assignee, participants))
     if emit is not None:
         data = ask_event_data(question=question, why_only_you=why_only_you, done=done, options=None, outcome=outcome, asker_user_id=asker)
         emit.emit(ProgressEvent(type=EVENT_DECISION, text=res.output, decision_id=outcome.decision_id, result_kind="ask", data=data))
