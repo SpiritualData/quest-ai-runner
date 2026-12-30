@@ -1072,7 +1072,7 @@ class Poller(PassesMixin, SyncMixin):
                 and not self.cfg.team_ids):
             return  # no team AND no explicit owner-scoped discovery -- nothing to poll for
 
-        last_offered = ""
+        last_offered, repeats = "", 0
         while not stop_event.is_set():
             try:
                 if self.cfg.wait_channel_enabled:
@@ -1089,10 +1089,17 @@ class Poller(PassesMixin, SyncMixin):
                     if task:
                         offered = str(task.get("id") or task.get("task_id") or "")
                         started_now = self._dispatch_fast_task(task, self._task_pool())
-                        # The server offers a task until its claim lands: pause rather than spin on the same one.
-                        if (not started_now or offered == last_offered) and stop_event.wait(0.5):
-                            return
-                        last_offered = offered
+                        if offered != last_offered:
+                            last_offered, repeats = offered, 0
+                        elif started_now:
+                            repeats = max(repeats, 1)
+                        # The server offers a task until its claim lands, whole, on every call. While the
+                        # same one comes back (no free slot, say), pause longer each time: a flat 0.5 s
+                        # re-downloaded it about once a second.
+                        if not started_now or repeats:
+                            if stop_event.wait(min(15.0, 0.5 * 2 ** repeats)):
+                                return
+                            repeats = min(repeats + 1, 5)
                     elif elapsed < 1.0:
                         # Looks like a fast failure, not a clean ~timeout-length empty wait.
                         if stop_event.wait(min(5.0, max(1.0, self.cfg.context_poll_seconds))):

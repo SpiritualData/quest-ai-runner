@@ -582,3 +582,30 @@ def test_fast_lane_attaches_for_a_teamless_owner_scoped_lane():
     poller._fast_lane_loop(stop_event)
 
     assert seen["n"] == 1  # attached, rather than returning immediately
+
+
+def test_fast_lane_backs_off_while_the_same_task_cannot_start(monkeypatch):
+    """A queued task with no free slot is returned at once by every /wait. A flat short pause
+    re-downloaded it about once a second (762 MB in a morning on 30 Dec 2026)."""
+    task = {"id": "atask_head", "real_time": True}
+
+    class _AlwaysOffers(MockQuestClient):
+        def wait_for_interactive(self, **kwargs):
+            return task
+
+    class _Stop:
+        def __init__(self):
+            self.pauses = []
+
+        def is_set(self):
+            return len(self.pauses) >= 8
+
+        def wait(self, seconds):
+            self.pauses.append(seconds)
+            return False
+
+    poller, _provider = _poller_with_assembler(_AlwaysOffers([]))
+    monkeypatch.setattr(poller, "_dispatch_fast_task", lambda *a, **k: False)
+    stop = _Stop()
+    poller._fast_lane_loop(stop)
+    assert stop.pauses == [0.5, 1.0, 2.0, 4.0, 8.0, 15.0, 15.0, 15.0]
