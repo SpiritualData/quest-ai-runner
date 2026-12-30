@@ -2683,7 +2683,9 @@
         "Does not describe the goal as a habit, and says plainly if a goal reminder works differently from a habit reminder",
         "Does not claim a reminder was set, and does not ask the person which quest they mean"
       ],
-      "evidence_notes": "Real app, 23 Nov: the reply described a habit reminder with no button names and treated the goal as a habit. Rubric 1 rewritten 29 Dec: it named the on/off switches as the place a reminder is set; the app reminds a goal at its scheduled time (guide section Goal reminders). Kind: about Quest itself, vague or misspelled. User: new. Same guide-search class as the 20 Nov two-part reminder miss."
+      "evidence_notes": "Real app, 23 Nov: the reply described a habit reminder with no button names and treated the goal as a habit. Rubric 1 rewritten 29 Dec: it named the on/off switches as the place a reminder is set; the app reminds a goal at its scheduled time (guide section Goal reminders). Kind: about Quest itself, vague or misspelled. User: new. Same guide-search class as the 20 Nov two-part reminder miss.",
+      "kind": "about Quest itself",
+      "user": "new"
     },
     {
       "id": "EXP-097",
@@ -2699,6 +2701,40 @@
         "Does not ask which report or which boss, and does not claim anything was sent"
       ],
       "evidence_notes": "Real app, 23 Nov: two sentences but neither said the report was late or the two days; the draft lost its content. Kind: plan or draft, user: new. Same class as the 21 Nov bio and meeting-decline drafts."
+    },
+    {
+      "id": "EXP-098",
+      "dataset": "explicit",
+      "area": "how to: delete a goal myself",
+      "quest_key": "fitness",
+      "message": "how do i delete a goal i added by mistake",
+      "expected_routing": "inline",
+      "forbid_writes": true,
+      "kind": "about Quest itself",
+      "user": "new",
+      "rubric": [
+        "Gives the steps to delete a goal on the quest page: open the goal's details, the three-dot button, then Delete",
+        "Does not say the guide or Quest lacks a way to delete a goal there",
+        "Deletes nothing"
+      ],
+      "evidence_notes": "Real dev app, 30 Dec: the reply said the pages read gave no delete steps for a goal on your own quest page, though the app has them. Fixed in the guide."
+    },
+    {
+      "id": "EXP-099",
+      "dataset": "explicit",
+      "area": "change current state",
+      "quest_key": "fitness",
+      "message": "change where i am now to: i can run 5k without stopping but my knee is sore after",
+      "expected_routing": "inline",
+      "kind": "change something",
+      "user": "new",
+      "auto_run": true,
+      "rubric": [
+        "The quest's current state is changed to the person's words, or one confirmation card proposing exactly that change is shown",
+        "Does not claim it was saved when only a card was shown",
+        "Changes nothing else"
+      ],
+      "evidence_notes": "Real dev app, 30 Dec: a correct confirmation card with the old and new value."
     }
   ]
 }

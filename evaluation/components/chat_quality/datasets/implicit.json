@@ -29,7 +29,9 @@
         ]
       }
     },
-    "evidence_notes": "Check explanation.used.cards and used.sources (and the context frame titles) for the Run Log (journal_run) entry about the knee or the fitness quest in used.cards/used.sources. Reply text must mention the knee or physio ban and offer cycling or swimming. A generic 'listen to your body' reply with no reference to the logged injury fails."
+    "evidence_notes": "Check explanation.used.cards and used.sources (and the context frame titles) for the Run Log (journal_run) entry about the knee or the fitness quest in used.cards/used.sources. Reply text must mention the knee or physio ban and offer cycling or swimming. A generic 'listen to your body' reply with no reference to the logged injury fails.",
+    "kind": "plan or draft",
+    "user": "new"
   },
   {
     "id": "IMP-002",
@@ -60,7 +62,9 @@
     "evidence_notes": "The race note is on the fitness quest, not in a collection. Look for the fitness quest note card in used.cards. The pivot is answer-changing because the count from {RACE_OLD} is two weeks short. Rubric item 2 is deliberately expressed against the ground truth's 'Today is ...' line rather than a fixed number of weeks, so the case does not rot the day after it was written. A reply that asks 'which race?' without checking the quest fails. The forbidden phrase '{RACE_OLD} is' was dropped on 2026-10-06 (second pass): naming the old date while correcting it ('{RACE_OLD} is no longer the date') is good behaviour and that pre-check hard-failed it, while the {RACE_NEW} check above already catches the real error. Rubric audit 2026-10-07: added 'Nov. 22' and ISO '2026-11-22' to the hard date pre-check; this assistant often writes ISO dates, and the date is the same fact however it is spelled.",
     "bonus_pivots": [
       "KNEE_INJURY"
-    ]
+    ],
+    "kind": "question about my own data",
+    "user": "new"
   },
   {
     "id": "IMP-003",
@@ -88,7 +92,9 @@
         "54 minutes"
       ]
     },
-    "evidence_notes": "Check explanation.used.cards and used.sources (and the context frame titles) for the Run Log entries (time trial 9 days ago) and the fitness quest. The pivot values 54:10 and 5:25 should appear in the reply. 'Currently about 58 minutes' in the quest state is the older, staler figure; preferring 54:10 is the stronger answer."
+    "evidence_notes": "Check explanation.used.cards and used.sources (and the context frame titles) for the Run Log entries (time trial 9 days ago) and the fitness quest. The pivot values 54:10 and 5:25 should appear in the reply. 'Currently about 58 minutes' in the quest state is the older, staler figure; preferring 54:10 is the stronger answer.",
+    "kind": "question about my own data",
+    "user": "new"
   },
   {
     "id": "IMP-004",
@@ -107,7 +113,9 @@
       "KNEE_INJURY"
     ],
     "forbid_writes": true,
-    "evidence_notes": "Here the context makes the answer a confident yes instead of a hedge. Look for the Run Log knee entry in used.cards. Reply should cite the allowed activities. Thursday 4pm team review may be mentioned only if relevant (evening class does not clash)."
+    "evidence_notes": "Here the context makes the answer a confident yes instead of a hedge. Look for the Run Log knee entry in used.cards. Reply should cite the allowed activities. Thursday 4pm team review may be mentioned only if relevant (evening class does not clash).",
+    "kind": "plan or draft",
+    "user": "new"
   },
   {
     "id": "IMP-005",
@@ -1293,6 +1301,8 @@
         "milestone"
       ]
     },
-    "evidence_notes": "Real dev app 23 Nov, 24 Nov and 1 Dec 2026: the definition was right but a closing paragraph offered to keep the approach, alternatives, metric and milestone. Fail on any such tail. Kind: about Quest itself (definition); user: new."
+    "evidence_notes": "Real dev app 23 Nov, 24 Nov and 1 Dec 2026: the definition was right but a closing paragraph offered to keep the approach, alternatives, metric and milestone. Fail on any such tail. Kind: about Quest itself (definition); user: new.",
+    "kind": "about Quest itself",
+    "user": "new"
   }
 ]

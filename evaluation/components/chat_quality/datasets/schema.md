@@ -9,6 +9,8 @@ Each is a JSON list of cases (or `{"cases": [...]}`). Files starting with `_` ar
 |---|---|---|
 | `id` | yes | unique across all datasets, e.g. `EXP-014` |
 | `dataset` | no | `explicit`, `implicit` or `multistep`; defaults to the file name |
+| `kind` | no | what sort of ask it is: `question about my own data`, `change something`, `plan or draft`, `about Quest itself`, `web lookup`, `follow-up needing memory`, `team and decisions`, `specification and ESOI`, `vague or misspelled`, `long pasted text`, `another language` |
+| `user` | no | who is asking: `new`, `heavy`, `team member`, `mentor` |
 | `area` | yes | free-text group for the per-area score table (e.g. `habit completion`, `quest selection`) |
 | `quest_key` | explicit: yes | `fitness`, `business`, `research`, `family`, `language`. Explicit: the quest the conversation is pinned to. Implicit: the quest a correct answer must target (used for the judge's ground truth, NOT for pinning) |
 | `message` or `messages[]` | yes | one user turn, or several turns sent in order in the SAME conversation (multi-turn) |

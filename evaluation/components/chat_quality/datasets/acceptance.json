@@ -504,6 +504,8 @@
  },
  {
   "id": "ACC-016",
+  "kind": "team and decisions",
+  "user": "team member",
   "dataset": "implicit",
   "area": "acceptance: scheduling/calendar ask",
   "quest_key": "business",
