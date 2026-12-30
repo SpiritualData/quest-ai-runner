@@ -309,8 +309,9 @@ def kept_artifacts(written: Sequence[Mapping[str, Any]], knowledge_before: str, 
     return [" ".join(a.split()).rstrip(".") + "." for a in out if a.strip()]
 
 
-HOME_PICK = ("Which of these solutions is the one whose own work makes this deliverable (its records describe making this kind of thing)? Pick none when "
-             "none of them is.")
+HOME_PICK = ("Which of these solutions is the one whose own work makes this deliverable (its records describe making this kind of thing)? A report, reading, "
+             "list, draft or comparison that a solution needs to do its own work is that solution's work, not another kind of thing. Pick none only when the "
+             "deliverable would be judged by a different idea of what is best than every one of them.")
 
 
 KIND_PROMPT = """A team's work item: {item} (for the milestone: {milestone}).
@@ -332,7 +333,9 @@ NONE_FITS = "none"
 def deliverable_home(cue: Any, item: Mapping[str, Any], spec_edit: Any, decide: Callable[[str], str],
                      specify: Optional[Callable[[str], str]] = None) -> Optional[Dict[str, Any]]:
     """The deliverable's own solution: the quest's records classified by the hub's placement path (the records index the solution consideration uses), the pick confirmed by Decision Check's two views among the found solutions and "none"; when none fits, a solution for this kind of deliverable is
-    created through ESOI Application. ``{"id", "row", "created"}``, or None when nothing could be classified or created."""
+    created through ESOI Application. The milestone's own solution is one of the choices, and the answer when the views do not agree: a deliverable made for a
+    milestone is that solution's work unless both views say otherwise. ``{"id", "row", "created"}``, or None when it belongs to the milestone's own solution (its rubric
+    is then kept on that record) or nothing could be created."""
     from hubofhubs.api import MajorityVote
     from hubofhubs.api import RecordsIndex
     from quest_ai_runner.intelligence.critical_thinking.esoi_application.solution_consideration import quest_network
@@ -348,18 +351,22 @@ def deliverable_home(cue: Any, item: Mapping[str, Any], spec_edit: Any, decide: 
     except Exception as error:  # noqa: BLE001  no classification: the solution is created
         log.warning("milestone progress: classifying the deliverable failed: %s: %s", type(error).__name__, error)
         found = []
-    if found:
-        options = [{"id": str(f["solution_id"]), "text": f"{solutions[str(f['solution_id'])].get('name') or f.get('name')}: "
+    own = dict(solutions.get(cue.rid) or {})
+    if found or own:
+        options = ([{"id": cue.rid, "text": f"{own.get('name') or cue.name}: " + clip_line(own.get("purpose") or own.get("approach"), 200)}] if own else []) + [{"id": str(f["solution_id"]), "text": f"{solutions[str(f['solution_id'])].get('name') or f.get('name')}: "
                     + clip_line(solutions[str(f['solution_id'])].get('purpose'), 200)} for f in found] + [
             {"id": NONE_FITS, "text": "none of these makes this kind of deliverable"}]
         evidence = f"The deliverable: {item.get('name')} (for the milestone {cue.name}).\nThe solutions:\n" + "\n".join(f"{o['id']}: {o['text']}" for o in options)
         binding = {"kind": "pick", "options": options, "views": [{"id": "makes-it", "instruction": HOME_PICK, "evidence": evidence},
                                                                   {"id": "kind-of-thing", "instruction": HOME_PICK + " Read the deliverable first.", "evidence": evidence}],
                    "max_calls": 3, "parallel": 2}
+        draft = cue.rid if own else NONE_FITS
         try:
-            pick = str(MajorityVote(plumbing=None).check(NONE_FITS, binding, decide).get("pick") or NONE_FITS)
-        except Exception:  # noqa: BLE001  the draft (none) stands
-            pick = NONE_FITS
+            pick = str(MajorityVote(plumbing=None).check(draft, binding, decide).get("pick") or draft)
+        except Exception:  # noqa: BLE001  the draft stands
+            pick = draft
+        if own and pick == cue.rid:
+            return None
         if pick in solutions:
             return {"id": pick, "row": dict(solutions[pick]), "created": False}
     # Classifying among recorded solutions is a judgment (cheap tier); creating one is specification (``specify``, the balanced tier).

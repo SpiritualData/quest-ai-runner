@@ -451,8 +451,29 @@ def test_an_open_question_is_its_own_researched_piece():
     assert "By the tag utm_source. (source: Funnel guide)" in made.parts[0]
 
 
+HOME_QUESTION = "Which of these solutions is the one whose own work makes this deliverable"
+
+
+def test_a_deliverable_is_the_milestones_own_work_unless_both_views_say_otherwise():
+    """Seen on a live quest (2026-12-30): one ads solution's funnel reading had been filed as six new solutions, each with its own problem, ideal and metric."""
+    for answer in ("sol-1", "unreadable"):
+        def own(prompt):
+            if HOME_QUESTION in prompt:
+                return json.dumps({"pick": answer})
+            assert "Name the KIND of deliverable it is" not in prompt
+            return decide(prompt)
+        registry = Registry()
+        before = {name: set(rows) for name, rows in registry.tables.items()}
+        milestone_progress.make_progress(cue(), registry, own)
+        assert set(registry.tables["solutions"]) == before["solutions"]
+        assert not registry.tables.get("problems") and not registry.tables.get("ideals")
+        assert registry.tables["solutions"]["sol-1"]["knowledge"].startswith("[best guess] Deliverable rubric")
+
+
 def test_the_deliverable_is_filed_under_its_own_solution_created_once_and_reused():
     def filing(prompt):
+        if HOME_QUESTION in prompt:
+            return json.dumps({"pick": "none", "quote": "none of these makes this kind of deliverable"})
         if "Name the KIND of deliverable it is" in prompt:
             return json.dumps({"kind": "tutorial scripts", "purpose": "Short spoken scripts that teach one task each."})
         return decide(prompt)
@@ -486,6 +507,8 @@ def test_with_a_deep_harness_the_deliverable_is_made_there_from_its_solution_bri
     def no_writer(prompt):
         if "You write one deliverable" in prompt:
             written.append(prompt)
+        if HOME_QUESTION in prompt:
+            return json.dumps({"pick": "none", "quote": "none of these makes this kind of deliverable"})
         if "Name the KIND of deliverable it is" in prompt:
             return json.dumps({"kind": "tutorial scripts", "purpose": "Short spoken scripts that teach one task each."})
         return decide(prompt)
