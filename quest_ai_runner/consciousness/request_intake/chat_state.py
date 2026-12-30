@@ -186,7 +186,7 @@ class ConversationOperations(SystemOperating):
         if name == CANCEL_WAITING:
             out = cancel_item(waiting)
         else:
-            out = run_waiting(record, {}, run_step_of(self.means, person, str(record.get("request") or "")))
+            out = run_waiting(record, {}, self.run_step_for(record, person))
         if not out.get("ok"):
             if not out.get("unfinished"):      # nothing was changed: it still waits. After a partial change it stays taken, so nothing runs twice
                 self.chat.release_waiting(message_id)
@@ -195,11 +195,17 @@ class ConversationOperations(SystemOperating):
         self.became(card, out["record"], out["view"], out["reply"])
         return Receipt(name, "done", "changes", said=out["reply"])
 
+    def run_step_for(self, record: Mapping[str, Any], person: str) -> Any:
+        """What runs a card's calls: as the one the card is for where the host says how, else as ``person``."""
+        if self.chat.card_run_step:
+            return self.chat.card_run_step(record)
+        return run_step_of(self.means, person, str(record.get("request") or ""), shared=self.chat.shared)
+
     def edit(self, card: str, changes: Mapping[str, Any], name: str = EDIT_WAITING) -> Receipt:
         record = edited(self.records[card], changes)
         if record is None:
             return Receipt(name, "refused", "changes", why=HOLDS_ONLY.format(names=", ".join(self.records[card].get("arguments") or {})))
-        view = view_of(record, run_step_of(self.means, self.chat.person, str(record.get("request") or "")))
+        view = view_of(record, self.run_step_for(record, self.chat.person))
         now = "; ".join(read_as(view, changes))
         which = f" \u201c{card}\u201d" if len(self.cards) > 1 else ""
         said = f"The card{which} is changed{': ' + now if now else ''}. Nothing happens until you say yes."

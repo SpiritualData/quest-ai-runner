@@ -161,6 +161,9 @@ def close(response: Response, host: ChatHost, plan_feature: str = "", records: M
         only_the_card = response.text.strip() == " ".join(r.said or r.why for r in changed).strip()      # nothing was written beside it: the card's sentence says it without the button
         card_says = (getattr(host, "shared", False) and records.get(TOLD_SENTENCE)) or records.get("sentence")
         text = card_says if only_the_card and all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
+        told = records.get(TOLD_SENTENCE) if getattr(host, "shared", False) and only_the_card else ""
+        if told:      # the receipts' own words for what waits name what is on the card
+            text = " ".join([*(r.said or r.why for r in changed if r.state != "waiting"), told])
         kept = {key: value for key, value in records.items() if key not in ("sentence", TOLD_SENTENCE)}      # the card, its record and what became of an earlier one
         if not only_the_card:      # the words stay, whatever becomes of the change
             kept.update({key: {**kept[key], TOLD: True} for key in ("practiced", "practiced_record") if kept.get(key)})

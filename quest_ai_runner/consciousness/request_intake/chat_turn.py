@@ -63,6 +63,9 @@ class Chat:
     mode: str = ""                                               # "brainstorm" or "normal" where this conversation can switch; empty where it can't
     claim_waiting: Callable[[str], bool] = lambda message_id: True             # takes the card that waits under this message so its change runs once; False when it was taken already
     release_waiting: Callable[[str], None] = lambda message_id: None           # gives the card back when its change did not run
+    #: ``run_step`` for a card's record as the person the card is for, set where that is not who the turn runs as (somebody else's AI answers them): a yes in
+    #: words, Edit and the names on a card then run as them, never as the turn's own account.
+    card_run_step: Optional[Callable[[Mapping[str, Any]], Any]] = None
     private_roots: Tuple[str, ...] = ()                          # folders of the machine a reply never shows
     hand_first: str = ""                                         # a goal that goes to a worker before anything is decided (the terminal's resume)
     local_worker: bool = False                                   # the worker runs on their own computer, so it is offered for any work, files included
@@ -157,7 +160,7 @@ def done_before_stopping(conversation: Sequence[Mapping[str, Any]]) -> Tuple[Tup
 
 def turn_of(chat: Chat) -> Turn:
     return Turn(message=chat.words, conv_id=chat.conv_id, open_ask=chat.open_ask, meta=chat.meta, answers_only=chat.answers_only,
-                docs_only=chat.docs_only, shared=chat.shared, persona=chat.voice, cards=chat.cards, take_backs=take_backs_of(chat.conversation), waits=waits_in(chat.conversation))
+                docs_only=chat.docs_only, shared=chat.shared, persona=chat.voice, cards=chat.cards, take_backs=frozenset() if chat.card_run_step else take_backs_of(chat.conversation), waits=waits_in(chat.conversation))
 
 
 def specified_of(chat: Chat, means: Means, models: Models, quest: Any, told: Callable[[str, str], None]) -> Any:

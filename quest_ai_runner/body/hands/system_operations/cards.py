@@ -221,9 +221,10 @@ def offer_computers(record: Dict[str, Any], computers: Sequence[str]) -> None:
 
 
 def told_of_card(asked: Sequence[str]) -> str:
-    """What the reply says of a card in a chat other people read. Those words are not rewritten when the button is pressed, so they must still be true then."""
-    named = "; ".join(line.strip().rstrip("?.") for line in asked)
-    return f"I put this on a card for your yes: {named[:1].lower()}{named[1:]}."
+    """What the reply says of a card in a chat other people read. It names nothing on the card (a quest, goal or note may be the asker's own, which others there
+    cannot open), and those words are not rewritten when the button is pressed, so they must still be true then."""
+    one = "a card" if len(asked) == 1 else "cards"
+    return f"I put this on {one} for your yes. Only you can see {'it' if len(asked) == 1 else 'them'}."
 
 
 def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
@@ -275,8 +276,8 @@ def taken_back_record(conversation: Sequence[Mapping[str, Any]], made: Sequence[
     return entry, undone if last is entry["record"] else {**entry["record"], ALSO: undone}
 
 
-def run_step_of(means: Any, person: str, words: str = ""):
-    """``run_step(call, arguments)`` for a button under a reply: the person pressed it, so nothing waits again."""
+def run_step_of(means: Any, person: str, words: str = "", shared: bool = False):
+    """``run_step(call, arguments)`` for a button under a reply: the person pressed it, so nothing waits again. ``shared``: what it says is read by others."""
     from quest_ai_runner.body.hands.system_operations.entries import Turn
     from quest_ai_runner.body.hands.system_operations.quest_operations import carry_out_approved
     from quest_ai_runner.world.tools.tools import ToolContext
@@ -286,7 +287,7 @@ def run_step_of(means: Any, person: str, words: str = ""):
         if call in NAME_READS:
             result = means.registry.invoke(call, given, ToolContext(user_id=person, meta={"user_id": person}))
             return {"ok": bool(result.ok), "text": result.text, "data": result.data}
-        turn = Turn(message=words)
+        turn = Turn(message=words, shared=shared)
         receipt = carry_out_approved(means, call, given, person, str(given.get("quest_id") or ""), turn)
         data, before = (turn.made[-1][2], turn.made[-1][4]) if turn.made else (None, {})
         ok = receipt.state in ("done", "already_so", "handed_on")
