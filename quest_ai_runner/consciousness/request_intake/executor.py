@@ -360,7 +360,7 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
                 return ExecutionOutcome(task_id, "failed", "the autopilot run could not be planned")
             if plan.status != "act":
                 return ExecutionOutcome(task_id, "done", plan.reason or plan.status)
-            task = {**task, "text": plan.text}
+            task = {**task, "text": plan.text, "result_data": {**(task.get("result_data") or {}), **({"worked": plan.worked} if plan.worked else {})}}
         # A metric draft is ONE light turn over assembled data, never a deep run (see ``runner/metric_draft.py``).
         if is_metric_draft(task):
             return self._execute_metric_draft(task, task_id)
@@ -502,7 +502,7 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
             related_goal_id=related_goal_id,
             with_updates=not composed_by_autopilot, autopilot_id=autopilot_id)
         if task.get("recurrence") and not composed_by_autopilot:      # an autopilot brief carries its own block
-            context_view = self._with_recurring_block(context_view, str(quest_id or goal_id or ""), task.get("reaction"))
+            context_view = self._with_recurring_block(context_view, str(quest_id or goal_id or ""), task)
 
         # Route all run events (except raw streaming partials) to the task's live progress
         # stream so the task-detail SSE shows step-by-step what the AI is doing (plan, read, replan,
@@ -711,6 +711,11 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
                     deep_output = kpi_source = fixed
             status_source = f"{str(result.text or '')}\n\n{deep_output}"   # the last SUGGESTION STATUS block wins, so the deep run's own comes last
             result = with_text(result, autopilot_kpi_report.with_readable_kpis(str(result.text or ""), deep_output))
+        if _is_autopilot_run(task):
+            # What this run worked, picked by code when its brief was composed: it rides the report beside the metric results (``metric_report_data``).
+            worked = (task.get("result_data") or {}).get("worked")
+            if worked:
+                result.worked = worked
         outcome = self.report(task_id, result, conv_id, request_text=text,
                               card_id=(task.get("card_id") or None),
                               autopilot_composed=composed_by_autopilot,
@@ -865,7 +870,8 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
                 self._report_progress(task_id, "done", text=f"Skipped. {plan.reason}")
                 self._close_skipped(task_id, plan.reason)
             elif plan.status == "suggested":
-                self._safe(lambda: self._client.update_task(task_id, {"status": "suggested", "text": plan.text}))
+                parked = {"status": "suggested", "text": plan.text, **({"result_data": {"worked": plan.worked}} if plan.worked else {})}
+                self._safe(lambda: self._client.update_task(task_id, parked))
                 self._report_progress(task_id, "done", text="Waiting for your approval.")
             return plan
         except Exception as e:  # noqa: BLE001 -- planning must never crash the poller

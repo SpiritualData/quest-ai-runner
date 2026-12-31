@@ -172,14 +172,18 @@ class ContextViewMixin:
         parts.append(KEEP_GOING_CONTRACT)
         return "\n".join(parts)  # Combined conversation + quest/goal context
 
-    def _with_recurring_block(self, context_view: str, quest_id: str, reaction: Optional[str] = None) -> str:
-        """``context_view`` plus where a recurring task stands in the quest's specification (``autopilot_esoi.recurring_readiness``), so this run
-        builds on the last one. Unchanged when there is no quest or nothing to say."""
-        if not quest_id:
-            return context_view
+    def _with_recurring_block(self, context_view: str, quest_id: str, task: Optional[Dict[str, Any]] = None) -> str:
+        """``context_view`` plus what a person said of an earlier result of this recurring task (worded as an autopilot run reads it) and where it
+        stands in the quest's specification (``autopilot_esoi.recurring_readiness``), so this run builds on the last one. Unchanged when there is
+        nothing to say."""
         from quest_ai_runner.intelligence.critical_thinking.esoi_application.autopilot_esoi import recurring_readiness
-        block = recurring_readiness(self._client, quest_id, reaction)
-        return f"{context_view}\n\n{block}" if block else context_view
+        from quest_ai_runner.intelligence.proactivity.autopilot_kpi_report import feedback_lines
+        task = task or {}
+        feedback = task.get("run_feedback") if isinstance(task.get("run_feedback"), dict) else {}
+        said = "\n".join(feedback_lines({"last_run": {"reaction": task.get("reaction"), "note": feedback.get("note"),
+                                                     "headline": feedback.get("headline")}})).strip()
+        block = recurring_readiness(self._client, quest_id) if quest_id else None
+        return "\n\n".join(part for part in (context_view, said, block) if part)
 
     def _append_email_contract(self, parts: List[str], goal_id: Optional[str],
                                quest_id: Optional[str],

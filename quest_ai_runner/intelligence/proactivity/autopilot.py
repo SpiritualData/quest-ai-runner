@@ -49,7 +49,7 @@ from quest_ai_runner.intelligence.proactivity.autopilot_units import AUTOPILOT_R
 from quest_ai_runner.intelligence.proactivity.autopilot_sources import SOURCES, also_checks_text, gates_run, source_section
 from quest_ai_runner.intelligence.proactivity.autopilot_purpose_improvements import register_for as register_improvements_source
 from quest_ai_runner.intelligence.proactivity.autopilot_purpose_next_step import register_for as register_next_step_source
-from quest_ai_runner.intelligence.critical_thinking.esoi_application.autopilot_esoi import read_readiness, readiness_and_pick
+from quest_ai_runner.intelligence.critical_thinking.esoi_application.autopilot_esoi import read_readiness, readiness_and_pick, worked_on
 from quest_ai_runner.intelligence.proactivity import autopilot_kpi_report
 from quest_ai_runner.intelligence.proactivity.autopilot_result import RUN_BRIEF_HEADER, AutopilotResult, RunPlan, _quest_label, _quest_pass_lock, _task_label
 from quest_ai_runner.intelligence.proactivity.autopilot_budget_ask import budget_stop_escalation
@@ -255,7 +255,7 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
             return plan.skip("Nothing was due for this autopilot, so it did nothing.")
         if not own and not assigned and not source_text and not also_text:
             return plan.skip("None of the quest's goals matched this autopilot's purpose, so it did nothing.")
-        text = self._compose_run(quest, quest_id, unit, ctx, assigned, own, source_text)
+        text = self._compose_run(quest, quest_id, unit, ctx, assigned, own, source_text, plan.worked)
         if also_text:
             text = f"{text}\n\n{also_text}"
         plan.text = text
@@ -306,13 +306,16 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
             return False
 
     def _compose_run(self, quest: Dict[str, Any], quest_id: str, unit: Dict[str, Any], ctx: Optional[Dict[str, Any]],
-                     assigned: List[str], own: str, source_text: Optional[str]) -> str:
+                     assigned: List[str], own: str, source_text: Optional[str], worked: Optional[Dict[str, str]] = None) -> str:
         """The run's brief: ONE composition path for every autopilot. The quest's outcome and "About this quest", the autopilot's own words (named as
         the person's), the goals routed to it, the goal frame, and for a source run the source's bounds and what is due."""
         autopilot_cfg = quest.get("autopilot") or {}
         quest_brief = capped_instructions(autopilot_cfg.get("instructions"), f"quest {quest_id}")
         persona = self._unit_persona(unit)
         ctx = ctx or {}
+        readiness, picked = readiness_and_pick(ctx.get("esoi_read"), own, unit.get("rep_id") or None) if ctx else (None, None)
+        if worked is not None:
+            worked.update(worked_on(picked))
         text = compose_batch_text(
             str(quest.get("outcome") or ""), self._persona_label(persona), scope_label=ctx.get("scope_label"),
             adopted_tasks=ctx.get("adopted"), next_steps=ctx.get("next_steps"), previous=ctx.get("previous"), last_run=ctx.get("last_run_text"),
@@ -322,7 +325,7 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
             default_persona_instructions=None, goal_ladder=ctx.get("goal_ladder"), routed_goals=assigned or None,
             experiments=(experiments_brief_section(ctx.get("experiments"), quest_id=quest_id, planning=str(unit.get("planning") or "work_only"),
                                                    proposal_open=bool(ctx.get("proposal_open")), may_propose=True) or None) if ctx else None,
-            asked=ctx.get("asked"), intent_frame=ctx.get("intent_frame"), esoi_readiness=(readiness_and_pick(ctx.get("esoi_read"), own, unit.get("rep_id") or None)[0] if ctx else None),
+            asked=ctx.get("asked"), intent_frame=ctx.get("intent_frame"), esoi_readiness=readiness,
             source_text=source_text)
         reader = getattr(self._client, "get_autopilot_kpis", None)
         kpi_read = (reader(quest_id, str(unit.get("id") or "")) if callable(reader) else {}) or {}

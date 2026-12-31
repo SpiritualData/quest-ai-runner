@@ -26,6 +26,7 @@ class RunPlan:
     reason: str = ""
     text: str = ""
     title: str = ""
+    worked: Dict[str, str] = field(default_factory=dict)    # the Solution and milestone the brief gave this run (``autopilot_esoi.worked_on``)
     notes_sink: "AutopilotResult" = None   # type: ignore[assignment]
 
     def __post_init__(self):

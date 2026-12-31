@@ -213,9 +213,9 @@ def test_a_recurring_task_is_told_where_the_quest_stands_without_a_spec_rewrite(
         def refresh_spec(self, *a, **k):
             raise AssertionError("a recurring task never pays for a specification rewrite")
 
-    text = esoi.recurring_readiness(Client(), "quest_x", "not_helpful")
+    text = esoi.recurring_readiness(Client(), "quest_x")
     assert "THIS TASK REPEATS" in text and "Next unmet milestone: b" in text and "Mornings work" in text
-    assert "Not helpful" in text and "knowledge field" in text
+    assert "knowledge field" in text
     assert esoi.recurring_readiness(object(), "quest_x") is None
 
 
@@ -230,3 +230,16 @@ def test_the_executor_adds_the_block_to_the_context_view():
     executor._client = Client()
     assert executor._with_recurring_block("view", "quest_x").startswith("view\n\nTHIS TASK REPEATS")
     assert executor._with_recurring_block("view", "") == "view"
+
+    noted = executor._with_recurring_block("view", "", {"reaction": "not_helpful", "run_feedback": {"note": "Shorter, please", "headline": "Weekly list"}})
+    assert "Not helpful" in noted and "Shorter, please" in noted and "Weekly list" in noted
+
+
+def test_a_report_says_what_the_run_worked():
+    from quest_ai_runner.consciousness.request_intake.executor_support import metric_report_data
+
+    record = laddered("s1", [{"sentence": "a", "metAt": "x"}, {"sentence": "Ten replies"}])
+    worked = esoi.worked_on(record)
+    assert worked == {"solution_id": "s1", "solution": "s1", "milestone": "Ten replies"}
+    assert metric_report_data(type("R", (), {"worked": worked, "deep_results": []})()) == {"worked": worked}
+    assert esoi.worked_on(None) == {}

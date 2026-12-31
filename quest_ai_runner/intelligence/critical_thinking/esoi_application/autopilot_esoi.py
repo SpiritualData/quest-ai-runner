@@ -324,6 +324,14 @@ def readiness_for(read: Optional[Tuple[Dict[str, Any], bool]], instructions: Opt
     return readiness_and_pick(read, instructions, rep_id)[0]
 
 
+def worked_on(solution: Optional[Dict[str, Any]]) -> Dict[str, str]:
+    """What a run of ``solution`` works, for its report (``result_data.worked``): its id, name and next unmet milestone; {} for no Solution."""
+    if not solution:
+        return {}
+    facts = {"solution_id": str(solution.get("recordId") or ""), "solution": solution_title(solution) or "", "milestone": open_milestone(solution)[0]}
+    return {k: v for k, v in facts.items() if v}
+
+
 def solution_title(solution: Optional[Dict[str, Any]]) -> Optional[str]:
     """The human name of a picked Solution, for a task title: its ``name`` field, never its record id (a person cannot read
     ``esr_3d63298c8f4c``). None when the Solution has no name written."""
@@ -343,12 +351,11 @@ def esoi_readiness(client: Any, quest_id: str, instructions: Optional[str] = Non
 RECURRING_HEAD = ("THIS TASK REPEATS (ESOI). The request above is what to do; do not redo what an earlier run already did. Below are this quest's "
                   "Solutions, the first to work first. Find the one the request serves and let this run take it further from where the last run left "
                   "it, toward its next unmet milestone. If the request serves none of them, do the request as written and ignore the rest of this block.")
-VERDICT_WORDS = {"helpful": "Helpful: keep what worked.", "not_helpful": "Not helpful: change your approach, and say in one line what you changed."}
 
 
-def recurring_readiness(client: Any, quest_id: str, reaction: Optional[str] = None) -> Optional[str]:
-    """The block a recurring task's run gets: the quest's Solutions in priority order, each with its next unmet milestone, Metric and knowledge, what a
-    person said of an earlier result, and what to write back. The run itself says which Solution its request serves. None when the quest has no
+def recurring_readiness(client: Any, quest_id: str) -> Optional[str]:
+    """The block a recurring task's run gets: the quest's Solutions in priority order, each with its next unmet milestone, Metric and knowledge, and
+    what to write back. The run itself says which Solution its request serves. None when the quest has no
     Solution or its specification cannot be read. Never raises."""
     read = read_readiness(client, quest_id, may_refresh=False)
     if read is None:
@@ -358,8 +365,6 @@ def recurring_readiness(client: Any, quest_id: str, reaction: Optional[str] = No
         if not ordered:
             return None
         lines = [RECURRING_HEAD]
-        if reaction in VERDICT_WORDS:
-            lines.append(f"A person marked an earlier result of this task {VERDICT_WORDS[reaction]}")
         for sol, metric, _why in ordered:
             milestone, strategy, all_met = open_milestone(sol)
             line = f"- Solution {solution_title(sol) or 'without a name'} ({sol.get('recordId')}). Next unmet milestone: "

@@ -188,16 +188,19 @@ def metric_facts(metrics: Any, missing: Any) -> Dict[str, Any]:
 
 
 def metric_report_data(result: Any) -> Dict[str, Any]:
-    """The metric facts of a finished turn, for its terminal report (``result_data``); ``{}`` when it has none.
+    """The metric facts of a finished turn, for its terminal report (``result_data``); ``{}`` when it has none. An autopilot run's result also carries
+    ``worked``, the Solution and milestone it was given.
 
     Taken from what the run produced (``TaskResult.metric_results`` / ``.metric_missing``, which the goal loop
     fills from its metric ledger), never worked out again here. A result that carries them on its deep results only,
     such as one an integrator builds for ``report()``, is read the way the loop reads it (``deep_metric_data``)."""
+    worked = getattr(result, "worked", None)
+    about = {"worked": worked} if isinstance(worked, dict) and worked else {}
     facts = metric_facts(getattr(result, "metric_results", None), getattr(result, "metric_missing", False))
     if facts:
-        return facts
+        return {**facts, **about}
     fallback = deep_metric_data(result)
-    return metric_facts(fallback.get("metrics"), fallback.get("metric_missing"))
+    return {**metric_facts(fallback.get("metrics"), fallback.get("metric_missing")), **about}
 
 
 def client_accepts_named_param(fn: Any, name: str) -> bool:
