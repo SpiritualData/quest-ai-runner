@@ -112,4 +112,4 @@ def goal_sentence(operation: str, inputs: Mapping[str, Any], row: Mapping[str, A
             changes.append(f"its {LABELS[name]} is now {said_value(name, value)}" + (f" (was {said_value(name, was)})" if was is not None else ""))
     if not changes:
         return f"{goal} on {quest} was already so" + (f": {when}." if when else ".")
-    return f"{goal} on {quest} is changed: {', '.join(changes)}." + (f" It is now {when}." if when else "")
+    return f"{goal} on {quest} is changed: {', '.join(changes)}." + (f" It is set {'' if when.startswith('at ') else 'for '}{when}." if when else "")
