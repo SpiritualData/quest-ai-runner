@@ -226,7 +226,7 @@ def told_of_card(asked: Sequence[str], task: bool = False, reports_back: bool = 
     task is set up and what starts it; ``reports_back``: this chat is one a finished task posts its result into."""
     if task:
         after = " Its result is posted in this chat when it finishes." if reports_back else ""
-        return f"I set up a task for this. It runs only if you choose Run on its card, which only you can see.{after}"
+        return f"I have a task ready for this. It starts only when you choose Run on its card, which only you can see.{after}"
     one = "a card" if len(asked) == 1 else "cards"
     return f"I put this on {one} for your yes. Only you can see {'it' if len(asked) == 1 else 'them'}."
 
