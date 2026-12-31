@@ -44,6 +44,9 @@ def test_a_yes_in_words_names_no_computer_where_others_read(monkeypatch):
 
 def test_a_shared_chat_is_told_only_that_a_card_waits():
     assert cards.told_of_card(["Create the goal \u201cSee the oncologist\u201d on my Health quest?"]) == "I put this on a card for your yes. Only you can see it."
+    task = cards.told_of_card(["Queue the oncologist notes?"], task=True, reports_back=True)
+    assert task == "I set up a task for this. It runs only if you choose Run on its card, which only you can see. Its result is posted in this chat when it finishes."
+    assert "oncologist" not in task and "posted" not in cards.told_of_card(["x"], task=True)
     sent = []
     waits = SimpleNamespace(state="waiting", effect="adds", operation="add_goal", said="", why="Create the goal \u201cSee the oncologist\u201d?", reference="", passages=(), inputs={}, shown=False, words="")
     done = SimpleNamespace(state="done", effect="adds", operation="add_note", said="The note is saved.", why="", reference="", passages=(), inputs={}, shown=False, words="")

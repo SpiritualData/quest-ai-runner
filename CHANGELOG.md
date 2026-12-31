@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A reply beside a task card says a task is set up and runs only on Run, and leads with what the task will do, not with what the chat could not read.
 - A task whose worker raised the question itself also keeps its report in the task's result.
 
 ## [0.7.40] - 2026-12-30

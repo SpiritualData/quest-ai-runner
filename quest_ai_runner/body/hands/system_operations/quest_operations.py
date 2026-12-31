@@ -91,6 +91,9 @@ def likeliest_first(entries: Sequence[Entry], request: str) -> Sequence[Operatio
     return tuple(sorted((e.operation for e in entries), key=lambda o: place.get(o.name, len(place))))
 
 
+#: Said wherever work can be handed over: a reply beside a task that waited for a yes opened with "my attempt to read the doc from this chat failed" and said what the task would do last (2026-12-30).
+WAITING_TASK_GUIDE = ("When a task you put up waits for their yes, open the reply with what it will do once they choose Run. What the task will read for them is its work, not a failure of yours: "
+                      "do not open with what you could not read here, and say a read failed only when you made one in this turn and it came back as not read.")
 #: Above the connected computers: the worker told somebody that their folder was out of reach while the computer that holds it was connected.
 COMPUTERS_GUIDE = ("Computers connected here through Quest AI Runner, with what each holds. A file, folder, program or signed-in app on one of them is within reach of a task for an AI agent, "
                    "which runs there: hand such work over, and never say that it is out of reach or read for it here.")
@@ -187,9 +190,9 @@ class QuestOperations(SystemOperating):
             log.warning("the connected computers could not be read: %s", type(error).__name__)
             rows = ()
         if self.turn.shared:
-            return SHARED_COMPUTER_GUIDE if rows else ""
+            return f"{SHARED_COMPUTER_GUIDE} {WAITING_TASK_GUIDE}" if rows else ""
         lines = [f"- {row['name']}" + (f": {row['holds']}" if row.get("holds") else "") for row in rows or () if row.get("name")]
-        return "\n".join([COMPUTERS_GUIDE, *lines]) if lines else ""
+        return "\n".join([f"{COMPUTERS_GUIDE} {WAITING_TASK_GUIDE}", *lines]) if lines else ""
 
     def written_before(self, bearing: Callable[[Sequence[Mapping[str, Any]]], str]) -> str:
         """What they wrote at any time that ``bearing`` finds to matter now. Empty where others read along, on a plan that opens no records, and where the deployment has no such read."""
@@ -285,7 +288,8 @@ class QuestOperations(SystemOperating):
         if name == "suggest_answer":      # a second thought about a question takes the place of the first: a card never holds two answers to one
             self.waiting[:] = [w for w in self.waiting if w.operation != name or w.inputs.get("question_id") != kept.get("question_id")]
         self.waiting.append(Waiting(name, kept, quest_id, sentence))
-        return Receipt(name, "waiting", effect, why=f"{sentence} Nothing changes until you say yes.")
+        holds = "It has not started: it runs only if you choose Run." if name == "hand_to_environment" else "Nothing changes until you say yes."
+        return Receipt(name, "waiting", effect, why=f"{sentence} {holds}")
 
     def leaves(self, kept: Mapping[str, Any]) -> str:
         """What they answered about the regular days of a quest when a goal of it goes to another day of the week. Empty otherwise, and for something new: that is most often a thing of its own (a

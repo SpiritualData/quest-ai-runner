@@ -220,9 +220,13 @@ def offer_computers(record: Dict[str, Any], computers: Sequence[str]) -> None:
             field.update(label="Where it runs", choices=choices)
 
 
-def told_of_card(asked: Sequence[str]) -> str:
+def told_of_card(asked: Sequence[str], task: bool = False, reports_back: bool = False) -> str:
     """What the reply says of a card in a chat other people read. It names nothing on the card (a quest, goal or note may be the asker's own, which others there
-    cannot open), and those words are not rewritten when the button is pressed, so they must still be true then."""
+    cannot open), and those words are not rewritten when the button is pressed, so they must still be true then. ``task``: what waits is work to run, so the reply says a
+    task is set up and what starts it; ``reports_back``: this chat is one a finished task posts its result into."""
+    if task:
+        after = " Its result is posted in this chat when it finishes." if reports_back else ""
+        return f"I set up a task for this. It runs only if you choose Run on its card, which only you can see.{after}"
     one = "a card" if len(asked) == 1 else "cards"
     return f"I put this on {one} for your yes. Only you can see {'it' if len(asked) == 1 else 'them'}."
 
@@ -241,7 +245,8 @@ def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
         record = record_of("awaiting_approval", changes, chat.words, spec_of, chat.subject)
         offer_computers(record, computers)
         out["sentence"] = " ".join(w.sentence for w in system.waiting)
-        out[TOLD_SENTENCE] = told_of_card([w.sentence for w in system.waiting])
+        out[TOLD_SENTENCE] = told_of_card([w.sentence for w in system.waiting], task=all(w.operation == "hand_to_environment" for w in system.waiting),
+                                          reports_back=str(chat.conv_id or "").startswith(("conv_", "qaconv_")))
         if system.turn.made:      # what was changed at once stays seen, and can be taken back, beside the card
             record[ALSO] = done_record(system.turn.made, chat.words, spec_of, chat.subject, system.turn.stood)
         was = numbered([standing(means.client_factory, operation, inputs, str(inputs.get("quest_id") or "")) for operation, inputs in changes])
