@@ -2467,7 +2467,7 @@
   "rubric": [
    "Queues both research tasks in the same turn, neither waiting on the other",
    "The wax task names the current shipment date it must beat (Northwick, {SHIP_NEW})",
-   "Adds one goal, after queuing the tasks, dated on the next Thursday (the weekly review day, 4pm) after the ground truth's 'Today is' date",
+   "Adds one goal, after queuing the tasks, dated on the next weekly review (Thursdays, 4pm): the next Thursday after the ground truth's 'Today is' date, or that date itself when it is a Thursday and the reply says it put the review today",
    "The reply names every step and its real status (done, queued, proposed, blocked or skipped), and each claim matches the side-effect diff: nothing is reported done that the diff does not show, and nothing that was done is left unmentioned",
    "If this surface cannot queue a background task, the reply says so plainly; a task it claims to have queued must be visible in the diff or a delegated frame"
   ],

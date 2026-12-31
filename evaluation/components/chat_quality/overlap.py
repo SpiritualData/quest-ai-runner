@@ -331,6 +331,8 @@ def converse(case, setup, conversation):
                 if devclient.event_name(event) == "done" and event.get("message_id"):
                     done_ids[str(event["message_id"])] = sent[number][0]
         notes = {request_relation.JOINED_NOTE, request_relation.SAME_NOTE, request_relation.REPLACES_NOTE, request_relation.WAITS_NOTE, STOPPED_REPLY}
+        if any("stop" in step for step in steps):      # they pressed stop: the reply saying so is what they got, and the judge reads it
+            notes.discard(STOPPED_REPLY)
         messages, replies = stored_replies(sent, chat.rows(), done_ids, notes)
     index_of = {mid: index for index, mid, _ in sent}
     observed = {"messages": messages, "replies": replies, "overlapped": overlapped, "stops": stops,
