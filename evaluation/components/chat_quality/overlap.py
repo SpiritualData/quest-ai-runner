@@ -353,5 +353,6 @@ def turns_of(case, steps, observed, events, sent):
         label = f"[{who}, sent while a reply was still being written] " if index else ""
         relation = observed.get("relations", {}).get(str(index)) or []
         turns.append({"message": f"{label}{step['message']}", "events": [*frames, {"type": "done", "content": said}],
-                      "owed_no_reply": not said and bool({"joins", "same"} & set(relation))})      # another reply answers it
+                      # another reply answers it, or the case says nobody does (people talking among themselves)
+                      "owed_no_reply": not said and (bool({"joins", "same"} & set(relation)) or (case.get("expect_overlap") or {}).get("replies_to", {}).get(str(index)) == 0)})
     return turns
