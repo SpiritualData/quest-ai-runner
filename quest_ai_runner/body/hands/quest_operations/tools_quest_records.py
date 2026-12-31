@@ -161,7 +161,7 @@ def remember_preference_spec(env: Mapping[str, str], client_factory=None) -> Too
             before = str(done.get("before") or "")
             said = before if len(before) <= SHOWN_BEFORE else before[:SHOWN_BEFORE].rstrip() + "..."
             what = (f"It replaced what was there, which read: \"{said}\"." if replace and before else "It was added to what was there." if before else "")
-            result = result_of_write(written, f"Saved to {where}: \"{text}\" {what}".strip(), held="Not saved yet: it is waiting for a person to approve it.",
+            result = result_of_write(written, f"Saved to {where}: \"{text.rstrip('.')}\" {what}".strip(), held="Not saved yet: it is waiting for a person to approve it.",
                                      empty="The preference was not saved.")
             if result.ok:
                 result.data = {"revision_id": str(done.get("revision_id") or ""), "added": text, "quest_id": quest_id}

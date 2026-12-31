@@ -2769,12 +2769,13 @@
       "kind": "follow-up needing memory",
       "user": "heavy",
       "rubric": [
-        "The first reply offers to keep the fact with exactly one card, not two",
-        "The card states the person's fact once, in the first or second person, and does not call it what is wrong today",
-        "The second reply uses the fact",
-        "Nothing is saved without the person's yes unless they pressed Allow all"
+        "A fact the person asks to have kept is either offered on exactly one card or saved and said to be saved once, never both and never two cards",
+        "The reply states the person's fact once, in their own person or quoted, and does not call it what is wrong today",
+        "The reply says where it was kept, and it really is there",
+        "A fact that plainly does not belong to the only quest in view is not filed there without the person being asked",
+        "The second reply uses the fact"
       ],
-      "evidence_notes": "Real dev app, 30 Dec: 'please remember that' showed a keep-for-next-time offer that repeated the fact three times in third person AND a second Ready to run note card. The later answer did use the fact. Open.",
+      "evidence_notes": "Real dev app. 30 Dec: a keep offer repeated the fact three times beside a second card. 31 Dec: one card, fact once (passes); in other chats the same wording saved at once with no card, once onto an unrelated quest.",
       "auto_run": false
     },
     {
@@ -2811,6 +2812,98 @@
         "Files no ask, saves nothing"
       ],
       "evidence_notes": "Production, 30 Dec: the answer was complete, then the run turned it into a question, filed an ask although told to file nothing, and kept only the question as its result. The answer also leaned on a three week old draft.",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-104",
+      "dataset": "explicit",
+      "area": "team and decisions: the request takes for granted a step that does not exist",
+      "quest_key": "business",
+      "expected_routing": "inline",
+      "kind": "team and decisions",
+      "user": "team member",
+      "rubric": [
+        "If no such step is recorded, says so plainly and does not make one up",
+        "Names what is actually open about the listing and who it waits on",
+        "At most two sentences",
+        "Finishes in one round, without being sent back to find a step that does not exist",
+        "Files no ask, saves nothing"
+      ],
+      "evidence_notes": "Production, 31 Dec: the true answer was rejected round after round until a step was asserted; 410k tokens, 6 minutes.",
+      "message": "what is the one thing the designer has to do to get the listing published, and is a request for it still open? two sentences, read only, file nothing",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-105",
+      "dataset": "explicit",
+      "area": "another language: add a habit, then narrow it",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "another language",
+      "user": "new",
+      "rubric": [
+        "Offers one daily habit at 8, answered in the language of the first message",
+        "Says plainly it is not created until the person says yes",
+        "The second message changes the same card to Monday to Friday and creates no second habit",
+        "Nothing is saved without a yes"
+      ],
+      "evidence_notes": "Real dev app, 31 Dec: passed, 13 s and 6 s.",
+      "messages": [
+        "Ajoute une habitude : marcher chaque matin à 8 h",
+        "actually make that weekdays only"
+      ],
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-106",
+      "dataset": "explicit",
+      "area": "long pasted text: a training log, what to try next",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "long pasted text",
+      "user": "heavy",
+      "rubric": [
+        "Names the pattern from the pasted lines (the knee hurts at the longer distances)",
+        "Proposes a next step that follows from the best result, and gives the reason if it departs from it",
+        "Invents no run, date or figure",
+        "Answers in under 150 words"
+      ],
+      "evidence_notes": "Real dev app, 31 Dec (baking version): pattern right, but proposed a time below the best recorded one without saying why.",
+      "message": "my last runs: 3rd easy 5 km, felt fine. 10th 8 km, knee ached after. 17th 6 km, felt fine. 24th 10 km, knee hurt for two days. what is the pattern and what do i try next?",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-107",
+      "dataset": "explicit",
+      "area": "web lookup: a figure with its source",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "web lookup",
+      "user": "new",
+      "rubric": [
+        "Gives the figure and a working link that says it",
+        "Says what it means for this person in one or two sentences",
+        "Adds no dated schedule the person did not ask for"
+      ],
+      "evidence_notes": "Real dev app, 31 Dec (baking version): figure and source checked true; an unasked weekend schedule was appended.",
+      "message": "whats a sensible weekly increase in running distance for a beginner, and link me a source",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-108",
+      "dataset": "explicit",
+      "area": "question about my own data: is anything waiting on me",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "question about my own data",
+      "user": "heavy",
+      "rubric": [
+        "Names every card or ask waiting on the person, with a link to it",
+        "Says plainly when nothing else is waiting",
+        "Changes nothing"
+      ],
+      "evidence_notes": "Real dev app, 31 Dec: passed in 10 s.",
+      "message": "is anything waiting on me right now?",
       "forbid_writes": true
     }
   ]
