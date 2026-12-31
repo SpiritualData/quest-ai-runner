@@ -346,10 +346,12 @@ def turns_of(case, steps, observed, events, sent):
     for index, step in enumerate(steps):
         who = step.get("from") or "the asker"
         if "stop" in step:
-            turns.append({"message": f"[{who} presses Stop on the reply to message {step['stop']}]", "events": []})
+            turns.append({"message": f"[{who} presses Stop on the reply to message {step['stop']}]", "events": [], "owed_no_reply": True})
             continue
         said = " ".join(r["text"] for r in observed["replies"] if r["to"] == index)
         frames = [e for e in events.get(number.get(index), []) if devclient.event_name(e) != "done"]
         label = f"[{who}, sent while a reply was still being written] " if index else ""
-        turns.append({"message": f"{label}{step['message']}", "events": [*frames, {"type": "done", "content": said}]})
+        relation = observed.get("relations", {}).get(str(index)) or []
+        turns.append({"message": f"{label}{step['message']}", "events": [*frames, {"type": "done", "content": said}],
+                      "owed_no_reply": not said and bool({"joins", "same"} & set(relation))})      # another reply answers it
     return turns
