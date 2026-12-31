@@ -378,3 +378,10 @@ def test_a_direct_tool_and_a_pinned_brief_are_given_the_tasks_id(monkeypatch):
     TaskExecutor(PauseClient(), services).execute({"id": "atask_t1", "text": "Write the weekly report.", "status": "in_progress"})
     assert seen == ["atask_t1"]
     assert "--task atask_t1" in worker.calls[0]["brief"]
+
+
+def test_a_card_that_waits_beside_finished_work_keeps_the_task_from_being_done():
+    record = SimpleNamespace(not_done=lambda: [], changed=lambda: [], receipts=(SimpleNamespace(state="waiting", reference="d7", why="Send it?"),))
+    worker = SimpleNamespace(results=[DeepResult(met=True, output="drafted")], goals=["draft it"])
+    result = task_turn.result_of(SimpleNamespace(stopped="", record=record, text="Drafted. Sending waits for you."), worker)
+    assert result.kind == "confirm" and result.decision_id == "d7" and result.deep_results and "Drafted" in result.question

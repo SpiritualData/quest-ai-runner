@@ -14,7 +14,7 @@ Pinned here, fully offline (scripted provider, recording runners):
 * the in-process run honours ``run_when`` (the two branches of a condition never both run) and a
   nested plan survives the Stop and no-executor paths;
 * the planner is told about nesting when it is on, with the same prompt and schema bytes when it is off;
-* ``run_when`` survives normalization and defaults to ``always``.
+* ``run_when`` survives normalization and a later step defaults to ``prev_met``.
 """
 from __future__ import annotations
 
@@ -47,11 +47,11 @@ def cfg(**kw) -> OrchestratorConfig:
 # --- normalization ---------------------------------------------------------------------------------
 
 
-def test_an_unknown_run_when_is_always_and_steps_of_tasks_are_kept():
+def test_an_unknown_run_when_is_the_default_and_steps_of_tasks_are_kept():
     got = normalize_staged_subtasks([[task("A"), [task("B1", "sometimes"), task("B2")], task("C")]],
                                     max_items=4, max_stages=4, max_tasks=8)
     assert [[t["run_when"] for t in step] if isinstance(step, list) else step["run_when"] for step in got[0]] == [
-        "always", ["always", "always"], "always"]
+        "always", ["prev_met", "prev_met"], "prev_met"]
 
 
 def test_the_caps_on_steps_and_on_tasks_hold():

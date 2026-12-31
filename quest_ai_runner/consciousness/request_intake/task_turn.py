@@ -138,12 +138,16 @@ def result_of(response: Response, worker: GoalWorker) -> TaskResult:
     others = [r for r in record.not_done() if not (runs and r.operation == WORKER)]      # a run's own results say how it went
     short = bool(others or response.stopped)
     verdict = {"reason": "; ".join(r.why for r in others) or response.stopped, "next_action": "; ".join(r.why for r in others)} if short else None
+    waiting = next((r for r in record.receipts if r.state == "waiting" and r.reference), None)
+    if runs and waiting and not any(r.decision_id for r in runs):
+        # A card of theirs still waits beside the worker's work: the task is not done until they answer. The reply says what was done and what waits.
+        return TaskResult(CONFIRM, response.text, question=response.text.strip() or waiting.why, decision_id=waiting.reference,
+                          deep_results=runs, goals=goals, worked=True)
     if runs:
         done = all(r.met for r in runs)
         if done and short:
             return TaskResult(ANSWER, response.text, exit_reason="max_turns", goal_verdict=verdict, goals=goals, worked=True)
         return TaskResult(DEEP, response.text, deep_results=runs, goals=goals, worked=True)
-    waiting = next((r for r in record.receipts if r.state == "waiting" and r.reference), None)
-    if waiting:
+    if waiting and not runs:
         return TaskResult(CONFIRM, response.text, question=waiting.why, decision_id=waiting.reference)
     return TaskResult(ANSWER, response.text, exit_reason="max_turns" if short else "", goal_verdict=verdict, worked=bool(record.changed()))

@@ -32,7 +32,9 @@ class StagedPlanRunner(Protocol):
 
     ``stages`` is ONE plan: an ordered list of stages, each a list of ``{"goal", "brief", "run_when"}``
     tasks that may run in parallel, a stage starting once the one before it has finished
-    (``run_when``: ``always``, ``prev_met`` or ``prev_not_met``). The orchestrator calls it once per
+    (``run_when``: ``always``, ``prev_met`` or ``prev_not_met``). A task may also carry ``id`` and ``needs``
+    (the ids of the tasks it waits for), which say the order more exactly than the stages do; which task may
+    start is the hub's rule (``hubofhubs.api.NeedsGraph``). The orchestrator calls it once per
     top-level sequence of the planner's plan. Return the DeepResult for the hand-off; return None only
     to hand the plan back untouched, which runs it in process (honoured for the first plan only).
     """
