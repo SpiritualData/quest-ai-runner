@@ -7,7 +7,15 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 - A reply beside a task card says a task is set up and runs only on Run, and leads with what the task will do, not with what the chat could not read.
+
+## [0.7.41] - 2026-12-30
+
+- A chat on a quest also carries the solution that quest serves: the problems it solves, the other quests of the same solution (archived ones marked), and the intents above it, one line each. The person's top intent is there in every chat only they read.
 - A task whose worker raised the question itself also keeps its report in the task's result.
+- The Quest client can send a message to a direct, group or team chat.
+- The fast lane backs off while the same task keeps being offered.
+- A deliverable is filed as the milestone's own work unless both views say it is another kind.
+- Where a task runs is called an environment, not a computer.
 
 ## [0.7.40] - 2026-12-30
 
