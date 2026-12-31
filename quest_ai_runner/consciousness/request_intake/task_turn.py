@@ -59,13 +59,30 @@ def handing_to_worker(parts: Parts, goal: str, words: str) -> Parts:
     return replace(parts, decide=decide)
 
 
+#: The operation that puts a question, approval or step to a person.
+ASK = "ask_person"
+#: What an ask put by a task is judged as, and what every task's words are read with. Judged on the brief alone, a real cheap model refused each ask a task
+#: needed, so a task that reached a step only a person can take could not ask for it (2026-12-31). With these it allowed 7 of 8 needed asks and 0 of 12 others.
+ASK_NEEDED = "A person is asked for something without which the work ordered cannot be finished."
+TASK_AGREEMENT = ("\n\n[Every task they order carries this agreement: where the work ordered cannot be finished without something only a person can do, give or decide "
+                  "(a sign-in, a payment, an approval, a choice, a fact), they agree to that person being asked for it. A task that only asks for an answer or a report, "
+                  "or says to file, send or change nothing, carries no such agreement.]")
+
+
 def task_is_asked(parts: Parts) -> Parts:
-    """``parts`` for a queued task: the task itself is the request, so handing it to the worker is asked for and is not put to the judge. Every other change is judged as before."""
+    """``parts`` for a queued task: the task itself is the request, so handing it to the worker is asked for and is not put to the judge. An ask of a person is
+    judged on whether the work can be finished without them; every other change is judged as before."""
     def not_asked_for(said: str, changes: Any, standards: Any) -> Any:
-        judged = [index for index, (_, step) in enumerate(changes) if step.operation != WORKER]
-        reasons = parts.not_asked_for(said, [changes[i] for i in judged], [standards[i] for i in judged]) if judged else ()
-        found = dict(zip(judged, reasons, strict=True))
-        return [found.get(index, "") for index in range(len(changes))]
+        found = [""] * len(changes)
+        others = [index for index, (_, step) in enumerate(changes) if step.operation not in (WORKER, ASK)]
+        asks = [index for index, (_, step) in enumerate(changes) if step.operation == ASK]
+        for picked, words in ((others, said), (asks, said + TASK_AGREEMENT)):
+            if not picked:
+                continue
+            judged = [(replace(changes[i][0], does=ASK_NEEDED), changes[i][1]) if i in asks else changes[i] for i in picked]
+            for index, why in zip(picked, parts.not_asked_for(words, judged, [standards[i] for i in picked]), strict=True):
+                found[index] = why
+        return found
 
     return replace(parts, not_asked_for=not_asked_for)
 

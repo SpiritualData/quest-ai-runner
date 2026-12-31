@@ -7,12 +7,14 @@ import tempfile
 from pathlib import Path
 
 from quest_ai_runner.body.configuration.config import RunnerConfig
+from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import create_decision_spec
 from quest_ai_runner.consciousness.request_intake.lane import build_arg_parser, load_env_file
 from quest_ai_runner.consciousness.request_intake.local_time import scheduled_moment
 from quest_ai_runner.consciousness.representatives.personas import PersonaResolverConfig, build_persona_resolver
 from quest_ai_runner.consciousness.request_intake.poller import Poller
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_sync import (
     QuestFolderSyncError, pull_quest_to_folder, push_folder_to_quest, quest_for_path)
+from quest_ai_runner.world.tools.tools import ToolRegistry
 
 from common import hermetic_env
 from run_queued_tasks import fakes
@@ -29,6 +31,10 @@ def lifecycle(args):
         retrieval=fakes.FileMap({"README.md": "fact"}), model_provider=fakes.ScriptedModel(args["decisions"], "".join(t.get("text", "") for t in args["tasks"][:1])),
         deep_runner=fakes.FixedDeep(**deep) if deep else None,
         escalation=fakes.FixedEscalation(args["escalation_id"]) if args.get("escalation_id") else None)
+    if args.get("escalation_id"):
+        # The test environment switches the standard tools off, so the ask a person is put is wired here: the real tool over the fake server.
+        client.ask_id = args["escalation_id"]
+        cfg.tool_registry = ToolRegistry([create_decision_spec({}, client_factory=lambda: client)])
     handled = []
     with hermetic_env():
         poller = Poller(cfg, state_path=None, client=client)

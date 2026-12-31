@@ -1,5 +1,6 @@
 """The outside edge for the queued-task runner component: a fake Quest client and a scripted model. These
 stand in for the network and the model only; every decision between them is made by live runner code."""
+import json
 from datetime import datetime, timedelta, timezone
 
 from hubofhubs.api import DeepResult
@@ -32,6 +33,7 @@ class FakeQuest:
         self.configured = configured
         self.claimed = []
         self.reports = []
+        self.ask_id = ""            # the id an ask is filed under; empty means the server takes none
 
     def discover_due(self, *, now=None, status="queued", team_id=None, team_ids=None, env_id=None):
         now = now or datetime.now(timezone.utc)
@@ -78,6 +80,13 @@ class FakeQuest:
     def post_conversation_message(self, conv_id, content, *, kind="progress", task_id=None, card_id=None):
         return {"role": "assistant", "kind": kind, "content": content}
 
+    def create_decision(self, question, **kw):
+        self.asked = question
+        return {"decision_id": self.ask_id} if self.ask_id else None
+
+    def publish_action_catalog(self, *a, **kw):
+        return None
+
     def post_environment_heartbeat(self, capabilities, **kw):
         return {"enabled": True}
 
@@ -113,13 +122,15 @@ class ScriptedModel:
             return tool_call("hand_to_deep_worker", goal=step["goal"], their_words=self.words)
         if step["action"] == "confirm":
             self.said = "I need your answer."
-            return tool_call("ask_person", summary=step["confirm_question"])
+            return tool_call("ask_person", summary=step["confirm_question"], their_words=self.words)
         return ModelTurn(text="scripted answer")
 
     def plan(self, prompt, *, model, tool_schema, **kwargs):
         return self.verdicts.pop(0) if self.verdicts else {"met": True, "reason": "the run says so"}
 
     def answer(self, messages, *, model, system=None, **kwargs):
+        if 'JSON only: {"verdicts"' in str(messages):        # the judge of whether a change was asked for: none of these claims fails
+            return json.dumps({"verdicts": [{"n": n, "fails": False, "quote": ""} for n in range(1, 9)]})
         return '{"verdicts": [], "failing": [], "judged": 40}'
 
     def list_models(self):
