@@ -599,7 +599,9 @@ class CaseSetup:
         kept = self.settings_kept()
         if kept:
             from bson import json_util
-            kept.write_text(json_util.dumps({field: value for field, value in original.items() if value is not ABSENT}), encoding="utf-8")
+            part = kept.with_suffix(".part")          # swapped in whole: a full disk must not leave an empty file the next run reads
+            part.write_text(json_util.dumps({field: value for field, value in original.items() if value is not ABSENT}), encoding="utf-8")
+            part.replace(kept)
 
         def restore():
             self.restore_settings(original)
