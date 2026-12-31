@@ -322,7 +322,7 @@ def fake_backend(monkeypatch):
 
     def api(method, path, body=None, **kwargs):
         seen["api"].append((method, path, body))
-        return 200, {"conversation_id": "conv_1", "id": "msg_1"}
+        return 200, {"conversationId": "conv_1", "id": "msg_1"}
     monkeypatch.setattr(case_setup, "collection_call", collection_call)
     monkeypatch.setattr(case_setup, "run", lambda function, *args, **kwargs: function(*args, **kwargs))
     monkeypatch.setattr(case_setup.devclient, "api", api)

@@ -883,7 +883,9 @@ class CaseSetup:
         status, body = devclient.api("POST", "/api/conversations", request)
         if status >= 300:
             raise RuntimeError(f"the group chat could not be opened: {status} {body}")
-        self.conversation = body.get("conversation_id") or (body.get("conversation") or {}).get("conversation_id")
+        self.conversation = body.get("conversationId")
+        if not self.conversation:          # without it the case would run in a private chat and be judged as this one
+            raise RuntimeError(f"the group chat came back without an id: {body}")
         self.undo.append(lambda: collection_call("TEAM_CHAT", "delete_many", {"conversation_id": self.conversation}))
         self.undo.append(lambda: collection_call("CONVERSATIONS", "delete_many", {"conversation_id": self.conversation}))
         self.set_reply_rules()
