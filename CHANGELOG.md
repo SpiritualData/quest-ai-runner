@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.42] - 2026-12-31
+
 - A reply beside a task card says a task is set up and runs only on Run, and leads with what the task will do, not with what the chat could not read.
 
 ## [0.7.41] - 2026-12-30
