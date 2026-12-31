@@ -26,7 +26,7 @@ SENTENCES: Mapping[str, Tuple[str, str]] = {
     "mark_insight_acted_on": ("The insight is marked as acted on: {note}", "mark the insight as acted on"),
     "update_outcome_progress": ("The outcome on {quest} stands at {progress_pct}%: {note}", "record {progress_pct}% on an outcome of {quest}"),
     "create_task": ("A task is queued on {quest} and has not run yet: {text}", "queue the task \u201c{text}\u201d"),
-    "queue_tasks_in_order": ("These are queued, each to start when the one before it is done: {steps}", "queue {steps} one after another"),
+    "queue_tasks_in_order": ("These tasks are queued: {steps}", "queue these tasks in order: {steps}"),
     "assign_goal": ("{goal} is handed to the person you named, with the next step \u201c{next_step}\u201d", "hand over {goal}"),
     "update_goal": ("{goal} is updated", "update {goal}"),
     "complete_goal": ("{goal} is marked {done_word}", "mark {goal} {done_word}"),
@@ -98,9 +98,30 @@ def rhythm_of(inputs: Mapping[str, Any]) -> str:
     return f", {said}" if said else ""
 
 
+STEP_CHARS = 90
+AFTER_WORDS = {"not_met": "only if something in {0} does not succeed", "always": "after {0}, however it ends"}
+
+
+def steps_in_words(steps: Any) -> str:
+    """Numbered tasks by name, each saying what it waits for. With no ``needs`` on any step they run one after another."""
+    rows = [step for step in steps if isinstance(step, Mapping)]
+    chain = not any("needs" in row for row in rows)
+    found = []
+    for number, row in enumerate(rows, 1):
+        name = re.split(r"(?<=[.!?])\s", plain(row.get("task")))[0].rstrip(".")
+        name = name if len(name) <= STEP_CHARS else name[:STEP_CHARS].rsplit(" ", 1)[0] + "..."
+        needs = ([number - 1] if number > 1 else []) if chain else list(row.get("needs") or ())
+        before = " and ".join(f"task {need}" for need in needs)
+        waits = AFTER_WORDS.get(str(row.get("when")), "after {0} succeeds" if len(needs) == 1 else "after {0} succeed").format(before) if needs else "starts without waiting"
+        found.append(f"{number}. {name} ({waits})")
+    return "; ".join(found)
+
+
 def values_of(inputs: Mapping[str, Any], data: Any, quest: str) -> dict:
     """What a sentence may name: the call's inputs without its ids, the quest, and the goal's title where the result gives it."""
     values = {key: shown(value) for key, value in inputs.items() if not key.endswith("_id") and value not in (None, "")}
+    if isinstance(inputs.get("steps"), list) and inputs["steps"]:
+        values["steps"] = steps_in_words(inputs["steps"])
     row = data if isinstance(data, Mapping) else {}
     row = row.get("goal") if isinstance(row.get("goal"), Mapping) else row
     title = str(row.get("title") or row.get("name") or "").strip()
