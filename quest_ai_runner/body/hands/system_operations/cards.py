@@ -50,7 +50,7 @@ def declaration_of(operation: str, inputs: Mapping[str, Any]) -> Mapping[str, An
 
 
 #: Card titles where the operation's own name is a maker's word.
-TITLES = {"hand_to_environment": "Work for your computer"}
+TITLES = {"hand_to_environment": "Work for your environment"}
 
 
 def title_of(operation: str, declared: Mapping[str, Any]) -> str:
@@ -214,7 +214,7 @@ def where_it_runs(waiting: Waiting, computers: Sequence[str]) -> Dict[str, str]:
 
 def offer_computers(record: Dict[str, Any], computers: Sequence[str]) -> None:
     """Put the computers that can be chosen on the card's computer field."""
-    choices = [*({"value": name, "label": name} for name in computers), {"value": ANY_COMPUTER, "label": "Any of your connected computers"}]
+    choices = [*({"value": name, "label": name} for name in computers), {"value": ANY_COMPUTER, "label": "Any of your connected environments"}]
     for field in record["declared"]["fields"]:
         if field.get("type") == "environment":
             field.update(label="Where it runs", choices=choices)
