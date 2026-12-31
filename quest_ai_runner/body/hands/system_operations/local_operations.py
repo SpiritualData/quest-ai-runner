@@ -4,7 +4,7 @@ Role: it changes which operations are listed. Every call is carried out by the o
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from hubofhubs.api import Operation, Receipt, SystemOperating
 
@@ -41,3 +41,9 @@ class LocalOperations(SystemOperating):
 
     def hold(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         return self.lean.hold(name, inputs, person, subject)
+
+    def unshown(self, receipts: Sequence[Receipt]) -> Sequence[Receipt]:
+        return self.lean.unshown(receipts)
+
+    def set_aside(self, receipts: Sequence[Receipt]) -> Callable[[], None]:
+        return self.lean.set_aside(receipts)

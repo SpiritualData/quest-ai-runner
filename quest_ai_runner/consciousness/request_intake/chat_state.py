@@ -145,6 +145,13 @@ class ConversationOperations(SystemOperating):
             return self.carry_out(name, inputs, person, subject)
         return self.system.hold(name, inputs, person, subject)
 
+    def unshown(self, receipts: Sequence[Receipt]) -> Sequence[Receipt]:
+        say = getattr(self.system, "unshown", None)
+        return say(receipts) if say else ()
+
+    def set_aside(self, receipts: Sequence[Receipt]) -> Callable[[], None]:
+        return self.system.set_aside(receipts)
+
     def carry_out(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         if name not in self.own():
             return self.system.carry_out(name, inputs, person, subject)

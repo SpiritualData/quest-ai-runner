@@ -305,6 +305,19 @@ class QuestOperations(SystemOperating):
         holds = "It has not started: it runs only if you choose Run." if name == "hand_to_environment" else "Nothing changes until you say yes."
         return Receipt(name, "waiting", effect, why=f"{sentence} {holds}")
 
+    def unshown(self, receipts: Sequence[Receipt]) -> Sequence[Receipt]:
+        """Those of these waiting changes that stand on this turn's card. The card is drawn with the reply, so until then they can be taken off."""
+        return tuple(receipt for receipt in receipts if any(w.sentence in receipt.why for w in self.waiting))
+
+    def set_aside(self, receipts: Sequence[Receipt]) -> Callable[[], None]:
+        """Take these changes off the card. Calling what is returned puts the card back as it was."""
+        before = list(self.waiting)
+        self.waiting[:] = [w for w in before if not any(w.sentence in receipt.why for receipt in receipts)]
+
+        def put_back() -> None:
+            self.waiting[:] = before
+        return put_back
+
     def leaves(self, kept: Mapping[str, Any]) -> str:
         """What they answered about the regular days of a quest when a goal of it goes to another day of the week. Empty otherwise, and for something new: that is most often a thing of its own (a
         breakfast together, a question to somebody), and each of six such refusals was answered with the same call again, 5 to 6 seconds later (2026-12-26)."""

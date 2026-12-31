@@ -89,6 +89,13 @@ class WithAttachments(SystemOperating):
     def hold(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         return self.system.hold(name, inputs, person, subject)      # only changes are held, and reading what was sent is none
 
+    def unshown(self, receipts: Sequence[Receipt]) -> Sequence[Receipt]:
+        say = getattr(self.system, "unshown", None)
+        return say(receipts) if say else ()
+
+    def set_aside(self, receipts: Sequence[Receipt]) -> Callable[[], None]:
+        return self.system.set_aside(receipts)
+
     def carry_out(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         if name != READ_ATTACHMENT:
             return self.system.carry_out(name, inputs, person, subject)

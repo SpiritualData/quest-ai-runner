@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A card that waits under a reply is redone with the reply when the reply is written again. Needs the hubofhubs release that asks for it (`unshown`, `set_aside`); with an older one nothing changes.
+
 ## [0.7.43] - 2026-12-31
 
 - Pins esoi v0.23.0 and hubofhubs v0.7.36.

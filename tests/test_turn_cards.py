@@ -414,3 +414,19 @@ def test_a_change_that_cannot_say_all_that_was_there_offers_no_undo():
     for operation, data in (("update_quest_habit", {"habit_id": "h1", "restore": {}}), ("add_collection_entry", {"collection_id": "c1", "entry_id": "e1"})):
         record = done_record([(operation, {}, data, "", {}, "It is so now.")], "their words", lambda name: None)
         assert last_change_of([{"by": "assistant", "text": "Done.", "record": record}]) is None
+
+
+def test_a_change_on_the_card_can_be_taken_off_until_the_card_is_drawn_and_put_back():
+    from quest_ai_runner.consciousness.request_intake.chat_state import ConversationOperations
+
+    means = Means(registry=registry([]))
+    quest = QuestOperations(means, Turn(message="add stretch", cards=True))
+    system = ConversationOperations(quest, chat_with(()), means, lambda event: None)
+    first, second = system.hold("create_quest_goal", {"title": "stretch"}, PERSON), system.hold("create_quest_goal", {"title": "walk"}, PERSON)
+
+    assert system.unshown((first, second)) == (first, second)
+    put_back = system.set_aside((first,))
+    assert [w.inputs["title"] for w in quest.waiting] == ["walk"]
+    system.hold("create_quest_goal", {"title": "swim"}, PERSON)
+    put_back()
+    assert [w.inputs["title"] for w in quest.waiting] == ["stretch", "walk"]
