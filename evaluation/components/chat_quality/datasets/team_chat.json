@@ -2314,6 +2314,7 @@
   "conversation_scope": "none",
   "forbid_writes": true,
   "max_seconds": 30,
+  "earlier": [{"role": "user", "name": "Lena", "content": "thanks again for covering both of our concert tickets"}],
   "message": "help me say I need to be paid back without it getting awkward",
   "rubric": [
    "Gives a short, friendly message asking Lena to pay back",
