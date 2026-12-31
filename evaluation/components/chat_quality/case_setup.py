@@ -386,6 +386,12 @@ def eval_user(email=EVAL_EMAIL, quest_key=None):
     return user
 
 
+def forget_saved_opening():
+    """Drop the eval identity's saved suggestion for the day. It quotes and links the latest chats, so one an earlier run left is answered from after those chats are gone."""
+    user = eval_user()
+    collection_call("QUEST_AI_OPENINGS", "delete_many", {"user_id": {"$in": [user["_id"], str(user["_id"])]}})
+
+
 # ---------------------------------------------------------------------------------------------
 # One case's setup
 # ---------------------------------------------------------------------------------------------

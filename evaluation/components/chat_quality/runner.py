@@ -349,6 +349,7 @@ def run_case(case, world, use_judge=True, parallel=False):
             inprocess.handed_pages()      # pages left over from a case nobody judged belong to no later case
         if not parallel:
             forget_earlier_chats()
+            case_setup.forget_saved_opening()
         setup.enter()
         if empty:          # the cards to compare against are the empty account's, not the main one's
             forget_earlier_chats()
