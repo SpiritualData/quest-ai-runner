@@ -78,8 +78,9 @@ class IntentsMixin:
             return None
 
     def get_intent_frame(self, quest_id: str) -> Optional[Dict[str, Any]]:
-        """GET /api/intents/frame: why a quest exists. ``{"text", "anchor", "below"}``; ``text`` is empty for an
-        unsorted quest or a person with no intents. Computed by the server from stored ids, no model call."""
+        """GET /api/intents/frame: why a quest exists and what stands around it (its solution, the other quests of it, the intents above).
+        ``{"text", "anchor", "below"}``; with no quest, or an unsorted one, ``text`` is the person's top intent alone, and it is empty for a
+        person with no intents. Computed by the server from stored ids, no model call."""
         try:
             return self._request("GET", "/api/intents/frame", params={"questId": quest_id}) or {}
         except (QuestApiError, QuestNotConfigured) as e:

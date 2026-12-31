@@ -52,6 +52,9 @@ ANSWERS_LAST = ("Their message once more, to read against these questions before
 #: Said above what stands around the person's days, which one read gives before anything is decided.
 DAYS_GUIDE = ("What stands around them, across everything of theirs, read just now, so it needs no other read. It is theirs alone. Use what bears on their message, also when it is about another quest than the one they speak of, "
               "and leave the rest unsaid. Look at the hour in NOW against each time here.")
+#: Said above the solution the quest carries out, what connects to it and the person's top intent, one line each.
+SOLUTION_GUIDE = ("Why this matters to them and what stands around it, from their own structure. It is theirs alone. Keep the top intent in mind, prefer what serves it, and say in a clause where a request pulls against it or an "
+                  "ideal. What was learned in the other quests of the same solution counts here: open one by its id when it bears on the message. A goal or habit of an archived one is over. Leave the rest unsaid.")
 ANSWERS_SHOWN, OTHERS_SHOWN, REPEATED_UP_TO = 14, 6, 1500
 #: Changes that hold only what the person said (about their own solutions, or how things are to be done for them), and that one press takes back or whose check is shown to them at once. They don't wait for a yes: asking to
 #: confirm words just said would make a form of the talk, and asking before the check is shown would ask twice.
@@ -138,6 +141,17 @@ class QuestOperations(SystemOperating):
             return ""
         return f"the quest {name_of(quest_id, quests)}" + (f". Its current state, as last written on it (a newer record wins, a limit in it still holds; an amount or a count so far in it may be out of date, so read what the quest logs before you give one, and where the two differ give both): {quest.stands}" if quest.stands else "")
 
+    def solution_around(self, quest_id: str) -> str:
+        """The solution the quest carries out with what connects to it, its other quests and the intents above, up to the person's top intent; with no quest, that top intent alone. Quest leaves out what
+        this person may not open. Empty where others read along, on a plan that opens no records, and where the deployment has no such read."""
+        read = None if self.turn.shared or self.turn.docs_only or self.means.client_factory is None else getattr(self.means.client_factory(), "get_intent_frame", None)
+        try:
+            text = str((read(quest_id) or {}).get("text") or "").strip() if callable(read) else ""
+        except Exception as error:      # noqa: BLE001  the turn goes on without it
+            log.warning("the solution around the quest could not be read: %s", type(error).__name__)
+            text = ""
+        return f"{SOLUTION_GUIDE}\n{text}" if text else ""
+
     def answers_kept(self, quest_id: str, person: str) -> str:
         """What the solutions of the quest the chat is on ask, or of all their quests when it is on none, with the answers kept, then what their other quests ask, since people change topic without
         saying so. Their message is repeated under the questions: read far above them, after a longer talk, an answer in it was passed over two times in three. Empty where others read along, since
@@ -201,8 +215,8 @@ class QuestOperations(SystemOperating):
             return ""
 
     def about(self, quest_id: str, person: str) -> str:
-        """Where the person is: the quest the chat is on, what stands around their days, the computers connected, and what their solutions ask with the answers kept, which stay last."""
-        reads = ((self.named, (quest_id,)), (self.days_around, ()), (self.computers_connected, ()), (self.answers_kept, (quest_id, person)))
+        """Where the person is: the quest the chat is on, the solution it carries out up to their top intent, what stands around their days, the computers connected, and what their solutions ask with the answers kept, which stay last."""
+        reads = ((self.named, (quest_id,)), (self.solution_around, (quest_id,)), (self.days_around, ()), (self.computers_connected, ()), (self.answers_kept, (quest_id, person)))
         with ScopedThreadPoolExecutor(max_workers=len(reads)) as pool:
             parts = [pool.submit(copy_context().run, read, *given) for read, given in reads]
             return "\n\n".join(part.result() for part in parts if part.result())
