@@ -400,6 +400,8 @@ def run_case(case, world, use_judge=True, parallel=False):
             after.setdefault("task_fields", {})[tid] = {k: task.get(k) for k in ("scheduled_date", "scheduled_time", "recurrence", "env_id")}
             api("DELETE", f"/api/assistant-tasks/{tid}")  # never let the dev lane execute it
         proposals = [card for one in convs for card in conversation_proposals(one)]
+        if setup.team or setup.group or setup.mentor:
+            proposals += setup.shared_cards()
         evidence = J.build_evidence(turns, queued, proposals)
         after["approval_cards"] = evidence["approval_cards"]
         if case_setup.watched(case):

@@ -799,6 +799,7 @@ class CaseSetup:
 
         def clear():
             collection_call("TEAM_CHAT", "delete_many", thread)
+            collection_call("CHAT_CARDS", "delete_many", {"conversation_id": self.conversation})     # a waiting card left behind is told to the next case as history
         clear()      # the eval team's own thread holds only what a case put there
         self.undo.append(clear)
         # A teammate reads along: with only the asker in the team the product rightly treats the thread as the asker's own,
@@ -888,6 +889,7 @@ class CaseSetup:
             raise RuntimeError(f"the group chat came back without an id: {body}")
         self.undo.append(lambda: collection_call("TEAM_CHAT", "delete_many", {"conversation_id": self.conversation}))
         self.undo.append(lambda: collection_call("CONVERSATIONS", "delete_many", {"conversation_id": self.conversation}))
+        self.undo.append(lambda: collection_call("CHAT_CARDS", "delete_many", {"conversation_id": self.conversation}))
         self.set_reply_rules()
 
     def send_group(self, message):
@@ -920,7 +922,7 @@ class CaseSetup:
 
         def clear():
             collection_call("MENTORSHIP_REQUESTS", "delete_many", link)
-            for name in ("MENTOR_CHAT", "CONVERSATIONS"):
+            for name in ("MENTOR_CHAT", "CONVERSATIONS", "CHAT_CARDS"):
                 collection_call(name, "delete_many", {"conversation_id": self.conversation})
         self.undo.append(clear)
         collection_call("MENTORSHIP_REQUESTS", "insert_one", {**link, "mentorId": mentor, "menteeId": mentee, "status": "approved",
@@ -965,6 +967,18 @@ class CaseSetup:
             if tasks:
                 await asyncio.wait(tasks, timeout=seconds)
         run(wait)
+
+    def shared_cards(self):
+        """The cards waiting for the asker's yes under replies in a chat other people read. They are kept beside the messages, not as decision requests, so the
+        evidence would otherwise show no proposal where the person sees one."""
+        from app.storage.collections import Collections, get_collection
+
+        async def read():
+            return await get_collection(Collections.CHAT_CARDS).find({"conversation_id": self.conversation, "practiced_record.state": "awaiting_approval"}).to_list(length=50)
+        return [{"decision_id": row.get("message_id"), "capability": "card under the reply, waiting for the asker's button",
+                 "summary": str((row.get("practiced") or {}).get("title") or ""),
+                 "parked_code": json.dumps([[step.get("call"), step.get("arguments")] for step in row["practiced_record"].get("steps") or []], default=str)}
+                for row in run(read)]
 
     def stored_rows(self):
         """The chat's stored messages, oldest first."""
