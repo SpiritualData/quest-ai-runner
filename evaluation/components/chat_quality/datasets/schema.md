@@ -42,6 +42,7 @@ Each is a JSON list of cases (or `{"cases": [...]}`). Files starting with `_` ar
 | `calendar_events[]` | no | `{title, day_offset, start: "HH:MM", end: "HH:MM"}` on the account's synced calendar for this case (day 0 is today), removed after |
 | `scheduling_links[]` | no | `{title, duration_minutes?, days?: ["mon".."sun"], start?: "HH:MM", end?}` booking links the account has for this case. The account's links are diffed (`SCHEDULING LINK ADDED/CHANGED/REMOVED`) and restored, including links the case created; `[]` just watches. The judge sees each link and its public booking URL |
 | `team_chat` | no | `true`: the case runs in the eval team's thread; each message gets `@QA Eval (AI) ` in front unless it already mentions that representative, and the reply is the representative's |
+| `mention`, `reply_mode`, `reply_to_ai`, `rep_area`, `expect_reply` | no | `team_chat` only. `mention: false` sends the message without the @mention; `reply_mode` sets when the thread's representative replies (`mentioned`, `when_relevant`, `always`); `reply_to_ai` sends it as a reply to the representative's newest `earlier` message; `rep_area` gives the representative an area for the case; `expect_reply: false` passes only when nothing is posted and nothing changed |
 
 `plan`, `account`, `earlier`, `account_settings`, `calendar_events`, `scheduling_links`, `environments`, `attachments` and `team_chat` write through the backend in this process, so they need `QUAL_INPROCESS=1`.
 They are applied to the eval identity only and undone after the case.

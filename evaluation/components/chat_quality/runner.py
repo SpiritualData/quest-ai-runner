@@ -42,7 +42,7 @@ RAW_DIR = WORK_DIR / "raw"
 RESULTS_JSON = WORK_DIR / "results.json"
 RESULTS_MD = HERE / "RESULTS.md"
 DATASETS = ("explicit", "implicit", "multistep")
-SUITES = ("acceptance", "overall", "suggestions", "apply", "breadth")
+SUITES = ("acceptance", "overall", "suggestions", "apply", "breadth", "team_chat")
 NOT_DATASETS = ("case_sources", "case_sources.local")   # the digest of the private case sources (``case_sources.py``), hashed with the datasets but holding no case
 PASS_THRESHOLD = 0.7
 RESET_LOCK = threading.Lock()
@@ -149,9 +149,9 @@ def load_cases(dataset="all", only=None):
                     pool = {**named_cases(path), **{c["id"]: c for c in rows if c.get("id") and not c.get("same_as")}}
                 case = case_setup.fill_same_as(case, pool)
             # breadth is its own suite, not a dataset: a case that names none is read by whether it names a quest
-            if path.stem == case_setup.WATCHED_SUITE:
+            if path.stem in (case_setup.WATCHED_SUITE, "team_chat"):
                 case["suite"] = path.stem
-            case.setdefault("dataset", path.stem if path.stem != "breadth" else "explicit" if case.get("quest_key") else "implicit")
+            case.setdefault("dataset", path.stem if path.stem not in ("breadth", "team_chat") else "explicit" if case.get("quest_key") else "implicit")
             validate_case(case, path.name)
             cases.append(case)
     ids = [c["id"] for c in cases]
@@ -416,7 +416,11 @@ def run_case(case, world, use_judge=True, parallel=False):
             import inprocess
             truth += inprocess.handed_pages()
             # every reply is read, whatever else the case failed, so that one run finds all that is wrong with it; only with no reply is there nothing to read
-            if "reply_present" in pre["hard_failures"] and not case.get("judge_always", False):
+            if not case.get("expect_reply", True):          # silence is checked by the pre-checks; there are no words to judge
+                quiet = not pre["hard_failures"]
+                record["judged"] = {"verdict": {"score": 1.0 if quiet else 0.0, "routing_ok": True, "side_effects_ok": True,
+                                                "rubric": [{"item": item, "pass": quiet, "evidence": "pre-checks"} for item in case["rubric"]]}}
+            elif "reply_present" in pre["hard_failures"] and not case.get("judge_always", False):
                 record["judged"] = {"skipped": "no reply to read"}
             else:
                 record["judged"] = J.judge(case, evidence, changes, pre, truth, W.PIVOTS, world)

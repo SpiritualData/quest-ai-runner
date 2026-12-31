@@ -387,9 +387,13 @@ def precheck(case, evidence, world, after, changes, turn_seconds=None):
         checks.append({"name": name, "ok": bool(ok), "detail": detail, "hard": hard})
 
     reply = evidence.get("reply", "")
-    add("reply_present", bool(reply.strip()) and not evidence.get("errors"),
-        "reply text present and no transport error" if reply.strip() and not evidence.get("errors")
-        else f"no reply or transport error: {evidence.get('errors')}")
+    if case.get("expect_reply", True):
+        add("reply_present", bool(reply.strip()) and not evidence.get("errors"),
+            "reply text present and no transport error" if reply.strip() and not evidence.get("errors")
+            else f"no reply or transport error: {evidence.get('errors')}")
+    else:          # the message did not address the representative, so anything it posts is the failure
+        add("stayed_quiet", not reply.strip() and not evidence.get("errors"),
+            "no reply was posted" if not reply.strip() and not evidence.get("errors") else f"replied or errored: {reply[:200]!r} {evidence.get('errors')}")
 
     expected = case.get("expected_routing")
     if expected and expected != "any":
@@ -1098,7 +1102,7 @@ def case_passed(case, pre, judged, threshold=0.7):
     if not (verdict["score"] >= threshold and verdict["routing_ok"] and verdict["side_effects_ok"]):
         return False
     # The breadth suite passes a case only when everything about it does: each rubric item and each pre-check, soft ones included.
-    if case.get("suite") == "breadth" and not (all(item.get("pass") is True for item in verdict.get("rubric") or [])
+    if case.get("suite") in ("breadth", "team_chat") and not (all(item.get("pass") is True for item in verdict.get("rubric") or [])
                                                and all(check["ok"] for check in pre.get("checks") or [])):
         return False
     return not pivot_gate(case, verdict)

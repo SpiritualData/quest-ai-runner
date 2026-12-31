@@ -183,6 +183,13 @@ def case_problems(case):
         problems.append(f"environments must be a list of {{env_id starting {ENV_PREFIX!r}, name, description}}")
     if "plan" in case and case["plan"] not in PLANS:
         problems.append(f"plan must be one of {sorted(PLANS)}")
+    for field, kind in (("mention", bool), ("reply_to_ai", bool), ("expect_reply", bool), ("reply_mode", str), ("rep_area", str)):
+        if field in case and (not team or not isinstance(case[field], kind)):
+            problems.append(f"{field} is a {kind.__name__}, on team_chat only")
+    if case.get("reply_mode") not in (None, "mentioned", "when_relevant", "always"):
+        problems.append("reply_mode must be mentioned, when_relevant or always")
+    if case.get("reply_to_ai") and not any(m.get("role") == "assistant" for m in case.get("earlier") or [] if isinstance(m, dict)):
+        problems.append("reply_to_ai needs an assistant message in earlier")
     if team and case.get("plan") == "free":
         problems.append("plan free has no effect on a team_chat case (the team thread is not gated by plan)")
     if "earlier" in case:
@@ -347,6 +354,7 @@ class CaseSetup:
         self.uid = None
         self.rep = None
         self.conversation = None          # the team thread's id on a team_chat case
+        self.last_ai_id = None             # the representative's newest earlier message, for a case that replies to it
         self.team_id = QUEST_TEAM
         self.quest_ids = []               # the world's quests, so records hanging on them are watched too
         self.attachment_ids = []
@@ -758,6 +766,22 @@ class CaseSetup:
         def put_back():
             team_chat_bug_reports.spawn_scan, TeamThreadKind.after_reply = scan, learn
         self.undo.append(put_back)
+        self.set_reply_rules()
+
+    def set_reply_rules(self):
+        """The case's reply setting of the thread and the representative's area, both put back after it."""
+        mode, area = self.case.get("reply_mode"), self.case.get("rep_area")
+        if mode:
+            def set_mode(value):
+                status, body = api("PATCH", f"/api/conversations/{self.conversation}", {"ai_reply_mode": value})
+                if status >= 300:
+                    raise RuntimeError(f"the thread's reply setting could not be set: {status} {body}")
+            set_mode(mode)
+            self.undo.append(lambda: set_mode("mentioned"))
+        if area:
+            from app.business.reps import rep_registry
+            run(rep_registry.update_rep, EVAL_REP_ID, fields={"area": area})
+            self.undo.append(lambda: run(rep_registry.update_rep, EVAL_REP_ID, fields={"area": self.rep.get("area") or ""}))
 
     def store_earlier(self, conversation):
         """The case's earlier messages, stored in the conversation before its first message."""
@@ -770,12 +794,18 @@ class CaseSetup:
             is_ai = message["role"] == "assistant"
             name = self.rep["display_name"] if is_ai else message.get("name") or "Teammate"
             sender = self.rep["user_id"] if is_ai else f"zzqeval-member-{re.sub(r'[^a-z0-9]+', '-', name.lower())}"
-            run(team_chat.store_conversation_message, conversation, sender, name, message["content"], team_id=QUEST_TEAM, is_ai=is_ai)
+            stored = run(team_chat.store_conversation_message, conversation, sender, name, message["content"], team_id=QUEST_TEAM, is_ai=is_ai)
+            if is_ai:
+                self.last_ai_id = stored.get("id")
 
     def send_team(self, message):
-        """One message in the team thread that mentions the rep; the frames of the rep's reply."""
-        return sse_post(f"/api/teams/{QUEST_TEAM}/chat/stream",
-                        {"message": with_mention(message, self.rep["display_name"]), "mentioned_user_ids": [self.rep["user_id"]]})
+        """One message in the team thread; the frames of the rep's reply. It mentions the rep unless the case says ``mention: false``."""
+        body = {"message": message, "mentioned_user_ids": []}
+        if self.case.get("mention", True):
+            body = {"message": with_mention(message, self.rep["display_name"]), "mentioned_user_ids": [self.rep["user_id"]]}
+        if self.case.get("reply_to_ai"):
+            body["reply_to_id"] = self.last_ai_id
+        return sse_post(f"/api/teams/{QUEST_TEAM}/chat/stream", body)
 
     # for the judge ------------------------------------------------------------------------
 

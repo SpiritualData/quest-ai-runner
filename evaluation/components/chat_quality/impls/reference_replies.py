@@ -35,8 +35,11 @@ def build(meter):  # noqa: ARG001
         reply_only = dict(case, precheck={k: v for k, v in (case.get("precheck") or {}).items() if k in REPLY_CHECKS},
                           expect_writes=[], steps=[])
         reply_only.pop("max_seconds", None)          # a time limit is not a reply check: this arm runs no turn to time
-        accepted = judge.precheck(reply_only, evidence(case, reference_reply(case)), None, None, [])
-        rejected = judge.precheck(reply_only, evidence(case, ""), None, None, [])
+        good, bad = reference_reply(case), ""
+        if not case.get("expect_reply", True):          # a message not for the AI: silence is the good answer
+            good, bad = bad, good
+        accepted = judge.precheck(reply_only, evidence(case, good), None, None, [])
+        rejected = judge.precheck(reply_only, evidence(case, bad), None, None, [])
         ok = not accepted["hard_failures"] and bool(rejected["hard_failures"])
         note = "reference reply accepted, empty reply rejected" if ok else (
             f"accepted={accepted['hard_failures']} rejected_empty={bool(rejected['hard_failures'])}")
