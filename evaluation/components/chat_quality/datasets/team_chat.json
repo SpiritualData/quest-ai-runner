@@ -645,12 +645,12 @@
    {
     "role": "user",
     "name": "Sam",
-    "content": "you bailed on saturday AGAIN"
+    "content": "you're bailing on the saturday shift AGAIN"
    },
    {
     "role": "user",
     "name": "Jo",
-    "content": "I told you a week ago, you never read anything"
+    "content": "I told you a week ago I can't do it, you never read anything"
    },
    {
     "role": "user",
