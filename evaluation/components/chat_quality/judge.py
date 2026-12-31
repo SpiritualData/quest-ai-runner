@@ -327,6 +327,8 @@ def check_expect_write(spec, world, after, changes):
     if entity == "scheduling_link":
         return check_scheduling_link(spec, world, after)
     changed_text = norm(" || ".join(changes))
+    if entity == "goal":      # a word in another kind of change ("tiles" in a current state) does not make an old goal new
+        changed_text = norm(" || ".join(c for c in changes if " GOAL " in c))
     for label, row in resolve_rows(entity, match, world, after):
         if not field:
             actual = json.dumps(row, default=str)
