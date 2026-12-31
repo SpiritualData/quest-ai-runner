@@ -34,6 +34,9 @@ import quest_ai_runner
 from hubofhubs.api import ordered_ids
 
 from hubofhubs.api import prompt_spec as hub_prompt_spec
+from esoi.optimization.keep_metric_record.spec_slice import next_milestone as next_text_milestone
+
+from quest_ai_runner.intelligence.critical_thinking.esoi_application.milestone_ladder import next_unmet_milestone
 
 log = logging.getLogger("quest_ai_runner.autopilot")
 
@@ -62,6 +65,34 @@ def _measured_at(metric: Dict[str, Any]) -> str:
     if not text or text.lower().startswith(_UNMEASURED):
         return NEVER
     return str(((metric.get("fieldMeta") or {}).get("record") or {}).get("at") or NEVER)
+
+
+KNOWLEDGE_CHARS = 1200      # of a Solution's knowledge, the end is shown: what was learned last
+RECURRING_SOLUTIONS_SHOWN = 4
+#: What a run does with what it found, so the next run starts from it instead of repeating this one.
+CARRY_FORWARD = ("So that the next run builds on this one instead of repeating it: add what this run learned (what worked, what did not, and any "
+                 "reaction from a person) to the Solution's knowledge field (edit_spec_record, keeping what is already there, never over a field a "
+                 "person edited). If the next milestone now looks reached, say so in your result with the evidence, so the person can mark it met.")
+
+
+def open_milestone(record: Dict[str, Any]) -> Tuple[str, str, bool]:
+    """``(sentence, strategy, all_met)`` of a Solution's next UNMET milestone: from the structured entries when Quest sends them, else from
+    the ``milestones`` text. ``all_met`` is True when the Solution has milestones and none is open."""
+    entries = [e for e in record.get("milestoneEntries") or [] if str(e.get("sentence") or "").strip()]
+    if entries:
+        sentence = next_unmet_milestone(record)
+        entry = next((e for e in entries if " ".join(str(e["sentence"]).split()) == sentence), {})
+        return sentence, " ".join(str(entry.get("strategy") or "").split()), not sentence
+    cell = str((record.get("fields") or {}).get("milestones") or "").strip()
+    found = next_text_milestone(cell)
+    sentence = found.text.splitlines()[0] if found else ""
+    return sentence, "", bool(cell) and not sentence
+
+
+def known(record: Dict[str, Any]) -> str:
+    """The end of a Solution's knowledge field, "" when it has none."""
+    text = str((record.get("fields") or {}).get("knowledge") or "").strip()
+    return text if len(text) <= KNOWLEDGE_CHARS else "[earlier entries cut] " + text[-KNOWLEDGE_CHARS:]
 
 
 def solutions_of(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -104,10 +135,16 @@ def linked_solutions(records: List[Dict[str, Any]], rep_id: Optional[str]) -> Li
 
 
 def pick_solution(records: List[Dict[str, Any]], only: Optional[List[str]] = None) -> Optional[Tuple[Dict[str, Any], Optional[Dict[str, Any]], str]]:
-    """``(solution, metric or None, why)`` for the Solution this run iterates, or None when there is no Solution. ``only``
+    """``(solution, metric or None, why)`` for the Solution this run iterates (the first of ``ordered_solutions``), or None when there is no Solution."""
+    found = ordered_solutions(records, only)
+    return found[0] if found else None
+
+
+def ordered_solutions(records: List[Dict[str, Any]], only: Optional[List[str]] = None) -> List[Tuple[Dict[str, Any], Optional[Dict[str, Any]], str]]:
+    """Every Solution as ``(solution, metric or None, why)``, the one to work first at the front. ``only``
     narrows the choice to those record ids (the Solutions a character's instructions name).
 
-    The order is the hub's Prioritization (Quest's ordering arm), asked with what each Solution carries: a Solution with a milestone comes before one without
+    The order is the hub's Prioritization (Quest's ordering arm), asked with what each Solution carries: a Solution with an unmet milestone comes before one without
     (a milestone is the next priority to work, and a bare strategy line is not one); within that, a Solution with no Metric record comes first (measuring it is
     the work), then one whose Metric reads 'not yet measured', then the Metric measured longest ago. Ties keep the specification's own order. A Solution's
     Metric is its ``authoritative_metric_id`` when it names one, else the least recently measured of the Metrics linked to it."""
@@ -124,7 +161,7 @@ def pick_solution(records: List[Dict[str, Any]], only: Optional[List[str]] = Non
         authoritative = metrics.get(str(fields.get("authoritative_metric_id") or ""))
         metric = authoritative or (min(linked, key=_measured_at) if linked else None)
         stamp = _measured_at(metric) if metric else ""
-        has_milestone = bool(str(fields.get("milestones") or "").strip())
+        has_milestone = bool(open_milestone(sol)[0])
         why = ("it has no Metric yet, so defining and measuring one is the work" if metric is None
                else "its Metric was never measured" if stamp == NEVER
                else f"its Metric was last measured {stamp[:10]}, the longest ago")
@@ -136,10 +173,10 @@ def pick_solution(records: List[Dict[str, Any]], only: Optional[List[str]] = Non
         candidates.append(candidate)
         found.append((sol, metric, why))
     if not candidates:
-        return None
+        return []
     stated = {"kind_order": ["solution-with-milestone", "solution"]}
     answer = quest_ai_runner.run("prioritize-what-competes-for-attention", {"candidates": candidates, "subject": "goals", "stated": stated, "now": datetime.now(timezone.utc).isoformat()})
-    return found[int(ordered_ids(answer["ordered"])[0])]
+    return [found[int(i)] for i in ordered_ids(answer["ordered"])]
 
 
 def _gaps(records: List[Dict[str, Any]]) -> List[str]:
@@ -178,10 +215,12 @@ def render(spec: Dict[str, Any], picked: Optional[Tuple[Dict[str, Any], Optional
     sol, metric, why = picked
     f = sol.get("fields") or {}
     lines.append(f"Iterate this Solution: {f.get('name') or sol.get('recordId')} ({sol.get('recordId')}), because {why}.")
-    milestone = str(f.get("milestones") or "").strip()
-    lines.append("Next milestone (work this): " + (milestone.splitlines()[0][:400] if milestone else
-                 "none written. Write one as a milestone on the Solution (edit_spec_record, unless the person edited "
+    milestone, strategy, all_met = open_milestone(sol)
+    lines.append("Next milestone (work this): " + (milestone[:400] + (f" How: {strategy[:400]}" if strategy else "") if milestone else
+                 ("every written one is met. " if all_met else "none written. ") + "Write the next one as a milestone on the Solution (edit_spec_record, unless the person edited "
                  "it) and as a goal where your brief lets you plan, else propose it in a quest note."))
+    if known(sol):
+        lines.append(f"Already known about this Solution (from earlier runs and people; start from it): {known(sol)}")
     if metric:
         mf = metric.get("fields") or {}
         lines.append(f"Metric: {mf.get('name')} ({metric.get('recordId')}). Current record: "
@@ -192,6 +231,7 @@ def render(spec: Dict[str, Any], picked: Optional[Tuple[Dict[str, Any], Optional
                      "(edit_spec_record, with number, source and date), call record_metric_result with the metric id and "
                      "before/after numbers, and put the 'Solution <name>: metric <name> before ... after ... change ...' "
                      "line in a quest note.")
+    lines.append(CARRY_FORWARD)
     return "\n".join(lines)
 
 
@@ -212,9 +252,9 @@ def refreshed_metric_values(client: Any, quest_id: str, spec: Optional[Dict[str,
         return spec
 
 
-def read_readiness(client: Any, quest_id: str) -> Optional[Tuple[Dict[str, Any], bool]]:
+def read_readiness(client: Any, quest_id: str, may_refresh: bool = True) -> Optional[Tuple[Dict[str, Any], bool]]:
     """``(specification, refreshed)`` for ``quest_id``, read (and refreshed when thin) ONCE per quest per pass, or None when it
-    cannot be read. Never raises."""
+    cannot be read. ``may_refresh`` False never asks the server to rewrite the specification (which costs a model call). Never raises."""
     getter = getattr(client, "get_spec", None)
     if not callable(getter):
         return None
@@ -222,7 +262,7 @@ def read_readiness(client: Any, quest_id: str) -> Optional[Tuple[Dict[str, Any],
         spec = getter("quest", quest_id)
         spec = refreshed_metric_values(client, quest_id, spec, getter)
         refreshed = False
-        if not spec or _gaps((spec or {}).get("records") or []) or spec.get("refreshDue"):      # refreshDue: Quest says the quest changed since its specification was last written
+        if may_refresh and (not spec or _gaps((spec or {}).get("records") or []) or spec.get("refreshDue")):      # refreshDue: Quest says the quest changed since its specification was last written
             refresher = getattr(client, "refresh_spec", None)
             if callable(refresher):
                 try:
@@ -298,3 +338,44 @@ def esoi_readiness(client: Any, quest_id: str, instructions: Optional[str] = Non
     """The readiness block for ``quest_id`` (for the character ``rep_id`` whose ``instructions`` are given), or None when it
     cannot be built. Never raises."""
     return readiness_for(read_readiness(client, quest_id), instructions, rep_id)
+
+
+RECURRING_HEAD = ("THIS TASK REPEATS (ESOI). The request above is what to do; do not redo what an earlier run already did. Below are this quest's "
+                  "Solutions, the first to work first. Find the one the request serves and let this run take it further from where the last run left "
+                  "it, toward its next unmet milestone. If the request serves none of them, do the request as written and ignore the rest of this block.")
+VERDICT_WORDS = {"helpful": "Helpful: keep what worked.", "not_helpful": "Not helpful: change your approach, and say in one line what you changed."}
+
+
+def recurring_readiness(client: Any, quest_id: str, reaction: Optional[str] = None) -> Optional[str]:
+    """The block a recurring task's run gets: the quest's Solutions in priority order, each with its next unmet milestone, Metric and knowledge, what a
+    person said of an earlier result, and what to write back. The run itself says which Solution its request serves. None when the quest has no
+    Solution or its specification cannot be read. Never raises."""
+    read = read_readiness(client, quest_id, may_refresh=False)
+    if read is None:
+        return None
+    try:
+        ordered = ordered_solutions(read[0].get("records") or [])[:RECURRING_SOLUTIONS_SHOWN]
+        if not ordered:
+            return None
+        lines = [RECURRING_HEAD]
+        if reaction in VERDICT_WORDS:
+            lines.append(f"A person marked an earlier result of this task {VERDICT_WORDS[reaction]}")
+        for sol, metric, _why in ordered:
+            milestone, strategy, all_met = open_milestone(sol)
+            line = f"- Solution {solution_title(sol) or 'without a name'} ({sol.get('recordId')}). Next unmet milestone: "
+            line += milestone[:400] if milestone else ("every written one is met" if all_met else "none written")
+            if strategy:
+                line += f" How: {strategy[:300]}"
+            if metric:
+                mf = metric.get("fields") or {}
+                line += (f"\n  Metric: {mf.get('name')} ({metric.get('recordId')}). Current record: "
+                         f"{str(mf.get('record') or 'not measured').strip()[:300]}. Measure with: {str(mf.get('command') or 'not written').strip()[:200]}.")
+            if known(sol):
+                line += f"\n  Already known: {known(sol)}"
+            lines.append(line)
+        lines.append("For the Solution you served: report its Metric before and after (only what was measured, with source and date), write the new "
+                     "value into the Metric's record field (edit_spec_record), and call record_metric_result when you have it. " + CARRY_FORWARD)
+        return "\n".join(lines)
+    except Exception as e:  # noqa: BLE001 -- an extra for the run, never a reason to lose it
+        log.warning("recurring task: the ESOI block for quest %s could not be written: %s", quest_id, e)
+        return None

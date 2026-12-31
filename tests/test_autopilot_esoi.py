@@ -173,3 +173,60 @@ def test_a_complete_specification_is_refreshed_when_quest_says_the_quest_changed
             asked.append(reason)
     spec, refreshed = esoi.read_readiness(Client(), "q")
     assert refreshed and asked == ["autopilot"] and not spec["refreshDue"]
+
+
+def laddered(rid, entries, knowledge=""):
+    return {"type": "solution", "recordId": rid, "milestoneEntries": entries,
+            "fields": {"name": rid, "milestones": "\n\n".join(e["sentence"] for e in entries), "knowledge": knowledge}}
+
+
+def test_the_next_unmet_milestone_is_worked_not_the_first_written():
+    record = laddered("s1", [{"sentence": "First", "metAt": "2026-10-01"}, {"sentence": "Second", "strategy": "Ask ten people"}])
+    assert esoi.open_milestone(record) == ("Second", "Ask ten people", False)
+    text = esoi.readiness_for(({"records": [record]}, False))
+    assert "Next milestone (work this): Second How: Ask ten people" in text and "First" not in text
+    assert "knowledge field" in text and "mark it met" in text
+
+
+def test_a_text_ladder_honours_met_marks_and_all_met_is_said():
+    assert esoi.open_milestone(sol("s1", "A", milestones="1. a [met: 2026-10-01] 2. b"))[0] == "b"
+    done = laddered("s1", [{"sentence": "First", "metAt": "2026-10-01"}])
+    assert "every written one is met" in esoi.readiness_for(({"records": [done]}, False))
+
+
+def test_a_solution_with_nothing_open_comes_after_one_with_an_open_milestone():
+    records = [laddered("s1", [{"sentence": "a", "metAt": "x"}]), laddered("s2", [{"sentence": "b"}])]
+    assert [r[0]["recordId"] for r in esoi.ordered_solutions(records)] == ["s2", "s1"]
+
+
+def test_earlier_knowledge_reaches_the_brief_newest_kept():
+    record = laddered("s1", [{"sentence": "a"}], knowledge="old " * 600 + "newest lesson")
+    text = esoi.readiness_for(({"records": [record]}, False))
+    assert "newest lesson" in text and "[earlier entries cut]" in text
+
+
+def test_a_recurring_task_is_told_where_the_quest_stands_without_a_spec_rewrite():
+    class Client:
+        def get_spec(self, t, i):
+            return {"records": [laddered("s1", [{"sentence": "a", "metAt": "x"}, {"sentence": "b"}], "Mornings work")], "refreshDue": True}
+
+        def refresh_spec(self, *a, **k):
+            raise AssertionError("a recurring task never pays for a specification rewrite")
+
+    text = esoi.recurring_readiness(Client(), "quest_x", "not_helpful")
+    assert "THIS TASK REPEATS" in text and "Next unmet milestone: b" in text and "Mornings work" in text
+    assert "Not helpful" in text and "knowledge field" in text
+    assert esoi.recurring_readiness(object(), "quest_x") is None
+
+
+def test_the_executor_adds_the_block_to_the_context_view():
+    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
+
+    class Client:
+        def get_spec(self, t, i):
+            return {"records": [laddered("s1", [{"sentence": "b"}])]}
+
+    executor = TaskExecutor.__new__(TaskExecutor)
+    executor._client = Client()
+    assert executor._with_recurring_block("view", "quest_x").startswith("view\n\nTHIS TASK REPEATS")
+    assert executor._with_recurring_block("view", "") == "view"

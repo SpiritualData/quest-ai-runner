@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- An autopilot run works its Solution's next UNMET milestone (it was given the first one written, met or not), is told what is already known about the Solution, and is asked to write back what it learned. A recurring task's run now gets the quest's Solutions with the same, from the quest's specification (no extra model call).
 - A card that waits under a reply is redone with the reply when the reply is written again. Needs the hubofhubs release that asks for it (`unshown`, `set_aside`); with an older one nothing changes.
 
 ## [0.7.43] - 2026-12-31

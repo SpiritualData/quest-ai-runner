@@ -501,6 +501,8 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
             goal_id, quest_id, conv_id, rep_id=task.get("assignee_rep_id"),
             related_goal_id=related_goal_id,
             with_updates=not composed_by_autopilot, autopilot_id=autopilot_id)
+        if task.get("recurrence") and not composed_by_autopilot:      # an autopilot brief carries its own block
+            context_view = self._with_recurring_block(context_view, str(quest_id or goal_id or ""), task.get("reaction"))
 
         # Route all run events (except raw streaming partials) to the task's live progress
         # stream so the task-detail SSE shows step-by-step what the AI is doing (plan, read, replan,
