@@ -215,6 +215,8 @@ def hold_queued_tasks():
         return
 
     async def held(doc):
+        if doc.get("parent_task_id") and doc.get("stage"):      # a later stage of a plan is born held by its stage, which a start time would replace
+            return await create(doc)
         return await create({**doc, "start_at": doc.get("start_at") or tasks.format_start_at(datetime.now(timezone.utc) + timedelta(hours=1))})
     held.holds = True
     tasks.create_assistant_task = held
