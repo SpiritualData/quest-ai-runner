@@ -198,7 +198,8 @@ def build_evidence(turns, tasks=None, proposals=None):
     # Code parked on an approval card counts as generated code (it is what approving would run).
     out["code_text"] = (out["code_text"] + "\n" + "\n".join(
         str(p.get("parked_code") or "") for p in (proposals or [])))[:30000]
-    out["reply"] = out["turns"][-1]["reply"] if out["turns"] else ""
+    # The reply is the last turn's that something was sent for: a press of a button (no frames) is a turn that has none.
+    out["reply"] = next((t["reply"] for t in reversed(out["turns"]) if t["frame_counts"]), "")
     out["all_replies"] = [t["reply"] for t in out["turns"]]
     if out["turns"] and out["turns"][-1].get("open_screen"):
         out["open_screen"] = out["turns"][-1]["open_screen"]
