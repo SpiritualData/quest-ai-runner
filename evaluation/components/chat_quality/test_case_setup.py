@@ -269,3 +269,143 @@ def test_every_case_in_this_process_puts_the_settings_back_and_starts_without_a_
     stored["preferences"]["reply_instructions"] = "Answer in Portuguese."      # what a turn of the case keeps
     setup.exit()
     assert stored["preferences"] == {"timezone": "UTC"}
+
+
+def test_people_and_mentor_chat_fields_are_validated():
+    ais = [{"name": "Helper"}]
+    mentor = {"name": "Dana", "me": "mentee", "rep": True}
+    assert problems(people=["Priya"]) == [] and problems(people=["Priya", "Marcus"], ais=ais, mention_ai=["Helper"], chat_purpose="stall", mention_person="Marcus") == []
+    assert problems(people=["Priya"], earlier=[{"role": "user", "content": "x", "name": "Priya"}], expect_reply=False, reply_mode="always") == []
+    assert problems(mentor_chat=mentor, mention=True, reply_mode="always", earlier=[{"role": "user", "content": "x", "name": "Dana"}]) == []
+    for bad in ({"people": []}, {"people": ["Priya", "Priya"]}, {"people": ["Helper"], "ais": ais}, {"people": ["Priya"], "team_chat": True},
+                {"people": ["Priya"], "mention": True}, {"people": ["Priya"], "chat_purpose": "a direct chat has none"}, {"people": ["Priya"], "mention_person": "Sam"},
+                {"people": ["Priya"], "ais": ais, "mention_ai": ["Helper", "Nobody"]}, {"people": ["Priya"], "rep_area": "garden"},
+                {"people": ["Priya"], "earlier": [{"role": "user", "content": "x", "name": "Sam"}]},
+                {"mentor_chat": {**mentor, "me": "friend"}}, {"mentor_chat": mentor, "people": ["Priya"]}, {"mentor_chat": {**mentor, "rep": False}, "reply_mode": "always"}):
+        assert problems(**bad), bad
+    assert case_setup.needs_serial({**BASE, "people": ["Priya"]}) and case_setup.needs_serial({**BASE, "mentor_chat": mentor})
+
+
+def fake_backend(monkeypatch):
+    """The backend modules and calls the chat setups use, recording what they were asked for."""
+    import types
+    seen = {"rows": [], "api": [], "reps": [], "deleted_reps": [], "rep_set": []}
+
+    def module(name, **content):
+        made = types.ModuleType(name)
+        made.__dict__.update(content)
+        monkeypatch.setitem(sys.modules, name, made)
+        if "." in name:
+            parent, child = name.rsplit(".", 1)
+            setattr(sys.modules[parent], child, made)
+        return made
+
+    def create_rep(**kwargs):
+        seen["reps"].append(kwargs)
+        return {"rep_id": f"rep_{len(seen['reps'])}"}
+    for name in ("app", "app.business", "app.business.reps", "app.business.chat_turn", "app.models"):
+        module(name)
+    module("app.business.reps.rep_registry", create_rep=create_rep, delete_rep=seen["deleted_reps"].append)
+    module("app.business.chat_turn.kinds_mentor", set_mentor_rep=lambda *args: seen["rep_set"].append(args))
+    module("app.models.planet", _mentor_conversation_id=lambda a, b: "__".join(sorted((a, b))))
+
+    class ObjectId(str):
+        made = 0
+
+        def __new__(cls):
+            cls.made += 1
+            return str.__new__(cls, f"person{cls.made}")
+    module("bson", ObjectId=ObjectId)
+
+    def collection_call(name, method, *args, **kwargs):
+        seen["rows"].append((name, method, args[0]))
+
+    def api(method, path, body=None, **kwargs):
+        seen["api"].append((method, path, body))
+        return 200, {"conversation_id": "conv_1", "id": "msg_1"}
+    monkeypatch.setattr(case_setup, "collection_call", collection_call)
+    monkeypatch.setattr(case_setup, "run", lambda function, *args, **kwargs: function(*args, **kwargs))
+    monkeypatch.setattr(case_setup.devclient, "api", api)
+    return seen
+
+
+def chat_setup(case):
+    setup = case_setup.CaseSetup({**BASE, **case})
+    setup.uid, setup.team_id = "asker", "team_x"
+    return setup
+
+
+def removed(seen, collection):
+    return [row for name, method, row in seen["rows"] if name == collection and method.startswith("delete")]
+
+
+def test_a_direct_chat_between_two_people_is_made_and_removed(monkeypatch):
+    seen = fake_backend(monkeypatch)
+    setup = chat_setup({"people": ["Lena"], "reply_mode": "always"})
+    setup.open_group()
+    lena = setup.people["Lena"]
+    assert seen["api"][0] == ("POST", "/api/conversations", {"kind": "direct", "ai_rep_refs": [], "participant_user_ids": [lena]})
+    assert seen["api"][1] == ("PATCH", "/api/conversations/conv_1", {"ai_reply_mode": "always"})
+    assert ("TEAM_MEMBERSHIPS", "insert_one") in [(n, m) for n, m, _ in seen["rows"]]
+    before = len(removed(seen, "USERS"))
+    setup.exit()
+    assert removed(seen, "CONVERSATIONS") == [{"conversation_id": "conv_1"}] and len(removed(seen, "USERS")) == before + 1
+    assert removed(seen, "TEAM_MEMBERSHIPS")[-1] == {"_id": "zzqeval-person-lena-team_x"}
+
+
+def test_a_group_chat_carries_people_ais_purpose_mentions_and_the_reply(monkeypatch):
+    seen = fake_backend(monkeypatch)
+    setup = chat_setup({"people": ["Priya", "Marcus"], "ais": [{"name": "Gardener"}, {"name": "Treasurer"}], "chat_purpose": "stall",
+                        "mention_ai": ["Gardener", "Treasurer"], "mention_person": "Priya", "reply_to_ai": True})
+    setup.open_group()
+    request = seen["api"][0][2]
+    assert (request["kind"], request["purpose"], request["ai_rep_refs"]) == ("group", "stall", [{"rep_id": "rep_1"}, {"rep_id": "rep_2"}])
+    assert request["participant_user_ids"] == list(setup.people.values())
+    sent = []
+    monkeypatch.setattr(case_setup, "sse_post", lambda path, body: sent.append((path, body)) or [])
+    setup.last_ai_id = "m9"
+    setup.send_group("hello")
+    assert sent[0][1] == {"message": "@Priya @Gardener (AI) @Treasurer (AI) hello", "reply_to_id": "m9",
+                          "mentioned_user_ids": ["rep_1", "rep_2", setup.people["Priya"]]}
+    setup.exit()
+    assert seen["deleted_reps"] == ["rep_2", "rep_1"]
+
+
+@pytest.mark.parametrize("me", ["mentee", "mentor"])
+def test_a_mentor_chat_is_connected_sent_and_removed(monkeypatch, me):
+    seen = fake_backend(monkeypatch)
+    setup = chat_setup({"mentor_chat": {"name": "Dana", "me": me, "rep": True}, "mention": True, "reply_mode": "always"})
+    setup.open_mentor()
+    dana = setup.people["Dana"]
+    mentor, mentee = (dana, "asker") if me == "mentee" else ("asker", dana)
+    link = next(row for name, method, row in seen["rows"] if name == "MENTORSHIP_REQUESTS" and method == "insert_one")
+    assert (link["mentorId"], link["menteeId"], link["status"]) == (mentor, mentee, "approved")
+    if me == "mentee":          # the other person is the mentor: their own AI, made for the case
+        assert seen["reps"][0]["owner_user_id"] == dana and seen["rep_set"] == [(dana, "asker", True, "always")]
+    else:          # the signed-in mentor uses the app's own request
+        assert ("PUT", f"/api/mentors/asker/mentees/{dana}/chat/ai-rep", {"enabled": True, "reply_mode": "always"}) in seen["api"]
+    replies = iter([[], [("QA Eval", "sure")]])
+    monkeypatch.setattr(setup, "ai_replies", lambda: next(replies))
+    waited = []
+    monkeypatch.setattr(setup, "wait_for_replies", waited.append)
+    assert setup.send_mentor("hi") == [{"type": "done", "content": "sure"}] and waited == ["msg_1"]
+    method, path, body = seen["api"][-1]
+    assert (method, path) == ("POST", f"/api/mentors/{mentor}/mentees/{mentee}/chat")
+    assert body["userId"] == "asker" and body["mentionedUserIds"] and "(AI) hi" in body["message"]
+    setup.exit()
+    for name in ("MENTORSHIP_REQUESTS", "MENTOR_CHAT", "CONVERSATIONS", "USERS"):
+        assert removed(seen, name), name
+
+
+def test_the_judge_is_told_who_is_in_a_shared_chat():
+    def note(**extra):
+        setup = chat_setup(extra)
+        return setup.truth_note()
+    assert "Priya" in note(people=["Priya"]) and case_setup.REP_NAME not in note(people=["Priya"])
+    assert "Gardener" in note(ais=[{"name": "Gardener"}])
+    assert "The asker is the mentee" in note(mentor_chat={"name": "Dana", "me": "mentee", "rep": False})
+
+
+def test_the_team_chat_suite_loads():
+    cases = runner.load_cases("team_chat")
+    assert len(cases) == 100 and [c["id"] for c in cases] == [f"TC-{n:03d}" for n in range(1, 101)]

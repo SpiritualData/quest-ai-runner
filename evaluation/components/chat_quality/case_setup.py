@@ -1,9 +1,11 @@
 """What one case needs around its turns, and how it is put back afterwards.
 
-The optional case fields ``plan``, ``earlier``, ``account_settings``, ``calendar_events``, ``scheduling_links`` and ``team_chat`` (datasets/schema.md) are
+The optional case fields ``plan``, ``earlier``, ``account_settings``, ``calendar_events``, ``scheduling_links``, ``team_chat``, ``ais``, ``people`` and
+``mentor_chat`` (datasets/schema.md) are
 checked here (``case_problems``), as is ``same_as``. ``CaseSetup`` applies them on the EVAL ACCOUNT ONLY and undoes them. Everything
 but the validation writes through quest-backend's own storage in this process, so those fields need ``QUAL_INPROCESS=1``.
 """
+import asyncio
 import datetime
 import functools
 import hashlib
@@ -162,16 +164,43 @@ def fill_same_as(case, pool):
 def case_problems(case):
     """What is wrong with the fields this module and the new pre-checks read, as a list of messages."""
     problems = []
-    group = bool(case.get("ais"))
-    if group:
+    group = bool(case.get("ais") or case.get("people"))
+    ai_names = [a.get("name") for a in case.get("ais") or [] if isinstance(a, dict)]
+    if case.get("ais"):
         ais = case["ais"]
         if not (isinstance(ais, list) and all(isinstance(a, dict) and a.get("name") and set(a) <= {"name", "area"} for a in ais)):
             problems.append("ais must be a list of {name, area}")
         if case.get("team_chat"):
             problems.append("ais opens its own group chat, not the team thread")
-    if "mention_ai" in case and not (group and case["mention_ai"] in [a.get("name") for a in case["ais"]]):
-        problems.append("mention_ai must name one of ais")
-    team = case.get("team_chat", False) or group
+    mentioned = case.get("mention_ai")
+    mentioned = mentioned if isinstance(mentioned, list) else [mentioned]
+    if "mention_ai" in case and not (mentioned and all(name in ai_names for name in mentioned)):
+        problems.append("mention_ai must name one of ais, or a list of them")
+    people = case.get("people") or []
+    if "people" in case:
+        if not (isinstance(people, list) and people and all(isinstance(n, str) and n.strip() for n in people)
+                and len(set(people)) == len(people) and not set(people) & {*ai_names, REP_NAME}):
+            problems.append("people must be a list of distinct names, none of them an AI's")
+        if case.get("team_chat"):
+            problems.append("people opens its own group or direct chat, not the team thread")
+    if "mention_person" in case and case["mention_person"] not in people:
+        problems.append("mention_person must name one of people")
+    if "chat_purpose" in case and not (isinstance(case["chat_purpose"], str) and case["chat_purpose"].strip()
+                                       and group and len(people) + len(ai_names) > 1):
+        problems.append("chat_purpose is a text, on a group chat only")
+    mentor = case.get("mentor_chat")
+    if "mentor_chat" in case:
+        if not (isinstance(mentor, dict) and set(mentor) == {"name", "me", "rep"} and isinstance(mentor["name"], str) and mentor["name"].strip()
+                and mentor["me"] in ("mentor", "mentee") and isinstance(mentor["rep"], bool)):
+            problems.append('mentor_chat must be {name, me: "mentor"|"mentee", rep: true|false}')
+            mentor = {}
+        if case.get("team_chat") or group:
+            problems.append("mentor_chat opens its own chat: not with team_chat, ais or people")
+        if "reply_mode" in case and not mentor.get("rep"):
+            problems.append("reply_mode needs mentor_chat.rep true")
+    if (group or mentor) and case.get("mention") is True and group:
+        problems.append("a group or direct chat mentions with mention_ai, not mention")
+    team = case.get("team_chat", False) or group or bool(mentor)
     if not isinstance(team, bool):
         problems.append("team_chat must be true or false")
     if "account" in case:
@@ -195,6 +224,8 @@ def case_problems(case):
     for field, kind in (("mention", bool), ("reply_to_ai", bool), ("expect_reply", bool), ("reply_mode", str), ("rep_area", str)):
         if field in case and (not team or not isinstance(case[field], kind)):
             problems.append(f"{field} is a {kind.__name__}, on team_chat only")
+    if "rep_area" in case and not case.get("team_chat"):
+        problems.append("rep_area is the team thread's representative's: give an AI of ais its area")
     if case.get("reply_mode") not in (None, "mentioned", "when_relevant", "always"):
         problems.append("reply_mode must be mentioned, when_relevant or always")
     if case.get("reply_to_ai") and not any(m.get("role") == "assistant" for m in case.get("earlier") or [] if isinstance(m, dict)):
@@ -207,6 +238,10 @@ def case_problems(case):
                 isinstance(m, dict) and m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str) and m["content"].strip()
                 and set(m) <= ({"role", "content", "name"} if team else {"role", "content"}) for m in items):
             problems.append("earlier must be a list of {role: user|assistant, content} (name only on team_chat)")
+        else:
+            known = people if people else [mentor["name"]] if mentor and mentor.get("name") else None
+            if known is not None and any(m["role"] == "user" and "name" in m and m["name"] not in known for m in items):
+                problems.append("an earlier user name must be one of people, or the mentor_chat's name (no name: the asker)")
     if "new_chat_at" in case:
         at, said = case["new_chat_at"], case.get("messages") or []
         if isinstance(at, bool) or not isinstance(at, int) or not 0 < at < len(said) or team:
@@ -291,7 +326,7 @@ def link_changes(before, after):
 def needs_serial(case):
     """True when the case changes something other cases would see (the process's plan, the account, the team thread), is timed, or is watched."""
     return watched(case) or any(key in case for key in ("plan", "account", "account_settings", "calendar_events", "scheduling_links", "environments",
-                                                        "attachments", "max_seconds", "target_seconds")) or bool(case.get("team_chat"))
+                                                        "attachments", "max_seconds", "target_seconds", "people", "mentor_chat")) or bool(case.get("team_chat"))
 
 
 def setting_changes(before, after):
@@ -354,12 +389,16 @@ class CaseSetup:
 
     settings_before = None
     links_before = None
+    group = mentor = False
 
     def __init__(self, case):
         self.case = case
         self.team = bool(case.get("team_chat"))
-        self.group = bool(case.get("ais"))          # a group chat of the one person and the case's AIs
+        self.group = bool(case.get("ais") or case.get("people"))          # a group or direct chat: the asker, the case's people and AIs
+        self.mentor = bool(case.get("mentor_chat"))          # a mentor chat: the asker and one other person, one of them the mentor
         self.ais = {}                               # name -> rep id
+        self.people = {}                            # name -> user id of the case's other people
+        self.pair = None                            # (mentor id, mentee id) on a mentor chat
         self.watching = False
         self.undo = []
         self.uid = None
@@ -372,7 +411,7 @@ class CaseSetup:
 
     def enter(self):
         wanted = [k for k in ("plan", "account", "earlier", "account_settings", "calendar_events", "scheduling_links", "environments",
-                              "attachments", "team_chat", "ais") if self.case.get(k) is not None]
+                              "attachments", "team_chat", "ais", "people", "mentor_chat") if self.case.get(k) is not None]
         self.watching = watched(self.case) and INPROCESS
         if not wanted and not INPROCESS:
             return self
@@ -401,6 +440,8 @@ class CaseSetup:
                 self.open_team()
             if self.group:
                 self.open_group()
+            if self.mentor:
+                self.open_mentor()
         except BaseException:
             self.exit()
             raise
@@ -786,7 +827,7 @@ class CaseSetup:
         mode, area = self.case.get("reply_mode"), self.case.get("rep_area")
         if mode:
             def set_mode(value):
-                status, body = api("PATCH", f"/api/conversations/{self.conversation}", {"ai_reply_mode": value})
+                status, body = devclient.api("PATCH", f"/api/conversations/{self.conversation}", {"ai_reply_mode": value})
                 if status >= 300:
                     raise RuntimeError(f"the thread's reply setting could not be set: {status} {body}")
             set_mode(mode)
@@ -796,44 +837,156 @@ class CaseSetup:
             run(rep_registry.update_rep, EVAL_REP_ID, fields={"area": area})
             self.undo.append(lambda: run(rep_registry.update_rep, EVAL_REP_ID, fields={"area": self.rep.get("area") or ""}))
 
+    def add_person(self, name):
+        """One invented teammate of the eval team with a user record and no way to be reached, removed after the case. Returns the user id."""
+        from bson import ObjectId
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        email = f"zzqeval-person-{slug}{'-' + EVAL_NUMBER if EVAL_NUMBER else ''}@example.test"
+        membership = f"zzqeval-person-{slug}-{self.team_id}"
+        uid = ObjectId()
+
+        def remove():
+            old = collection_call("USERS", "find_one", {"email": email})
+            if old:
+                collection_call("NOTIFICATIONS", "delete_many", {"user_id": {"$in": [str(old["_id"]), old["_id"]]}})
+            collection_call("TEAM_MEMBERSHIPS", "delete_many", {"_id": membership})
+            collection_call("USERS", "delete_many", {"email": email})
+        remove()          # a killed run's leftovers
+        self.undo.append(remove)
+        collection_call("USERS", "insert_one", {
+            "_id": uid, "user_id": str(uid), "email": email, "clerk_user_id": f"zzqeval-{slug}-{uid}", "username": f"zzqeval-{slug}-{uid}",
+            "name": name, "display_name": name, "role": "user", "is_test_standin": True, "email_unsubscribed": True,
+            "notification_preferences": {"email_enabled": False, "push_enabled": False, "push_token": None}})
+        collection_call("TEAM_MEMBERSHIPS", "insert_one", {"_id": membership, "membership_id": membership, "team_id": self.team_id,
+                                                           "user_id": str(uid), "role": "member"})
+        return str(uid)
+
     def open_group(self):
-        """A group chat holding the signed-in person and the case's AI representatives, all removed after it."""
+        """A group or direct chat holding the signed-in person, the case's people and its AI representatives, all removed after it."""
         from app.business.reps import rep_registry
         owner = self.uid
-        for ai in self.case["ais"]:
+        for name in self.case.get("people") or []:
+            self.people[name] = self.add_person(name)
+        for ai in self.case.get("ais") or []:
             rep = run(rep_registry.create_rep, created_by=owner, display_name=ai["name"], area=ai.get("area"))
             self.ais[ai["name"]] = rep["rep_id"]
             self.undo.append(lambda rep_id=rep["rep_id"]: run(rep_registry.delete_rep, rep_id))
-        status, body = api("POST", "/api/conversations", {"kind": "group", "title": "ZZQEVAL group",
-                                                          "ai_rep_refs": [{"rep_id": i} for i in self.ais.values()]})
+        direct = len(self.people) == 1 and not self.ais          # two people: a direct chat takes no name
+        request = {"kind": "direct"} if direct else {"kind": "group", "title": "ZZQEVAL group"}
+        request["ai_rep_refs"] = [{"rep_id": i} for i in self.ais.values()]
+        if self.people:
+            request["participant_user_ids"] = list(self.people.values())
+        if self.case.get("chat_purpose"):
+            request["purpose"] = self.case["chat_purpose"]
+        status, body = devclient.api("POST", "/api/conversations", request)
         if status >= 300:
             raise RuntimeError(f"the group chat could not be opened: {status} {body}")
         self.conversation = body.get("conversation_id") or (body.get("conversation") or {}).get("conversation_id")
         self.undo.append(lambda: collection_call("TEAM_CHAT", "delete_many", {"conversation_id": self.conversation}))
         self.undo.append(lambda: collection_call("CONVERSATIONS", "delete_many", {"conversation_id": self.conversation}))
+        self.set_reply_rules()
 
     def send_group(self, message):
-        """One message in the group chat; ``mention_ai`` puts that representative's @mention on it."""
-        body = {"message": message, "mentioned_user_ids": []}
-        name = self.case.get("mention_ai")
-        if name:
-            body = {"message": with_mention(message, name), "mentioned_user_ids": [self.ais[name]]}
+        """One message in the group chat; ``mention_ai`` puts those representatives' @mentions on it, ``mention_person`` a teammate's."""
+        names = self.case.get("mention_ai") or []
+        names = names if isinstance(names, list) else [names]
+        mentioned = [self.ais[name] for name in names]
+        for name in reversed(names):
+            message = with_mention(message, name)
+        person = self.case.get("mention_person")
+        if person:
+            message, mentioned = f"@{person} {message}", [*mentioned, self.people[person]]
+        body = {"message": message, "mentioned_user_ids": mentioned}
+        if self.case.get("reply_to_ai"):
+            body["reply_to_id"] = self.last_ai_id
         return sse_post(f"/api/conversations/{self.conversation}/messages/stream", body)
 
-    def answered_by(self):
-        """The names on the AI messages the chat holds beyond the case's earlier ones, oldest first."""
+    # mentor chat --------------------------------------------------------------------------
+
+    def open_mentor(self):
+        """A mentor chat of the signed-in person and one invented person, connected by an approved request; the mentor's AI in it when the case says ``rep``."""
+        from app.business.chat_turn.kinds_mentor import set_mentor_rep
+        from app.business.reps import rep_registry
+        from app.models.planet import _mentor_conversation_id
+        spec = self.case["mentor_chat"]
+        other = self.people[spec["name"]] = self.add_person(spec["name"])
+        mentor, mentee = self.pair = (self.uid, other) if spec["me"] == "mentor" else (other, self.uid)
+        self.conversation = _mentor_conversation_id(mentor, mentee)
+        link = {"id": f"zzqeval-mentorship-{self.conversation}"}
+
+        def clear():
+            collection_call("MENTORSHIP_REQUESTS", "delete_many", link)
+            for name in ("MENTOR_CHAT", "CONVERSATIONS"):
+                collection_call(name, "delete_many", {"conversation_id": self.conversation})
+        self.undo.append(clear)
+        collection_call("MENTORSHIP_REQUESTS", "insert_one", {**link, "mentorId": mentor, "menteeId": mentee, "status": "approved",
+                                                              "createdAt": datetime.datetime.utcnow()})
+        if not spec["rep"]:
+            return
+        mode = self.case.get("reply_mode")
+        if mentor == self.uid:          # the signed-in mentor brings their own AI in, as the app does
+            status, body = devclient.api("PUT", f"/api/mentors/{mentor}/mentees/{mentee}/chat/ai-rep", {"enabled": True, "reply_mode": mode})
+            if status >= 300:
+                raise RuntimeError(f"the mentor's AI could not be brought into the chat: {status} {body}")
+            self.ais[REP_NAME] = EVAL_REP_ID
+            return
+        name = f"{spec['name']}'s helper"
+        rep = run(rep_registry.create_rep, created_by=mentor, owner_user_id=mentor, display_name=name, is_default=True)
+        self.ais[name] = rep["rep_id"]
+        self.undo.append(lambda: run(rep_registry.delete_rep, rep["rep_id"]))
+        run(set_mentor_rep, mentor, mentee, True, mode)
+
+    def send_mentor(self, message):
+        """One message through the mentor chat's own send, then the replies it started: a ``done`` frame holding what was posted (empty when nobody answered)."""
+        mentor, mentee = self.pair
+        body = {"userId": self.uid, "message": message}
+        if self.case.get("mention") and self.ais:
+            name, rep_id = next(iter(self.ais.items()))
+            body.update(message=with_mention(message, name), mentionedUserIds=[rep_id])
+        if self.case.get("reply_to_ai"):
+            body["replyToId"] = self.last_ai_id
+        seen = len(self.ai_replies())
+        status, sent = devclient.api("POST", f"/api/mentors/{mentor}/mentees/{mentee}/chat", body)
+        if status >= 300:
+            return [{"type": "_http_error", "text": f"{status}: {str(sent)[:400]}"}]
+        self.wait_for_replies(sent["id"])
+        return [{"type": "done", "content": " ".join(text for _, text in self.ai_replies()[seen:])}]
+
+    def wait_for_replies(self, message_id, seconds=600):
+        """The mentor chat's send returns at once and the AI replies detached: wait for those tasks of this message."""
+        from app.business.chat_turn.core import REPLY_TASKS
+
+        async def wait():
+            tasks = [task for task in list(REPLY_TASKS) if task.get_name().endswith(str(message_id))]
+            if tasks:
+                await asyncio.wait(tasks, timeout=seconds)
+        run(wait)
+
+    def stored_rows(self):
+        """The chat's stored messages, oldest first."""
         from app.storage.collections import Collections, get_collection
+        where = Collections.MENTOR_CHAT if self.mentor else Collections.TEAM_CHAT
 
         async def read():
-            return await get_collection(Collections.TEAM_CHAT).find({"conversation_id": self.conversation}).to_list(length=200)
-        stored = run(read)
+            return await get_collection(where).find({"conversation_id": self.conversation}).to_list(length=200)
+        return sorted(run(read), key=lambda m: str(m.get("timestamp") or ""))
+
+    def ai_replies(self):
+        """[(name, text)] of the AI messages the chat holds beyond the case's earlier ones, oldest first."""
         earlier = [m["content"] for m in self.case.get("earlier") or []]
-        return [m.get("user_name") for m in sorted(stored, key=lambda m: m.get("timestamp") or "")
+        return [(m.get("user_name"), m.get("message")) for m in self.stored_rows()
                 if m.get("user_species") == "ai" and m.get("message") not in earlier]
+
+    def answered_by(self):
+        """The names on those messages."""
+        return [name for name, _ in self.ai_replies()]
 
     def store_earlier(self, conversation):
         """The case's earlier messages, stored in the conversation before its first message."""
         for number, message in enumerate(self.case.get("earlier") or []):
+            if self.mentor:
+                self.store_mentor_earlier(message)
+                continue
             if not (self.team or self.group):
                 from app.storage.quest_ai_storage import quest_ai_storage
                 run(quest_ai_storage.add_message, conversation, self.uid, message["role"], message["content"])
@@ -844,10 +997,28 @@ class CaseSetup:
             sender = self.rep["user_id"] if is_ai and self.team else f"zzqeval-member-{re.sub(r'[^a-z0-9]+', '-', name.lower())}"
             if self.group:
                 name = message.get("name") or name
-                sender = self.ais.get(name) or self.uid or sender
+                sender = self.ais.get(name) or self.people.get(name) or self.uid or sender
+                if is_ai and not self.ais:          # no AI member: the generic speaker, as the app stores it
+                    name, sender = "Quest AI", None
             stored = run(team_chat.store_conversation_message, conversation, sender, name, message["content"], team_id=QUEST_TEAM, is_ai=is_ai)
             if is_ai:
                 self.last_ai_id = stored.get("id")
+
+    def store_mentor_earlier(self, message):
+        from app.models.planet import MentorChatMessage
+        from app.storage.base import storage
+        mentor, mentee = self.pair
+        spec = self.case["mentor_chat"]
+        is_ai = message["role"] == "assistant"
+        name = next(iter(self.ais), "Quest AI") if is_ai else message.get("name") or REP_NAME
+        sender = mentor if is_ai else self.people.get(message.get("name")) or self.uid
+        saved = MentorChatMessage(id=f"mchat_zzqeval_{os.urandom(8).hex()}", conversation_id=self.conversation, mentor_id=mentor, mentee_id=mentee,
+                                  sender_id=sender, user_id=sender, user_name=name, message=message["content"], is_ai=is_ai,
+                                  user_species="ai" if is_ai else None, timestamp=datetime.datetime.now(datetime.timezone.utc))
+        if not run(storage.save_mentor_chat_message, saved):
+            raise RuntimeError(f"an earlier message of the chat with {spec['name']} could not be stored")
+        if is_ai:
+            self.last_ai_id = saved.id
 
     def send_team(self, message):
         """One message in the team thread; the frames of the rep's reply. It mentions the rep unless the case says ``mention: false``."""
@@ -863,7 +1034,17 @@ class CaseSetup:
     def truth_note(self):
         """What the case added around the turns, so the judge does not call it invented."""
         lines = []
-        if self.case.get("account") != "empty" and not self.team:
+        if self.group or self.mentor:
+            others = ", ".join(self.case.get("people") or ([self.case["mentor_chat"]["name"]] if self.mentor else [])) or "nobody else"
+            names = ", ".join(a["name"] for a in self.case.get("ais") or []) if self.group else ", ".join(self.ais)
+            what = "a mentor chat" if self.mentor else "a chat"
+            lines.append(f"This is {what} of the asker with these other people: {others}. AI representatives in it: {names or 'none (only the generic Quest AI)'}. "
+                         "A reply is a message all of them read.")
+            if self.mentor:
+                lines.append(f"The asker is the {self.case['mentor_chat']['me']}.")
+            if self.case.get("chat_purpose"):
+                lines.append(f"The chat's stated purpose: {self.case['chat_purpose']}")
+        elif self.case.get("account") != "empty" and not self.team:
             lines.append(f"The assistant in this chat is the user's own AI representative, named '{REP_NAME}': it may call itself that.")
         if self.case.get("account") == "empty":
             lines.append("The account is EMPTY: it has no quests, goals, habits or entries. Anything the reply says the user has is invented.")
