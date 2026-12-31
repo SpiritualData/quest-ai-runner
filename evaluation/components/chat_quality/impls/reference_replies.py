@@ -33,7 +33,7 @@ def build(meter):  # noqa: ARG001
     def converse(case):
         runner.validate_case(case, "reference_replies")
         reply_only = dict(case, precheck={k: v for k, v in (case.get("precheck") or {}).items() if k in REPLY_CHECKS},
-                          expect_writes=[], steps=[])
+                          expect_writes=[], not_writes=[], steps=[])
         reply_only.pop("max_seconds", None)          # a time limit is not a reply check: this arm runs no turn to time
         good, bad = reference_reply(case), ""
         if not case.get("expect_reply", True):          # a message not for the AI: silence is the good answer

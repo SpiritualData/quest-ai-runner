@@ -17,6 +17,7 @@ API key authenticates exactly as over HTTP. Requests are serialized (one TestCli
 ``--workers 1``. The app's startup hooks are NOT run (no schedulers or pollers start here).
 """
 import asyncio
+import contextlib
 import json
 import os
 import sys
@@ -79,8 +80,6 @@ def persistent_portal(test_client):
     dispatch their DB calls onto the registered main loop (``run_on_main_loop``): async resources
     made on one loop were awaited from the other and every sandboxed write hung until its 120s
     timeout. One loop for requests and helpers is what the live server has."""
-    import contextlib
-
     import anyio.from_thread
     from app.core.main_loop import set_main_event_loop
     stack = contextlib.ExitStack()
@@ -385,10 +384,10 @@ def api_once(method, path, key, body=None, params=None, timeout=120):
         return resp.status_code, text[:1500], None
 
 
-def sse_send(path, key, payload, timeout=600):
-    """POST one chat turn and collect every SSE ``data:`` event, as devclient.sse_send does."""
+def sse_send(path, key, payload, timeout=600, lock=True):
+    """POST one chat turn and collect every SSE ``data:`` event, as devclient.sse_send does. ``lock=False`` lets turns overlap (overlap.py)."""
     events = []
-    with LOCK:
+    with LOCK if lock else contextlib.nullcontext():
         client()      # built before the clock starts
         STATE["done_at"], started = None, time.monotonic()
         with client().stream("POST", path, json=payload, timeout=timeout,

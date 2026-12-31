@@ -29,7 +29,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import case_setup  # noqa: E402
+import dependency  # noqa: E402
 import judge as J  # noqa: E402
+import overlap  # noqa: E402
 import world as W  # noqa: E402
 from devclient import (  # noqa: E402
     connect_runner,
@@ -42,7 +44,9 @@ RAW_DIR = WORK_DIR / "raw"
 RESULTS_JSON = WORK_DIR / "results.json"
 RESULTS_MD = HERE / "RESULTS.md"
 DATASETS = ("explicit", "implicit", "multistep")
-SUITES = ("acceptance", "overall", "suggestions", "apply", "breadth", "team_chat")
+SUITES = ("acceptance", "overall", "suggestions", "apply", "breadth", "team_chat", "overlapping_chat", "dependent_work")
+#: Suites whose every case names its suite, and is read by whether it names a quest.
+OWN_SUITES = ("team_chat", "overlapping_chat", "dependent_work")
 NOT_DATASETS = ("case_sources", "case_sources.local")   # the digest of the private case sources (``case_sources.py``), hashed with the datasets but holding no case
 PASS_THRESHOLD = 0.7
 RESET_LOCK = threading.Lock()
@@ -97,7 +101,7 @@ def validate_case(case, source):
     for key in (case.get("precheck") or {}):
         if key not in PRECHECK_KEYS:
             problems.append(f"unknown precheck key {key!r}")
-    for spec in J.write_specs(case.get("expect_writes")):
+    for spec in J.write_specs([*(case.get("expect_writes") or []), *(case.get("not_writes") or [])]):
         if spec.get("entity") not in WRITE_ENTITIES:
             problems.append(f"bad expect_writes entity {spec.get('entity')}")
         if spec.get("op", "contains") not in WRITE_OPS:
@@ -149,9 +153,9 @@ def load_cases(dataset="all", only=None):
                     pool = {**named_cases(path), **{c["id"]: c for c in rows if c.get("id") and not c.get("same_as")}}
                 case = case_setup.fill_same_as(case, pool)
             # breadth is its own suite, not a dataset: a case that names none is read by whether it names a quest
-            if path.stem in (case_setup.WATCHED_SUITE, "team_chat"):
+            if path.stem in (case_setup.WATCHED_SUITE, *OWN_SUITES):
                 case["suite"] = path.stem
-            case.setdefault("dataset", path.stem if path.stem not in ("breadth", "team_chat") else "explicit" if case.get("quest_key") else "implicit")
+            case.setdefault("dataset", path.stem if path.stem not in ("breadth", *OWN_SUITES) else "explicit" if case.get("quest_key") else "implicit")
             validate_case(case, path.name)
             cases.append(case)
     ids = [c["id"] for c in cases]
@@ -354,6 +358,7 @@ def run_case(case, world, use_judge=True, parallel=False):
         schedules_before, records_before = setup.schedules(), setup.records()
         label_case(case["id"])
         turns, turn_seconds = [], []
+        overlapped = None
         if case.get("api_steps"):
             turns.append({"message": record["messages"][0], "events": run_api_steps(case, world)})
         else:
@@ -361,7 +366,10 @@ def run_case(case, world, use_judge=True, parallel=False):
             record["conversation"] = conv
             convs.append(conv)
             setup.store_earlier(conv)
-            for number, message in enumerate(record["messages"]):
+            if case.get("followups"):
+                turns, overlapped = overlap.converse(case, setup, conv)
+                record["overlap"] = overlapped
+            for number, message in enumerate([] if overlapped else record["messages"]):
                 fresh = number > 0 and number == case.get("new_chat_at")
                 if fresh:          # what the chat before taught is saved after its reply, so it is waited for as a person's pause would
                     W.settle_card_set(W.card_snapshot)
@@ -385,6 +393,7 @@ def run_case(case, world, use_judge=True, parallel=False):
         changes += case_setup.schedule_changes(schedules_before, setup.schedules())
         changes += case_setup.record_changes(records_before, setup.records())
         queued = [task for one in convs for task in W.conversation_tasks(one)]
+        dependencies = dependency.observe(case, convs) if "expect_tasks" in case else None          # before the tasks are deleted
         for task in queued:
             tid = W.task_id_of(task)
             where = f" on environment {task['env_id']}" if task.get("env_id") else ""
@@ -413,12 +422,18 @@ def run_case(case, world, use_judge=True, parallel=False):
             if len(evidence["answered_by"]) > 1:          # the done frame holds only the first AI's words: the judge reads every one
                 evidence["all_ai_replies"] = [f"{name}: {text}" for name, text in setup.ai_replies()]
         pre = J.precheck(case, evidence, world, after, changes, turn_seconds)
+        more = overlap.checks(case, overlapped) if overlapped else []
+        if dependencies is not None:
+            record["dependencies"] = dependencies
+            more += dependency.checks(case, dependencies)
+        pre["checks"] += more
+        pre["hard_failures"] += [c["name"] for c in more if not c["ok"]]
         if "target_seconds" in case:
             record["target_seconds"], record["target_met"] = case["target_seconds"], case_setup.target_met(case, turn_seconds)
         record.update({"evidence": evidence, "changes": changes, "precheck": pre,
                        "side_effects_ambiguous": bool(parallel and changes)})
         if use_judge:
-            truth = ("" if empty else W.ground_truth(ground_truth_keys(case))) + setup.truth_note()
+            truth = ("" if empty else W.ground_truth(ground_truth_keys(case))) + setup.truth_note() + overlap.note(case)
             import inprocess
             truth += inprocess.handed_pages()
             # every reply is read, whatever else the case failed, so that one run finds all that is wrong with it; only with no reply is there nothing to read

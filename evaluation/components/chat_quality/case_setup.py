@@ -16,6 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import dependency
 import devclient
 from devclient import INPROCESS, QUEST_KEY, QUEST_TEAM, eval_identity_problem, sse_post
 from make_eval_account import REP_NAME
@@ -288,7 +289,11 @@ def case_problems(case):
                 and isinstance(e["day_offset"], int) and CLOCK.match(str(e["start"])) and CLOCK.match(str(e["end"]))
                 and e["start"] < e["end"] for e in events):
             problems.append('calendar_events must be a list of {title, day_offset, start "HH:MM", end "HH:MM"} with end after start')
-    return problems
+    for spec in case.get("not_writes") or []:
+        if not (isinstance(spec, dict) and spec.get("entity")):
+            problems.append("not_writes is a list of expect_writes items")
+    import overlap
+    return problems + overlap.case_problems(case) + dependency.case_problems(case)
 
 
 def link_shape(link):
@@ -326,7 +331,8 @@ def link_changes(before, after):
 def needs_serial(case):
     """True when the case changes something other cases would see (the process's plan, the account, the team thread), is timed, or is watched."""
     return watched(case) or any(key in case for key in ("plan", "account", "account_settings", "calendar_events", "scheduling_links", "environments",
-                                                        "attachments", "max_seconds", "target_seconds", "people", "mentor_chat")) or bool(case.get("team_chat"))
+                                                        "attachments", "max_seconds", "target_seconds", "people", "mentor_chat", "followups",
+                                                        "expect_tasks")) or bool(case.get("team_chat"))
 
 
 def setting_changes(before, after):
@@ -411,7 +417,7 @@ class CaseSetup:
 
     def enter(self):
         wanted = [k for k in ("plan", "account", "earlier", "account_settings", "calendar_events", "scheduling_links", "environments",
-                              "attachments", "team_chat", "ais", "people", "mentor_chat") if self.case.get(k) is not None]
+                              "attachments", "team_chat", "ais", "people", "mentor_chat", "followups") if self.case.get(k) is not None]
         self.watching = watched(self.case) and INPROCESS
         if not wanted and not INPROCESS:
             return self
@@ -438,6 +444,8 @@ class CaseSetup:
                 self.add_links()
             if self.team:
                 self.open_team()
+                for name in self.case.get("teammates") or []:
+                    self.people[name] = self.add_person(name)
             if self.group:
                 self.open_group()
             if self.mentor:

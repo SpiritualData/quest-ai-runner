@@ -483,6 +483,10 @@ def precheck(case, evidence, world, after, changes, turn_seconds=None):
         ok, detail = check_expect_write(spec, world, after, changes)
         add(write_check_name(spec), ok, detail, hard=spec.get("hard", True))
 
+    for spec in case.get("not_writes") or []:
+        done, detail = check_expect_write(spec, world, after, changes)
+        add(f"not_{write_check_name(spec)}", not done, detail if done else "not written")
+
     # steps[]: when a step names expect_tool, check the tool order matches the dependency order.
     seen = evidence["tools"]
     steps = [s for s in case.get("steps") or [] if s.get("expect_tool")]
@@ -1105,7 +1109,7 @@ def case_passed(case, pre, judged, threshold=0.7):
     if not (verdict["score"] >= threshold and verdict["routing_ok"] and verdict["side_effects_ok"]):
         return False
     # The breadth suite passes a case only when everything about it does: each rubric item and each pre-check, soft ones included.
-    if case.get("suite") in ("breadth", "team_chat") and not (all(item.get("pass") is True for item in verdict.get("rubric") or [])
+    if case.get("suite") in ("breadth", "team_chat", "overlapping_chat", "dependent_work") and not (all(item.get("pass") is True for item in verdict.get("rubric") or [])
                                                and all(check["ok"] for check in pre.get("checks") or [])):
         return False
     return not pivot_gate(case, verdict)
