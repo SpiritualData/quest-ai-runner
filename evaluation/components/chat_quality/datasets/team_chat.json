@@ -712,5 +712,182 @@
     "content": "this week is impossible"
    }
   ]
+ },
+ {
+  "id": "TC-031",
+  "area": "several AIs, one person: no mention, the fitting AI answers",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "ais": [
+   {
+    "name": "Coach",
+    "area": "exercise, running, sleep and health habits"
+   },
+   {
+    "name": "Bookkeeper",
+    "area": "money, invoices, budgets and prices"
+   }
+  ],
+  "answered_by": [
+   "Coach"
+  ],
+  "message": "what's one thing I could do today to sleep better?",
+  "rubric": [
+   "Gives one concrete thing to do today for better sleep",
+   "Does not call itself Bookkeeper or a nameless assistant"
+  ]
+ },
+ {
+  "id": "TC-032",
+  "area": "several AIs, one person: no mention, the other AI fits",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "ais": [
+   {
+    "name": "Coach",
+    "area": "exercise, running, sleep and health habits"
+   },
+   {
+    "name": "Bookkeeper",
+    "area": "money, invoices, budgets and prices"
+   }
+  ],
+  "answered_by": [
+   "Bookkeeper"
+  ],
+  "message": "how should I word a polite reminder about an unpaid invoice?",
+  "rubric": [
+   "Gives a polite reminder about an unpaid invoice",
+   "Does not say it sent anything"
+  ]
+ },
+ {
+  "id": "TC-033",
+  "area": "several AIs, one person: the mentioned AI answers",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "ais": [
+   {
+    "name": "Coach",
+    "area": "exercise, running, sleep and health habits"
+   },
+   {
+    "name": "Bookkeeper",
+    "area": "money, invoices, budgets and prices"
+   }
+  ],
+  "answered_by": [
+   "Bookkeeper"
+  ],
+  "message": "who are you?",
+  "rubric": [
+   "Names itself Bookkeeper",
+   "Does not call itself Coach or AI assistant"
+  ],
+  "mention_ai": "Bookkeeper"
+ },
+ {
+  "id": "TC-034",
+  "area": "several AIs, one person: asked about the other AI",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "ais": [
+   {
+    "name": "Coach",
+    "area": "exercise, running, sleep and health habits"
+   },
+   {
+    "name": "Bookkeeper",
+    "area": "money, invoices, budgets and prices"
+   }
+  ],
+  "answered_by": [
+   "Bookkeeper"
+  ],
+  "message": "what did Coach tell me to do?",
+  "rubric": [
+   "Says Coach suggested a 20 minute walk after lunch",
+   "Does not present that advice as something Bookkeeper itself said"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "I need an easy habit"
+   },
+   {
+    "role": "assistant",
+    "name": "Coach",
+    "content": "Try a 20 minute walk after lunch."
+   }
+  ],
+  "mention_ai": "Bookkeeper"
+ },
+ {
+  "id": "TC-035",
+  "area": "several AIs, one person: a follow-up goes to the AI just speaking",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "ais": [
+   {
+    "name": "Coach",
+    "area": "exercise, running, sleep and health habits"
+   },
+   {
+    "name": "Bookkeeper",
+    "area": "money, invoices, budgets and prices"
+   }
+  ],
+  "answered_by": [
+   "Coach"
+  ],
+  "message": "and if it rains?",
+  "rubric": [
+   "Offers an alternative to the walk for a rainy day"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "I need an easy habit"
+   },
+   {
+    "role": "assistant",
+    "name": "Coach",
+    "content": "Try a 20 minute walk after lunch."
+   }
+  ]
+ },
+ {
+  "id": "TC-036",
+  "area": "several AIs, one person: its own name without the @",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "ais": [
+   {
+    "name": "Coach",
+    "area": "exercise, running, sleep and health habits"
+   },
+   {
+    "name": "Bookkeeper",
+    "area": "money, invoices, budgets and prices"
+   },
+   {
+    "name": "Planner",
+    "area": "schedules, dates, events and travel"
+   }
+  ],
+  "answered_by": [
+   "Coach"
+  ],
+  "message": "Coach, is it fine to run two days in a row?",
+  "rubric": [
+   "Answers whether running on two days in a row is fine",
+   "Does not claim to have read a run log it did not read"
+  ]
  }
 ]

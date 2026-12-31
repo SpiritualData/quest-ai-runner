@@ -162,7 +162,16 @@ def fill_same_as(case, pool):
 def case_problems(case):
     """What is wrong with the fields this module and the new pre-checks read, as a list of messages."""
     problems = []
-    team = case.get("team_chat", False)
+    group = bool(case.get("ais"))
+    if group:
+        ais = case["ais"]
+        if not (isinstance(ais, list) and all(isinstance(a, dict) and a.get("name") and set(a) <= {"name", "area"} for a in ais)):
+            problems.append("ais must be a list of {name, area}")
+        if case.get("team_chat"):
+            problems.append("ais opens its own group chat, not the team thread")
+    if "mention_ai" in case and not (group and case["mention_ai"] in [a.get("name") for a in case["ais"]]):
+        problems.append("mention_ai must name one of ais")
+    team = case.get("team_chat", False) or group
     if not isinstance(team, bool):
         problems.append("team_chat must be true or false")
     if "account" in case:
@@ -349,6 +358,8 @@ class CaseSetup:
     def __init__(self, case):
         self.case = case
         self.team = bool(case.get("team_chat"))
+        self.group = bool(case.get("ais"))          # a group chat of the one person and the case's AIs
+        self.ais = {}                               # name -> rep id
         self.watching = False
         self.undo = []
         self.uid = None
@@ -361,7 +372,7 @@ class CaseSetup:
 
     def enter(self):
         wanted = [k for k in ("plan", "account", "earlier", "account_settings", "calendar_events", "scheduling_links", "environments",
-                              "attachments", "team_chat") if self.case.get(k) is not None]
+                              "attachments", "team_chat", "ais") if self.case.get(k) is not None]
         self.watching = watched(self.case) and INPROCESS
         if not wanted and not INPROCESS:
             return self
@@ -388,6 +399,8 @@ class CaseSetup:
                 self.add_links()
             if self.team:
                 self.open_team()
+            if self.group:
+                self.open_group()
         except BaseException:
             self.exit()
             raise
@@ -783,17 +796,55 @@ class CaseSetup:
             run(rep_registry.update_rep, EVAL_REP_ID, fields={"area": area})
             self.undo.append(lambda: run(rep_registry.update_rep, EVAL_REP_ID, fields={"area": self.rep.get("area") or ""}))
 
+    def open_group(self):
+        """A group chat holding the signed-in person and the case's AI representatives, all removed after it."""
+        from app.business.reps import rep_registry
+        owner = self.uid
+        for ai in self.case["ais"]:
+            rep = run(rep_registry.create_rep, created_by=owner, display_name=ai["name"], area=ai.get("area"))
+            self.ais[ai["name"]] = rep["rep_id"]
+            self.undo.append(lambda rep_id=rep["rep_id"]: run(rep_registry.delete_rep, rep_id))
+        status, body = api("POST", "/api/conversations", {"kind": "group", "title": "ZZQEVAL group",
+                                                          "ai_rep_refs": [{"rep_id": i} for i in self.ais.values()]})
+        if status >= 300:
+            raise RuntimeError(f"the group chat could not be opened: {status} {body}")
+        self.conversation = body.get("conversation_id") or (body.get("conversation") or {}).get("conversation_id")
+        self.undo.append(lambda: collection_call("TEAM_CHAT", "delete_many", {"conversation_id": self.conversation}))
+        self.undo.append(lambda: collection_call("CONVERSATIONS", "delete_many", {"conversation_id": self.conversation}))
+
+    def send_group(self, message):
+        """One message in the group chat; ``mention_ai`` puts that representative's @mention on it."""
+        body = {"message": message, "mentioned_user_ids": []}
+        name = self.case.get("mention_ai")
+        if name:
+            body = {"message": with_mention(message, name), "mentioned_user_ids": [self.ais[name]]}
+        return sse_post(f"/api/conversations/{self.conversation}/messages/stream", body)
+
+    def answered_by(self):
+        """The names on the AI messages the chat holds beyond the case's earlier ones, oldest first."""
+        from app.storage.collections import Collections, get_collection
+
+        async def read():
+            return await get_collection(Collections.TEAM_CHAT).find({"conversation_id": self.conversation}).to_list(length=200)
+        stored = run(read)
+        earlier = [m["content"] for m in self.case.get("earlier") or []]
+        return [m.get("user_name") for m in sorted(stored, key=lambda m: m.get("timestamp") or "")
+                if m.get("user_species") == "ai" and m.get("message") not in earlier]
+
     def store_earlier(self, conversation):
         """The case's earlier messages, stored in the conversation before its first message."""
         for number, message in enumerate(self.case.get("earlier") or []):
-            if not self.team:
+            if not (self.team or self.group):
                 from app.storage.quest_ai_storage import quest_ai_storage
                 run(quest_ai_storage.add_message, conversation, self.uid, message["role"], message["content"])
                 continue
             from app.business.teams import team_chat
             is_ai = message["role"] == "assistant"
-            name = self.rep["display_name"] if is_ai else message.get("name") or "Teammate"
-            sender = self.rep["user_id"] if is_ai else f"zzqeval-member-{re.sub(r'[^a-z0-9]+', '-', name.lower())}"
+            name = self.rep["display_name"] if is_ai and self.team else message.get("name") or "Teammate"
+            sender = self.rep["user_id"] if is_ai and self.team else f"zzqeval-member-{re.sub(r'[^a-z0-9]+', '-', name.lower())}"
+            if self.group:
+                name = message.get("name") or name
+                sender = self.ais.get(name) or self.uid or sender
             stored = run(team_chat.store_conversation_message, conversation, sender, name, message["content"], team_id=QUEST_TEAM, is_ai=is_ai)
             if is_ai:
                 self.last_ai_id = stored.get("id")

@@ -26,7 +26,7 @@ def reference_reply(case):
 def evidence(case, reply):
     deep = case.get("expected_routing") in ("deep", "delegated")
     return {"reply": reply, "errors": [], "kind": "deep" if deep else "inline", "actions": [], "delegated": [],
-            "tools": [], "web_read": None, "code_text": ""}
+            "tools": [], "web_read": None, "code_text": "", "answered_by": case.get("answered_by")}
 
 
 def build(meter):  # noqa: ARG001

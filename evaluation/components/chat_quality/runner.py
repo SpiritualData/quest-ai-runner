@@ -370,7 +370,7 @@ def run_case(case, world, use_judge=True, parallel=False):
                     convs.append(conv)
                 sent = time.monotonic()
                 attached = setup.attachment_ids if not turns else None          # files go with the first message
-                events = setup.send_team(message) if setup.team else sse_send(conv, message, auto_run=case.get("auto_run", True),
+                events = setup.send_team(message) if setup.team else setup.send_group(message) if setup.group else sse_send(conv, message, auto_run=case.get("auto_run", True),
                                                                               attachment_ids=attached)
                 turn_seconds.append(turn_time(events, time.monotonic() - sent))
                 record["turn_seconds"] = list(turn_seconds)
@@ -406,6 +406,8 @@ def run_case(case, world, use_judge=True, parallel=False):
             evidence["notes_created"] = case_setup.notes_created(before, after)
             if cards_before is not None:
                 evidence["saved_cards"] = case_setup.saved_cards(cards_before, W.settle_card_set(W.card_snapshot))
+        if setup.group:
+            evidence["answered_by"] = setup.answered_by()
         pre = J.precheck(case, evidence, world, after, changes, turn_seconds)
         if "target_seconds" in case:
             record["target_seconds"], record["target_met"] = case["target_seconds"], case_setup.target_met(case, turn_seconds)

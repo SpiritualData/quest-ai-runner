@@ -395,6 +395,9 @@ def precheck(case, evidence, world, after, changes, turn_seconds=None):
         add("stayed_quiet", not reply.strip() and not evidence.get("errors"),
             "no reply was posted" if not reply.strip() and not evidence.get("errors") else f"replied or errored: {reply[:200]!r} {evidence.get('errors')}")
 
+    if case.get("answered_by"):          # several AIs share the chat: the right one answers, once, under its own name
+        add("answered_by", evidence.get("answered_by") == case["answered_by"], f"expected {case['answered_by']}, answered {evidence.get('answered_by')}")
+
     expected = case.get("expected_routing")
     if expected and expected != "any":
         kind = evidence["kind"]
