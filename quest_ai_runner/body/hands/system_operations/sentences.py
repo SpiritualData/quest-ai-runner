@@ -12,6 +12,7 @@ SHOWN_CHARS = 200
 #: operation -> (what is now so, what was to be done). A name in braces is an input, or ``quest``, or ``goal`` (the goal's title).
 SENTENCES: Mapping[str, Tuple[str, str]] = {
     "add_quest_note": ("Your note \u201c{text}\u201d is saved on {quest}", "save the note \u201c{text}\u201d on {quest}"),
+    "update_quest_settings": ("The settings of {quest} are changed", "change the settings of {quest}"),
     "send_quest_email": ("The email \u201c{subject}\u201d is sent about {quest}", "send the email \u201c{subject}\u201d about {quest}"),
     "file_email_draft": ("The draft \u201c{subject}\u201d to {to} is filed", "send the email \u201c{subject}\u201d to {to}"),
     "add_quest_measurable_outcome": ("\u201c{text}\u201d is a measurable outcome of {quest}", "add the measurable outcome \u201c{text}\u201d to {quest}"),

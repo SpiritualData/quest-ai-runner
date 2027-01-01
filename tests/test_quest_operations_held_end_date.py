@@ -48,3 +48,9 @@ def test_the_settings_tool_turns_an_end_date_into_the_timeline():
     result = spec.handler({"quest_id": "q1", "end_date": "2027-04-15"}, SimpleNamespace(quest_id="q1"))
     assert result.data["new"] == {"timeline_days": 104}, result.text
     assert "April 15, 2027" in result.text
+
+
+def test_the_card_asks_in_words_not_in_inputs():
+    from quest_ai_runner.body.hands.system_operations.sentences import sentences_for, values_of
+    aim = sentences_for("update_quest_settings", values_of({"end_date": "2027-04-15"}, {}, "\u201cBake bread\u201d"))[1]
+    assert aim == "change the settings of \u201cBake bread\u201d"
