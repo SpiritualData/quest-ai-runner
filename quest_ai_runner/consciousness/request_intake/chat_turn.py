@@ -132,9 +132,10 @@ FROM_THE_GUIDE = ("Their plan gives them one thing in this chat: answers about h
 
 def guide_first(parts: Parts, chat: Chat) -> Parts:
     """``parts`` whose first decision reads the documentation for the person's words, with no model call, where it is the only thing their plan opens: it saves them the wait
-    for a model to say so. What they said before is searched with it, since a short message often goes on from there. The worker may still ask the guide in words of its own."""
+    for a model to say so. What they said before is searched with it, since a short message often goes on from there; their new words come first, being what the progress
+    line shows. The worker may still ask the guide in words of its own."""
     earlier = next((str(entry.get("text") or "") for entry in reversed(chat.conversation) if entry.get("by") not in ("assistant", "ai")), "")
-    left = [" ".join(part for part in (earlier[-GUIDE_WORDS:], chat.words[:GUIDE_WORDS]) if part.strip())]
+    left = [" ".join(part for part in (chat.words[:GUIDE_WORDS], earlier[-GUIDE_WORDS:]) if part.strip())]
 
     def decide(record: Any, operations: Sequence[Operation]) -> Decision:
         if not left or not any(operation.name == "quest_guide" and operation.open for operation in operations):

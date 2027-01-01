@@ -89,7 +89,7 @@ def test_where_the_plan_opens_only_the_guide_it_is_read_before_any_model_is_aske
     means = Means(guide=lambda question: asked.append(question) or Observation(kind="query", text="Google is supported. https://example.org/guide"))
     talk = ({"by": "u1", "text": "does it sync with Google?"}, {"by": "assistant", "text": "Yes."})
     response = answer_chat(Chat("u1", "and Outlook?", NOW, docs_only=True, conversation=talk), means, Models(vendor, lambda tier: tier), lambda event: None)
-    assert asked == ["does it sync with Google? and Outlook?"] and len(vendor.given) >= 1 and "Google is supported" in vendor.given[0]
+    assert asked == ["and Outlook? does it sync with Google?"] and len(vendor.given) >= 1 and "Google is supported" in vendor.given[0]
     assert [r.operation for r in response.record.receipts] == ["quest_guide"]
 
 
