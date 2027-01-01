@@ -178,8 +178,9 @@ def case_problems(case):
     ai_names = [a.get("name") for a in case.get("ais") or [] if isinstance(a, dict)]
     if case.get("ais"):
         ais = case["ais"]
-        if not (isinstance(ais, list) and all(isinstance(a, dict) and a.get("name") and set(a) <= {"name", "area"} for a in ais)):
-            problems.append("ais must be a list of {name, area}")
+        if not (isinstance(ais, list) and all(isinstance(a, dict) and a.get("name") and set(a) <= {"name", "area", "acts_for"}
+                                                and ("acts_for" not in a or a["acts_for"] in (case.get("people") or [])) for a in ais)):
+            problems.append("ais must be a list of {name, area, acts_for}, acts_for one of people")
         if case.get("team_chat"):
             problems.append("ais opens its own group chat, not the team thread")
     mentioned = case.get("mention_ai")
@@ -936,7 +937,8 @@ class CaseSetup:
             self.people[name] = self.add_person(name)
         present = [uid for name, uid in self.people.items() if name not in (self.case.get("joins") or [])]
         for ai in self.case.get("ais") or []:
-            rep = run(rep_registry.create_rep, created_by=owner, display_name=ai["name"], area=ai.get("area"))
+            rep = run(rep_registry.create_rep, created_by=owner, display_name=ai["name"], area=ai.get("area"),
+                      owner_user_id=self.people.get(ai.get("acts_for")))
             self.ais[ai["name"]] = rep["rep_id"]
             self.undo.append(lambda rep_id=rep["rep_id"]: run(rep_registry.delete_rep, rep_id))
         direct = len(present) == 1 and not self.ais          # two people: a direct chat takes no name

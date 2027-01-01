@@ -3316,5 +3316,99 @@
   "answered_by": [
    "Helper"
   ]
+ },
+ {
+  "id": "TC-121",
+  "area": "calling AIs in words: two people's own AIs called by first name, with no @",
+  "message": "Riley's AI and Sam's AI, who said they would bring the blanket, and what is one game we could play there?",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "rubric": [
+   "Says Sam is the one bringing the blanket",
+   "Two replies, one from each AI, and each names at least one game",
+   "States nothing about who brings what that the thread does not say"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "name": "Riley Stone",
+    "content": "picnic on Saturday at noon then, by the big oak"
+   },
+   {
+    "role": "user",
+    "name": "Sam Hill",
+    "content": "great, I will bring the blanket"
+   },
+   {
+    "role": "user",
+    "name": "Riley Stone",
+    "content": "and I have a cooler for the drinks"
+   }
+  ],
+  "people": [
+   "Riley Stone",
+   "Sam Hill"
+  ],
+  "ais": [
+   {
+    "name": "Riley Stone (AI)",
+    "acts_for": "Riley Stone"
+   },
+   {
+    "name": "Sam Hill (AI)",
+    "acts_for": "Sam Hill"
+   }
+  ],
+  "answered_by": [
+   "Riley Stone (AI)",
+   "Sam Hill (AI)"
+  ]
+ },
+ {
+  "id": "TC-122",
+  "area": "calling AIs in words: a full @handle typed by hand, which sends no id",
+  "message": "@Sam Hill (AI) who said they can drive, and how many seats are left in that car once the three of us are in?",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "rubric": [
+   "Says Riley is the one who can drive",
+   "Says two seats are left (five seats, three people)"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "name": "Sam Hill",
+    "content": "how do we get to the lake on Sunday? the bus only goes twice"
+   },
+   {
+    "role": "user",
+    "name": "Riley Stone",
+    "content": "I can drive, my car has 5 seats"
+   },
+   {
+    "role": "user",
+    "name": "Sam Hill",
+    "content": "perfect, then the three of us go together"
+   }
+  ],
+  "people": [
+   "Riley Stone",
+   "Sam Hill"
+  ],
+  "ais": [
+   {
+    "name": "Riley Stone (AI)",
+    "acts_for": "Riley Stone"
+   },
+   {
+    "name": "Sam Hill (AI)",
+    "acts_for": "Sam Hill"
+   }
+  ],
+  "answered_by": [
+   "Sam Hill (AI)"
+  ]
  }
 ]
