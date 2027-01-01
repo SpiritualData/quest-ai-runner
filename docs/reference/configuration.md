@@ -144,7 +144,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_INDEX_MAX_NEW_FILES_PER_RUN` | New files one context index pass sends to topic discovery; the rest carry over to the next pass (default 300; 0 means no cap). | `body/configuration/card_store_settings.py` | - |
 | `QAR_INDEX_MAX_STALE_CARDS_PER_RUN` | Stale cards one context index pass regenerates with the model; the rest carry over to the next pass (default 100; 0 means no cap). | `body/configuration/card_store_settings.py` | - |
 | `QAR_INTENT_JUDGE_TIMEOUT_SECONDS` | Budget for the intent-directive judgment call (default 8). CoreSettings.intent_judge_timeout_seconds. | `body/configuration/config_core_settings.py` | `.env.example` |
-| `QAR_KEEP_LONG_RUNS` |  | `body/configuration/cli_config.py` | - |
+| `QAR_KEEP_LONG_RUNS` | A long run from a terminal or a channel (over two minutes, ended unfinished, or with a file changed) is kept in Quest as an ended AI task, so it can be found on another device; 0 turns it off (default on). | `body/configuration/cli_config.py` | - |
 | `QAR_KEYLESS` | 1: the process never uses an API key; a model call served by an API vendor is refused with KeyedCallRefused and only the Claude Code login path runs (default 0). | `world/model_plumbing/spend/llm_budget.py` | - |
 | `QAR_LABELED_EXAMPLES_COLLECTION` | Qdrant collection Quest's labeled operation examples are kept and searched in (default practiced_operation_examples), used only by the labeled_examples recall arm. | `body/muscle_memory/labeled_examples_store.py` | - |
 | `QAR_LANE_USER_ID` |  | `body/configuration/cli_config.py` | `docs/how-to/writing-a-consumer.md` |

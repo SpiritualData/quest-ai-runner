@@ -1157,7 +1157,7 @@
 
 ### Metric for Digest records for a need
 
-<!-- esoi-base: purpose=a151952a cascading_conditionals=1e245266 formula=9ae6eb8d cascading_conditionals_when=960aa129 solution_ids=89e4142a measuring_solution_ids=c8a16d35 command=d0245584 parent_metric_ids=535fc9fb -->
+<!-- esoi-base: purpose=05569931 limitations=75058044 cascading_conditionals=1e245266 formula=9ae6eb8d cascading_conditionals_when=960aa129 solution_ids=89e4142a measuring_solution_ids=c8a16d35 command=d0245584 parent_metric_ids=535fc9fb -->
 
 **Metric id:** metric-digest-by-need · **Measures:** [digest-records-for-a-need](subconscious/SPECS.md#digest-records-for-a-need)
 
@@ -1169,7 +1169,9 @@
 > - **scripted-check** ([scripted-check](../self/measuring_methods/SPECS.md#scripted-check))
 > - **reference-set-check** ([reference-set-check](../self/measuring_methods/SPECS.md#reference-set-check))
 
-**Purpose:** Per implementation on seeded bodies (sixty entries of which three matter, another need over the same records, one group the stub model cannot read) with a stubbed model that records its prompts: cases passed out of cases, the model calls made and the largest prompt; one row per run pinned to the commit and the cases hash. Cannot see: Proves the mechanics (citation checking, windows, cache, caps, status) on a stub that cites what a marker says, not that a real cheap model finds the right records; that needs a live arm, run only by decision under the metric run policy.
+**Purpose:** Ensures that a need put to hundreds of a person's records is answered by exactly the records that bear on it, each finding naming the record it rests on, at a bounded number and size of model calls.
+
+**Limitations:** The full case set runs on a stub model, so it shows that citations, windows, cache, caps and status are handled right; only the one real body shows that a cheap model finds the right records.
 
 **Cascading conditionals:**
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -1192,7 +1194,7 @@
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Expiration, Parameters, Ideal ids.
 
 ### Metric for Use what the person already has
 
