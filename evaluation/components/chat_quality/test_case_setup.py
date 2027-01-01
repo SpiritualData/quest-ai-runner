@@ -408,4 +408,24 @@ def test_the_judge_is_told_who_is_in_a_shared_chat():
 
 def test_the_team_chat_suite_loads():
     cases = runner.load_cases("team_chat")
-    assert len(cases) == 100 and [c["id"] for c in cases] == [f"TC-{n:03d}" for n in range(1, 101)]
+    assert len(cases) == 112 and [c["id"] for c in cases] == [f"TC-{n:03d}" for n in range(1, 113)]
+
+
+def test_who_writes_comes_goes_and_presses_is_checked():
+    chat = {"people": ["Priya", "Noor"], "ais": [{"name": "Coach"}], "messages": ["a", "b"]}
+    good = {**chat, "from": [None, "Priya"], "joins": ["Noor"], "leaves": ["Priya"], "presses": [{"after": 1, "by": "Priya", "expect": "refused"}]}
+    good_problems = case_setup.case_problems({**BASE, **good})
+    assert not good_problems, good_problems
+    assert not problems(place_chat="planet", people=["Priya"], mention=False)
+    for bad in ({"from": ["Priya"]}, {"from": [None, "Theo"]}, {"joins": ["Theo"]}, {"presses": [{"after": 2, "expect": "done"}]},
+                {"presses": [{"after": 0, "expect": "ran"}]}):
+        assert case_setup.case_problems({**BASE, **chat, **bad}), bad
+    assert problems(place_chat="galaxy") and problems(place_chat="town", ais=[{"name": "Coach"}])
+
+
+@pytest.mark.parametrize("names, ok", [([], False), (["Photograph the jars"], True), (["Photograph the jars", "Photograph the jars"], False)])
+def test_a_counted_write_must_be_stored_that_many_times(names, ok):
+    after = {"quests": {"business": {"goals": {str(n): {"name": name} for n, name in enumerate(names)}}}}
+    spec = {"entity": "goal", "match": {"quest_key": "business"}, "field": "name", "expected": "Photograph the jars", "count": 1}
+    changes = [f"quest[business] GOAL ADDED: {{'name': '{name}'}}" for name in names]
+    assert J.check_expect_write(spec, {}, after, changes)[0] is ok

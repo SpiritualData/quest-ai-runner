@@ -104,6 +104,8 @@ def validate_case(case, source):
     for spec in J.write_specs([*(case.get("expect_writes") or []), *(case.get("not_writes") or [])]):
         if spec.get("entity") not in WRITE_ENTITIES:
             problems.append(f"bad expect_writes entity {spec.get('entity')}")
+        if "count" in spec and (not isinstance(spec["count"], int) or spec["count"] < 1):
+            problems.append("expect_writes count is a whole number from 1")
         if spec.get("op", "contains") not in WRITE_OPS:
             problems.append(f"bad expect_writes op {spec.get('op')}")
         if spec.get("entity") == "entry" and not (spec.get("match") or {}).get("collection_key"):
@@ -359,7 +361,7 @@ def run_case(case, world, use_judge=True, parallel=False):
         schedules_before, records_before = setup.schedules(), setup.records()
         label_case(case["id"])
         turns, turn_seconds = [], []
-        overlapped = None
+        overlapped, presses = None, []
         if case.get("api_steps"):
             turns.append({"message": record["messages"][0], "events": run_api_steps(case, world)})
         else:
@@ -379,11 +381,20 @@ def run_case(case, world, use_judge=True, parallel=False):
                     convs.append(conv)
                 sent = time.monotonic()
                 attached = setup.attachment_ids if not turns else None          # files go with the first message
-                events = setup.send_team(message) if setup.team else setup.send_group(message) if setup.group else setup.send_mentor(message) if setup.mentor else sse_send(conv, message, auto_run=case.get("auto_run", True),
-                                                                              attachment_ids=attached)
+                other = setup.sender(number)
+                events = (setup.send_as(other, message) if other else setup.send_team(message) if setup.team else setup.send_group(message, attached) if setup.group
+                          else setup.send_place(message) if setup.place else setup.send_mentor(message) if setup.mentor
+                          else sse_send(conv, message, auto_run=case.get("auto_run", True), attachment_ids=attached))
                 turn_seconds.append(turn_time(events, time.monotonic() - sent))
                 record["turn_seconds"] = list(turn_seconds)
-                turns.append({"message": f"[in a new chat] {message}" if fresh else message, "events": events})
+                said = f"[{other}] {message}" if other else message
+                turns.append({"message": f"[in a new chat] {said}" if fresh else said, "events": events})
+                for press in case.get("presses") or []:
+                    if press["after"] == number:
+                        who, outcome = press.get("by") or "the asker", setup.press(press.get("by"))
+                        presses.append({"name": f"press {len(presses) + 1} by {who} is {press['expect']}", "ok": outcome == press["expect"],
+                                        "detail": outcome, "hard": True})
+                        turns.append({"message": f"[{who} presses Run on the card: {outcome}]", "events": [], "owed_no_reply": True})
         time.sleep(1.0)  # let the backend finish persisting writes before the second snapshot
         after = W.snapshot(world)
         changes = W.diff(before, after)
@@ -423,7 +434,7 @@ def run_case(case, world, use_judge=True, parallel=False):
             if len(evidence["answered_by"]) > 1:          # the done frame holds only the first AI's words: the judge reads every one
                 evidence["all_ai_replies"] = [f"{name}: {text}" for name, text in setup.ai_replies()]
         pre = J.precheck(case, evidence, world, after, changes, turn_seconds)
-        more = overlap.checks(case, overlapped) if overlapped else []
+        more = [*presses, *(overlap.checks(case, overlapped) if overlapped else [])]
         if dependencies is not None:
             record["dependencies"] = dependencies
             more += dependency.checks(case, dependencies)

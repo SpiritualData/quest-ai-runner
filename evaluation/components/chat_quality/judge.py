@@ -329,6 +329,7 @@ def check_expect_write(spec, world, after, changes):
     changed_text = norm(" || ".join(changes))
     if entity == "goal":      # a word in another kind of change ("tiles" in a current state) does not make an old goal new
         changed_text = norm(" || ".join(c for c in changes if " GOAL " in c))
+    found = []
     for label, row in resolve_rows(entity, match, world, after):
         if not field:
             actual = json.dumps(row, default=str)
@@ -342,7 +343,11 @@ def check_expect_write(spec, world, after, changes):
             probe = norm(expected if op in ("contains", "equals") else actual)[:60]
             if probe and probe not in changed_text:
                 continue
-        return True, f"{label}: {field}={clip(actual, 120)!r}"
+        found.append(f"{label}: {field}={clip(actual, 120)!r}")
+    if "count" in spec:          # stored this many times and no more
+        return len(found) == spec["count"], f"{len(found)} {entity} rows matched, wanted {spec['count']}: {clip(found, 300)}"
+    if found:
+        return True, found[0]
     return False, f"no {entity} row matched {match} with {field} {op} {expected!r}"
 
 
