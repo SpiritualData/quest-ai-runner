@@ -304,6 +304,7 @@ TEXT: Mapping[str, Dict[str, Any]] = {
         ["change my timeline for this quest to 90 days", "make this quest run for 6 weeks", "give the launch quest a 120 day timeline", "extend this quest to 3 months",
          "start this quest on January 5 instead", "move my fitness quest to the Health area", "can you set the timeline of the bathroom quest to 45 days pls", "timline 30 days", "archive my old podcast quest"],
         args={"timeline_days": "how many days the quest runs, only when said (weeks times 7, months times 30)", "start_date": "YYYY-MM-DD, only when a new start date is said",
+              "end_date": "YYYY-MM-DD, when they say the day the quest should end (use this, not timeline_days; the start is read for you)",
               "area_of_life": "the area of life in the person's words, only when said",
               "state": "archived, active or completed, only when they ask to archive the quest, bring it back or mark it as reached"}),
     "complete_goal": entry(

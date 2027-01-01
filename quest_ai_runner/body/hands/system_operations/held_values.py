@@ -57,7 +57,8 @@ def standing(client_factory: Any, operation: str, inputs: Mapping[str, Any], que
             return known(held)
         if operation == "update_quest_settings":
             quest = quest_of_person(client_factory(), quest_id)
-            return known({key: pick(quest, *where) for key, where in QUEST_SETTINGS.items() if key in given})
+            wanted = given | ({"timeline_days"} if "end_date" in given else set())      # an end date replaces the timeline
+            return known({key: pick(quest, *where) for key, where in QUEST_SETTINGS.items() if key in wanted})
         if operation == "update_scheduling_link":
             link = find_link(client_factory(), inputs.get("link"))
             return known({key: pick(link, key, camel) for key, camel in (("title", ""), ("description", ""), ("duration_minutes", "durationMinutes")) if key in given})

@@ -81,6 +81,11 @@ def target_met(case, turn_seconds):
     return bool(turn_seconds) and all(seconds <= target for seconds in turn_seconds)
 
 
+def seeded_by_the_app(row):
+    """The standard structure the app makes for a person on a first read (their integrated self): nothing the chat chose to write."""
+    return bool(row.get("origin") == "system" and row.get("standard_key")) or str(row.get("subject_id") or "").startswith("int_standard_")
+
+
 def record_changes(before, after):
     """The workflows and specification records a case added, changed or removed, as side-effect lines. Both are {(collection, id): document}."""
     def shown(row):
@@ -88,7 +93,7 @@ def record_changes(before, after):
 
     def content(row):
         return {k: v for k, v in row.items() if k not in BOOKKEEPING}
-    lines = [f"{RECORD_COLLECTIONS[key[0]]} ADDED: {shown(row)}" for key, row in after.items() if key not in before]
+    lines = [f"{RECORD_COLLECTIONS[key[0]]} ADDED: {shown(row)}" for key, row in after.items() if key not in before and not seeded_by_the_app(row)]
     lines += [f"{RECORD_COLLECTIONS[key[0]]} CHANGED: {shown(before[key])} -> {shown(row)}" for key, row in after.items()
               if key in before and content(before[key]) != content(row)]
     return lines + [f"{RECORD_COLLECTIONS[key[0]]} REMOVED: {shown(row)}" for key, row in before.items() if key not in after]
@@ -124,7 +129,7 @@ def notes_created(before, after):
 
 def schedule_changes(before, after):
     """The habit reminder times a case added, changed or removed, as side-effect lines."""
-    lines = [f"HABIT REMINDER ADDED: {row}" for key, row in after.items() if key not in before]
+    lines = [f"HABIT REMINDER ADDED: {row}" for key, row in after.items() if key not in before and not seeded_by_the_app(row)]
     lines += [f"HABIT REMINDER CHANGED: {before[key]} -> {row}" for key, row in after.items() if key in before and before[key] != row]
     return lines + [f"HABIT REMINDER REMOVED: {row}" for key, row in before.items() if key not in after]
 

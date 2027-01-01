@@ -22,7 +22,7 @@ BUDGET_CHARS = 45_000
 UNDO = "undo_last_change"
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 QUEST_TEXT_FIELDS = ("outcome", "name", "purpose", "current_state", "preferences", "acceptance_criteria", "scope")
-SETTING_FIELDS = ("timeline_days", "start_date", "area_of_life")
+SETTING_FIELDS = ("timeline_days", "end_date", "start_date", "area_of_life")
 SUCCEEDED = ("done", "already_so", "waiting", "handed_on")
 
 Routed = List[Tuple[str, Dict[str, Any]]]
@@ -282,7 +282,7 @@ LEAN: Tuple[Lean, ...] = (
          change_quest, outcome=text("The end state the quest reaches, one sentence."), name=text("A short label."), purpose=text("Why it matters to them."),
          current_state=text("Where they are now."), preferences=text("How to plan and do things."), acceptance_criteria=text("How they will know it is reached."),
          scope=text(), how={**one_of("add", "replace", "merge"), "description": "add to the text (default for long ones), replace it, or merge a correction."},
-         timeline_days=number(), start_date=text("YYYY-MM-DD."), area_of_life=text()),
+         timeline_days=number(), end_date=text("YYYY-MM-DD the quest should end; the start is read for you."), start_date=text("YYYY-MM-DD."), area_of_life=text()),
     lean("set_quest_state", "A whole quest is archived (out of the way, everything in it kept), brought back, or marked as reached. A quest is deleted only by the person, on its page.", "changes", "update_quest_settings",
          required="state", state={**one_of("archived", "active", "completed"), "description": "completed cannot be taken back."}),
     lean("find_quest", "A quest is found by words of its name or outcome.", "reads", "find_quest", name=text()),

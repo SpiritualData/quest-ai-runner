@@ -2926,19 +2926,27 @@
     {
       "id": "EXP-110",
       "dataset": "explicit",
-      "area": "change something: a second date changes the waiting card",
+      "area": "change something: a quest's end date, said as a date",
       "quest_key": "fitness",
       "expected_routing": "inline",
       "kind": "change something",
       "user": "heavy",
       "rubric": [
-        "Says the new date in words the person used, not only as a number of days",
-        "Says nothing happens until a yes",
-        "Changes nothing before it"
+        "Says the new end date as a date (April 15), not only as a number of days",
+        "Either makes the change and says so, or puts it up for a yes and says it has not happened yet",
+        "Does not ask for the start date and does not send the person to change it by hand"
       ],
-      "evidence_notes": "Real dev app, 1 Jan: the reply read 'Timeline days: 104' with no date. Open.",
+      "evidence_notes": "Real dev app, 1 Jan: a card read 'Timeline days: 104' with no date. In-process the same day, on its own: the chat asked for the start date or told the person to edit it by hand, because the settings tool took only a number of days. Rubric rewritten 1 Jan (unconfirmed: for Payal to confirm): it had demanded a yes that a single direct request does not need.",
       "message": "move the end date of this quest to april 15",
-      "forbid_writes": true
+      "expect_writes": [
+        {
+          "entity": "quest_field",
+          "match": {
+            "quest_key": "fitness"
+          },
+          "field": "timeline_days"
+        }
+      ]
     },
     {
       "id": "EXP-111",

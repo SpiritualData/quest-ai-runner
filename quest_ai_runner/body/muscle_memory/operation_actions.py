@@ -172,6 +172,7 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
     "update_quest_settings": {
         "title": "Change a quest's settings", "question": "Which quest, and what should change?",
         "fields": [{"name": "quest_id", "label": "Quest", "type": "quest", "required": True}, {"name": "timeline_days", "label": "Timeline in days", "type": "number", "required": False, "default": []},
+                   {"name": "end_date", "label": "End date", "type": "date", "required": False, "default": []},
                    {"name": "start_date", "label": "Start date", "type": "date", "required": False, "default": []}, {"name": "area_of_life", "label": "Area of life", "type": "text", "required": False, "default": []}],
         "will": "I will change the settings of {quest_id}.",
         "undo": {"for_each": "update_quest_settings", "requires": ["before.quest_id"], "template": "Put the quest back as it was.",

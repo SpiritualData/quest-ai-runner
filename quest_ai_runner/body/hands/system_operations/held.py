@@ -4,9 +4,12 @@ Role: the host stores what is handed to it and carries it out once after a yes (
 so nobody is asked to approve something known only by its id; a call that cannot be named this way is not filed."""
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any, List, Mapping, Optional
 
 from hubofhubs.api import Receipt
+
+from quest_ai_runner.body.hands.quest_operations.tools_quest_records import pick, quest_day, quest_of_person
 
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Held, Means
 from quest_ai_runner.body.hands.system_operations.sentences import ID_TOKEN, sentences_for, values_of
@@ -69,6 +72,19 @@ def label_of(key: str) -> str:
     return key.replace("_", " ").capitalize()
 
 
+def end_date_line(client: Any, call: Call, inputs: Mapping[str, Any]) -> str:
+    """A new timeline as the day the quest would end: the person asked about a date, not a number of days. Empty when no start is known."""
+    quest_id = call.quest_id or call.subject
+    try:
+        days = int(float(str(inputs.get("timeline_days")).split()[0]))
+        quest = quest_of_person(client, quest_id)
+        begins = quest_day(inputs.get("start_date") or pick(quest, "start_date", "startDate") or pick(quest, "created_at", "createdAt"))
+        ends = begins + timedelta(days=days)
+    except Exception:      # noqa: BLE001  without a readable start, the number of days is all that can truly be said
+        return ""
+    return f"End date: {ends.strftime('%B %d, %Y').replace(' 0', ' ')} (the timeline becomes {days} days)"
+
+
 def lines_of(client: Any, call: Call, inputs: Mapping[str, Any], people: tuple, indent: str = "") -> Optional[List[str]]:
     """One line for each thing the call was given, in full. None when an id in it cannot be named."""
     lines: List[str] = []
@@ -76,7 +92,12 @@ def lines_of(client: Any, call: Call, inputs: Mapping[str, Any], people: tuple, 
         if value in (None, "", [], {}) or key in ASKED_FLAGS or key in ("quest", "quest_id", "of_no_quest") or (key == "question_id" and inputs.get("question")):
             continue
         many = value if isinstance(value, (list, tuple)) else [value]
-        if key in people:
+        ending = end_date_line(client, call, inputs) if key == "timeline_days" else ""
+        if key == "end_date" and quest_day(value):
+            ending = f"End date: {quest_day(value).strftime('%B %d, %Y').replace(' 0', ' ')}"
+        if ending:
+            lines.append(f"{indent}{ending}")
+        elif key in people:
             names = [person_name(client, call, str(v)) for v in many]
             if not all(names):
                 return None

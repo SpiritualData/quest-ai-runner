@@ -625,8 +625,8 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
             if not quest_id:
                 raise Unfit("Say which quest.")
             days, start, area = args.get("timeline_days"), args.get("start_date"), args.get("area_of_life")
-            state = args.get("state")
-            if all(value in UNSAID for value in (days, start, area, state)):
+            state, end = args.get("state"), args.get("end_date")
+            if all(value in UNSAID for value in (days, end, start, area, state)):
                 raise Unfit("Say what to change: the timeline in days, the start date, the area of life or the state.")
             if state not in UNSAID and state not in QUEST_STATES:
                 raise Unfit(f"A quest is {listed(list(QUEST_STATES))}.")
@@ -634,6 +634,16 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
             quest = quest_of_person(client, quest_id)
             fields: Dict[str, Any] = {}
             before: Dict[str, Any] = {}
+            if end not in UNSAID:      # the day it should end is what a person says; how many days that is follows from the start
+                ending = quest_day(end)
+                if ending is None:
+                    raise Unfit("The end date is a day, such as 2027-04-15.")
+                begins = quest_day(start if start not in UNSAID else pick(quest, "start_date", "startDate") or pick(quest, "created_at", "createdAt"))
+                if begins is None:
+                    raise Unfit("The quest has no start date that could be read, so say when it starts too.")
+                if ending <= begins:
+                    raise Unfit(f"The end date has to be after the quest's start on {begins.isoformat()}.")
+                days = (ending - begins).days
             if days not in UNSAID:
                 try:
                     number = int(float(str(days).split()[0]))
@@ -695,12 +705,13 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
 
     return ToolSpec(
         name="update_quest_settings", handler=handler,
-        description="Change a quest's plain settings: its timeline (how many days it runs), its start date, its area of life, or whether it is active, archived or reached.",
+        description="Change a quest's plain settings: its timeline (how many days it runs, or the day it ends), its start date, its area of life, or whether it is active, archived or reached.",
         when_to_use="The person asks to change how long a quest runs, when it starts or which area of life it is in, or to archive it, bring it back or mark it as reached. Never generated code for this.",
         when_not_to_use="The quest's own words (vision, name, purpose, current state, preferences, criteria, scope) and its goals or habits.",
         parameters={"type": "object", "required": [], "properties": {
             "quest_id": {"type": "string", "description": "The quest (defaults to this chat's quest)."},
             "timeline_days": {"type": "integer", "description": "How many days the quest runs, only if said (weeks times 7, months times 30)."},
+            "end_date": {"type": "string", "description": "YYYY-MM-DD the quest should end, when a date is said rather than a number of days. The start is read for you: never ask for it."},
             "start_date": {"type": "string", "description": "YYYY-MM-DD, only if a new start date is said."},
             "area_of_life": {"type": "string", "description": "The area of life in the person's words, only if said."},
             "state": {"type": "string", "enum": list(QUEST_STATES), "description": "Only if they ask for it: archived (out of the way, nothing is lost, it can come back), active (brought back) or completed (reached; it cannot be made active again)."}}},
