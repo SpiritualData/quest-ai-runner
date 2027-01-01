@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.44] - 2027-01-01
+
+- Pins hubofhubs v0.7.37. Chats shared with several people and AIs keep overlapping requests in order.
 - The reply about tasks queued in an order names each task and what it waits for (it showed the raw step data).
 - An autopilot run works its Solution's next UNMET milestone (it was given the first one written, met or not), is told what is already known about the Solution, and is asked to write back what it learned. A recurring task's run now gets the quest's Solutions with the same, from the quest's specification (no extra model call).
 - An autopilot run reports the Solution and milestone it was given (`result_data.worked`). A recurring task's run reads a person's verdict and words on an earlier result.
