@@ -907,6 +907,12 @@ def list_quest_goals_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
     factory = client_factory or (lambda: quest_client_from_env(env))
 
     def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        one = str(args.get("goal_id") or "")      # one goal by its id, on a quest or on none
+        if one:
+            client = factory()
+            found = client.get_goal(one) if hasattr(client, "get_goal") else None
+            row = goal_row(found, {}) if found else None
+            return ToolResult(ok=bool(row), data=[row] if row else [], text=goal_line(row) if row else "That goal could not be read.")
         quest_id = quest_id_of(args, ctx)
         if not quest_id:
             return NO_QUEST
@@ -976,6 +982,7 @@ def list_quest_goals_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
                          "create_goal). Never write goal lines into a message without reading them here."),
         parameters={"type": "object", "properties": {
             "quest_id": QUEST_ID_PARAM,
+            "goal_id": {"type": "string", "description": "Only the goal with this id, on a quest or on none (no quest_id needed)."},
             "assignee_user_id": {"type": "string", "description": "Only goals assigned to this user id."},
             "spec_solution_id": {"type": "string",
                                  "description": "Only goals linked to this strategy or milestone record id (read by the server, so only those are sent)."},
@@ -1062,7 +1069,7 @@ def find_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         wanted = words_of(args.get("name"))
         rows = reachable_quest_rows(client)
         matches = [r for r in rows if not wanted or wanted <= words_of(f"{r.get('name') or ''} {r.get('outcome') or ''}")]
-        only = str(args.get("quest_id") or "")      # not offered to a model: code asking whether one quest is reachable, however many there are
+        only = str(args.get("quest_id") or "")      # that one quest, however many there are
         if only:
             matches = [r for r in matches if str(r.get("quest_id") or r.get("id")) == only]
         if not rows and not only:
@@ -1090,7 +1097,8 @@ def find_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         parameters={"type": "object", "properties": {
             "name": {"type": "string",
                      "description": "Words from the quest's name or outcome, for example '1,000 Subscribers'. "
-                                    "Empty lists the first quests."}}},
+                                    "Empty lists the first quests."},
+            "quest_id": {"type": "string", "description": "Only the quest with this id, to read its name."}}},
         mutates=False, workflow_step=False, origin="standard",
         keywords=("quest", "find", "which", "open", "id", "name", "locate", "subscribers"))
 

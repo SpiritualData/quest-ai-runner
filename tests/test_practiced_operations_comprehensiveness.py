@@ -281,7 +281,7 @@ def test_a_request_whose_chosen_entry_needs_a_quest_the_best_candidate_did_not_i
 
     def run_step(name, arguments):
         ran.append(name)
-        return {"ok": True, "text": "q_fit: Run club - run more" if name == "find_quest" else "ok", "data": None}
+        return {"ok": True, "text": "- q_fit: Run club (run more)" if name == "find_quest" else "ok", "data": None}
 
     out = carry_out_request("Add a goal to run three times this week.", None, None, ask, run_step, found=rows, quest_id="q_fit")
     assert out["direct"] is True and out["state"] == "done" and out["operation"] == "add_goal"

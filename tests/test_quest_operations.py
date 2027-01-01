@@ -672,3 +672,27 @@ def test_a_goal_put_on_an_hour_that_is_taken_says_so_and_names_the_next_free_tim
 
     assert "Dentist" in system.now_meets(taken) and "15:30" in system.now_meets(taken)
     assert system.now_meets(free) == "" == system.now_meets({"due_date": "2126-04-02"})
+
+
+def test_a_plan_for_today_is_told_the_open_goals_it_leaves_behind_once():
+    """1 Jan 2027: a new block was planned at 10:40 while earlier goals of the day stayed open in the past."""
+    from datetime import datetime, timezone
+    from quest_ai_runner.body.hands.system_operations.cards import Waiting
+    from quest_ai_runner.consciousness.request_intake.local_time import PERSON_ZONE
+    token = PERSON_ZONE.set(timezone.utc)
+    try:
+        quest = Quest()
+        system = QuestOperations(Means(registry=registry_for(quest), client_factory=lambda: quest), Turn(message="a time block now, then a nap"))
+        today = datetime.now(timezone.utc).date().isoformat()
+        row = lambda start, end, name, goal: {"day": today, "start": start, "end": end, "name": name, "goal_id": goal}
+        system.busy = [row(0, 0, "Prompt about the brand", "goal_brand"), row(1439, 1440, "Evening walk", "goal_walk"), row(0, 0, "Dentist", "")]
+        assert system.left_behind() == ""      # nothing was planned today yet
+        system.waiting.append(Waiting("create_quest_goal", {"title": "Get AI prompts going", "due_date": today, "start_time": "10:40", "duration_minutes": 15}, "", "x"))
+        told = system.left_behind()
+        assert "Prompt about the brand" in told and "goal_brand" in told and "Evening walk" not in told and "Dentist" not in told
+        assert system.left_behind() == ""
+        system.told_left_behind.clear()
+        system.waiting.append(Waiting("update_goal", {"goal_id": "goal_brand", "due_date": today, "start_time": "23:00"}, "", "y"))
+        assert system.left_behind() == ""
+    finally:
+        PERSON_ZONE.reset(token)

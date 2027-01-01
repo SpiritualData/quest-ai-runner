@@ -17,7 +17,7 @@ from quest_ai_runner.body.muscle_memory import practiced_outcomes
 from datetime import date
 
 from quest_ai_runner.body.muscle_memory.operation_actions import defaults_for, original_of
-from quest_ai_runner.body.muscle_memory.reply_presentation import Names, has_internal_id, plain_text
+from quest_ai_runner.body.muscle_memory.reply_presentation import INTERNAL_ID, Names, has_internal_id, named_kind, plain_text
 
 log = logging.getLogger("quest_ai_runner.muscle_memory")
 OPTIONS_LIMIT = 25
@@ -34,6 +34,7 @@ class Kit:
         self.base = run_step
         self.read_quests = bool(self.names.quests)
         self.read_goals = bool(self.names.goals)
+        self.asked: set = set()
 
     def run(self, call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
         result = self.base(call, arguments)
@@ -58,13 +59,29 @@ class Kit:
         return self
 
     def show(self, name: str, value: Any) -> Optional[str]:
-        """What a person reads for ``value``; a quest or goal this turn has not named yet is read once, so a reply names it rather than showing its key."""
+        """What a person reads for ``value``; a quest or goal this turn has not named yet is read, so a reply names it rather than showing its key."""
         name = name.split(PART, 1)[-1]
         shown = self.names.show(name, value)
-        if shown is None and name in ("quest_id", "goal_id"):
-            self.ensure({"quest" if name == "quest_id" else "goal"})
+        kind = named_kind(name)
+        if shown is None and kind and isinstance(value, str) and value:
+            self.ensure({kind})
+            if self.names.show(name, value) is None:
+                self.read_one(kind, value)
             shown = self.names.show(name, value)
         return shown
+
+    def read_one(self, kind: str, key: str) -> None:
+        """Read one quest or goal by its id: the lists above hold one page of quests and the open goals of a few of them, and a day goal is on no quest."""
+        if (kind, key) in self.asked:
+            return
+        self.asked.add((kind, key))
+        try:
+            if kind == "quest":
+                self.run("find_quest", {"quest_id": key})
+            else:
+                self.run("list_quest_goals", {"goal_id": key})
+        except Exception:  # noqa: BLE001 -- the view then says the name could not be read
+            log.debug("could not read the name of %s %s", kind, key, exc_info=True)
 
     def choices(self, name: str, field: Mapping[str, Any]) -> List[Dict[str, str]]:
         if field.get("choices") is not None:      # listed when the record was made
@@ -98,7 +115,7 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
         kit.prime(record)
     kept = [step["data"][KEPT] for step in record.get("steps") or () if isinstance((step.get("data") or {}).get(KEPT), Mapping)] if record.get("state") in ("done", "undone") else []
     said = str(((record.get("declared") or {}).get("undo") or {}).get("template") or "Undone.") if record.get("state") == "undone" else " ".join(str(step.get("said") or "") for step in record.get("steps") or ()).strip()
-    also = {ALSO: view_of(record[ALSO])} if isinstance(record.get(ALSO), Mapping) else {}
+    also = {ALSO: view_of(record[ALSO], run_step, kit.names)} if isinstance(record.get(ALSO), Mapping) else {}
     view = practiced_view(record, kit.show, kit.choices)
     if record.get(TOLD) and not view["parameters"] and record.get("arguments"):      # several changes made at once: the plan that was answered stays readable, though none of it is edited here
         view["parameters"] = practiced_view({**record, "state": "awaiting_approval"}, kit.show, kit.choices)["parameters"]
@@ -107,11 +124,29 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
         if several:      # the screen sets the values of each change apart
             parameter["group"] = number
     told_before(record, view["parameters"], kit)
+    without_ids(view["parameters"])
     second = same_day({p["name"]: (p["type"], p["value"]) for p in view["parameters"]})
     view["parameters"] = [p for p in view["parameters"] if p["name"] not in second]      # one day held under two names is shown once, as the day
     # Carried out as far as an ask for the person's approval: the screen must not call that done.
     asked = record.get("state") == "done" and any((step.get("data") or {}).get("decision_id") and not (step.get("data") or {}).get("created") for step in record.get("steps") or ())
     return {**view, **({KEPT: kept, "said": said} if kept else {}), **({TOLD: True} if record.get(TOLD) else {}), **({ASKED_APPROVAL: True} if asked else {}), **also}
+
+
+#: What a value reads as when what it points at cannot be read: a person is never shown an id.
+UNREAD = {"quest": "A quest whose name could not be read", "goal": "A goal whose name could not be read", "": "An item whose name could not be read"}
+
+
+def without_ids(parameters: List[Dict[str, Any]]) -> None:
+    """Put words where a display (or its earlier value) is still a bare id."""
+    for parameter in parameters:
+        kind = named_kind(parameter["name"].split(PART, 1)[-1])
+        for key in ("display", WAS):
+            shown = str(parameter.get(key) or "")
+            if shown and (INTERNAL_ID.fullmatch(shown) or (kind and key == "display" and shown == str(parameter.get("value")))):
+                parameter[key] = UNREAD[kind]
+        for option in parameter.get("options") or ():
+            if INTERNAL_ID.fullmatch(str(option.get("label") or "")) or (kind and option.get("label") == option.get("value")):
+                option["label"] = UNREAD[kind]
 
 
 def told_before(record: Mapping[str, Any], parameters: List[Dict[str, Any]], kit: "Kit") -> None:
@@ -217,12 +252,12 @@ def undo_item(record: Mapping[str, Any], run_step: RunStep, context: str = "") -
     return {"ok": True, "reply": out["reply"], "record": became, "view": view_of(became, run_step, kit.names), "unchanged": bool(out.get("unchanged"))}
 
 
-def cancel_item(record: Mapping[str, Any]) -> Dict[str, Any]:
+def cancel_item(record: Mapping[str, Any], run_step: Optional[RunStep] = None) -> Dict[str, Any]:
     """Cancel an operation that waited: nothing ran."""
     if record.get("state") not in ("awaiting_approval", "asking"):
         return {"ok": False, "why": "only an operation that is waiting can be cancelled"}
     cancelled = with_also(record, cancel_record(record))
-    return {"ok": True, "reply": "Cancelled. Nothing was changed.", "record": cancelled, "view": view_of(cancelled)}
+    return {"ok": True, "reply": "Cancelled. Nothing was changed.", "record": cancelled, "view": view_of(cancelled, run_step)}
 
 
 def unlearn(record: Mapping[str, Any]) -> None:

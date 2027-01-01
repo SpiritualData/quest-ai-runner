@@ -92,6 +92,11 @@ def clock_words(value: str) -> str:
     return f"{moment.hour % 12 or 12}:{moment.minute:02d} {'AM' if moment.hour < 12 else 'PM'}"
 
 
+def named_kind(key: str) -> str:
+    """``quest`` or ``goal`` when argument ``key`` holds the id of one (``goal_id``, ``parent_goal_id``, ``related_goal_id``), else ""."""
+    return "quest" if key == "quest_id" else "goal" if key.endswith("goal_id") else ""
+
+
 class Names:
     """What a turn has already read, kept to name things in its reply: the quests (``find_quest`` rows) and the goals (``list_quest_goals`` rows)."""
 
@@ -131,10 +136,8 @@ class Names:
             return ", ".join(self.show(key, one) or str(one) for one in value) or None
         if isinstance(value, Mapping):
             return "; ".join(f"{name}: {held}" for name, held in value.items()) or None
-        if key == "quest_id":
-            return self.quests.get(text)
-        if key == "goal_id":
-            return self.goals.get(text)
+        if named_kind(key):
+            return (self.quests if named_kind(key) == "quest" else self.goals).get(text)
         if key in DATE_KEYS:
             found = ISO_DATE.search(text)
             if found:

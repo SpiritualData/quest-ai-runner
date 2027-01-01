@@ -372,3 +372,48 @@ def test_a_day_changed_on_a_card_that_shows_it_once_is_saved_under_both_its_name
     given = practiced_actions.with_same_day(record, {"1.due_date": "2026-12-31", "2.due_date": "2026-12-30"})
     assert given == {"1.due_date": "2026-12-31", "1.period": "2026-12-31", "2.due_date": "2026-12-30"}      # a week is no second name of a day
     assert practiced_actions.with_same_day(record, {"title": "Buy envelopes"}) == {"title": "Buy envelopes"}
+
+
+def test_a_card_names_every_quest_and_goal_by_reading_each_one_and_never_shows_an_id():
+    """1 Jan 2027: a card showed goal_7f385771a14f, quest_257426024f82 and a day goal's UUID: a quest past the list's first page, a goal on no quest."""
+    from quest_ai_runner.body.hands.system_operations.cards import record_of
+    day_goal = "25bfd80b-55d5-465f-8a1c-bd4ec6ff2e2f"
+
+    def run_step(call, arguments):
+        if call == "find_quest":
+            one = arguments.get("quest_id")
+            return {"ok": True, "text": "", "data": [{"quest_id": one, "name": "Grow the Academy"}] if one else [{"quest_id": "quest_aaaaaaaaaaaa", "name": "First page"}]}
+        if call == "list_quest_goals" and arguments.get("goal_id"):
+            rows = [{"id": day_goal, "title": "Daily Manifestation"}] if arguments["goal_id"] == day_goal else []
+            return {"ok": bool(rows), "text": "", "data": rows}
+        return {"ok": True, "text": "", "data": []}
+    changes = [("update_goal", {"goal_id": day_goal, "start_time": "11:00", "quest_id": "quest_257426024f82"}),
+               ("update_goal", {"goal_id": "goal_7f385771a14f", "start_time": "17:00"})]
+    record = record_of("awaiting_approval", changes, "update my goals today", lambda name: None)
+    for view in (practiced_actions.view_of(record, run_step), practiced_actions.cancel_item(record, run_step)["view"]):
+        shown = {p["name"]: p["display"] for p in view["parameters"]}
+        if view["state"] == "cancelled" and not shown:
+            continue
+        assert shown["1.goal_id"] == "Daily Manifestation" and shown["1.quest_id"] == "Grow the Academy"
+        assert shown["2.goal_id"] == practiced_actions.UNREAD["goal"]
+        assert "quest_257426024f82" not in json.dumps([[p["display"], [o["label"] for o in p.get("options", [])]] for p in view["parameters"]])
+
+
+def test_the_read_tools_take_an_id_through_the_registry():
+    """The registry drops an argument a read tool does not declare, so reading one quest or goal by id must be declared."""
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import find_quest_spec, list_quest_goals_spec
+    from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry
+
+    class Client:
+        def list_my_quests(self):
+            return [{"quest_id": f"quest_{n:012d}", "name": f"Quest {n}"} for n in range(20)]
+
+        def list_teams(self):
+            return []
+
+        def get_goal(self, goal_id):
+            return {"id": goal_id, "name": "Daily Manifestation"}
+
+    registry = ToolRegistry([find_quest_spec({}, Client), list_quest_goals_spec({}, Client)])
+    assert registry.invoke("find_quest", {"quest_id": "quest_000000000019"}, ToolContext()).data[0]["name"] == "Quest 19"
+    assert registry.invoke("list_quest_goals", {"goal_id": "goal_7f385771a14f"}, ToolContext()).data[0]["title"] == "Daily Manifestation"

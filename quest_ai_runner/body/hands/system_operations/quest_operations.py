@@ -117,6 +117,7 @@ class QuestOperations(SystemOperating):
         self.busy: Sequence[Mapping[str, Any]] = ()          # what stands on an hour of their days (day, start, end, name, goal_id)
         self.regular: Sequence[Mapping[str, Any]] = ()       # the regular weekdays of a quest of theirs (quest_id, days, said, goals)
         self.told_of_a_clash: set = set()
+        self.told_left_behind: set = set()          # goals of today a plan was already told it leaves behind
         self.worked_on: list = []                            # the quests this turn's calls were about, the last one last
 
     def entries(self) -> Mapping[str, Entry]:
@@ -243,8 +244,9 @@ class QuestOperations(SystemOperating):
             return replace(receipt, raises=ANSWER_THAT_WAY)
         if name in RECEIPT_DRAWN:
             return replace(receipt, shown=self.turn.cards, raises=self.still_planned(receipt))
-        meets = self.now_meets(inputs) if receipt.state == "done" and effect != "reads" else ""
-        return replace(receipt, raises=meets) if meets else receipt
+        changed = receipt.state == "done" and effect != "reads"
+        raised = " ".join(part for part in ((self.now_meets(inputs), self.left_behind()) if changed else ()) if part)
+        return replace(receipt, raises=raised) if raised else receipt
 
     def take_back(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         """One call of an undo. The quest of the change is an input only of a tool that takes one; for any other it is where the call is made."""
@@ -303,7 +305,7 @@ class QuestOperations(SystemOperating):
             self.waiting[:] = [w for w in self.waiting if w.operation != name or w.inputs.get("question_id") != kept.get("question_id")]
         self.waiting.append(Waiting(name, kept, quest_id, sentence))
         holds = "It has not started: it runs only if you choose Run." if name == "hand_to_environment" else "Nothing changes until you say yes."
-        return Receipt(name, "waiting", effect, why=f"{sentence} {holds}")
+        return Receipt(name, "waiting", effect, why=f"{sentence} {holds}", raises=self.left_behind())
 
     def unshown(self, receipts: Sequence[Receipt]) -> Sequence[Receipt]:
         """Those of these waiting changes that stand on this turn's card. The card is drawn with the reply, so until then they can be taken off."""
@@ -334,6 +336,25 @@ class QuestOperations(SystemOperating):
             return ""
         free = self.free_after(*span, moved=str(inputs.get("goal_id") or ""))
         return f"at that hour it overlaps {meets}. Say so, and " + (f"offer to move it to {free // 60:02d}:{free % 60:02d}, the next free time that day." if free is not None else "ask which of the two to move.")
+
+    def left_behind(self) -> str:
+        """Their goals of today, still open, that a plan of this turn strands: the hour has passed, or what was just put on today runs over them, and no change of this turn
+        moves them. Each is told once, so a plan that is answered is not argued with again."""
+        now = datetime.now(PERSON_ZONE.get())
+        today, minute = now.date().isoformat(), now.hour * 60 + now.minute
+        changes = [w.inputs for w in self.waiting] + [made[1] for made in self.turn.made]
+        planned = [span for inputs in changes if (span := span_of(inputs, self.busy)) and span[0] == today]
+        if not PERSON_ZONE.get() or not planned:
+            return ""
+        moved = {str(inputs.get("goal_id")) for inputs in changes if inputs.get("goal_id")} | self.told_left_behind
+        left = [row for row in self.busy if row["day"] == today and row.get("goal_id") and str(row["goal_id"]) not in moved
+                and (row["end"] <= minute or any(row["start"] < end and start < row["end"] for _, start, end in planned))]
+        if not left:
+            return ""
+        self.told_left_behind |= {str(row["goal_id"]) for row in left}
+        named = "; ".join(f"\u201c{row['name']}\u201d ({row['start'] // 60:02d}:{row['start'] % 60:02d} to {row['end'] // 60:02d}:{row['end'] % 60:02d}, goal_id {row['goal_id']})" for row in left)
+        return (f"today would still not work as a whole: these open goals are at an hour that has passed or that the new plan takes: {named}. In this same reply move each to a free time after now or to another day "
+                "with change_goal, one that the new time is for into that time, so that no open goal of today is left behind.")
 
     def free_after(self, day: str, start: int, end: int, moved: str = "") -> Optional[int]:
         """The first minute from ``start`` on where something of that length meets nothing on ``day``; None when the day has none."""

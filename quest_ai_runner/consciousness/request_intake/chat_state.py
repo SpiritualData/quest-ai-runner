@@ -191,13 +191,13 @@ class ConversationOperations(SystemOperating):
         if not self.chat.claim_waiting(message_id):
             return Receipt(name, "already_so", "changes", said="That card was already run or cancelled.")
         if name == CANCEL_WAITING:
-            out = cancel_item(waiting)
+            out = cancel_item(waiting, self.run_step_for(record, person))
         else:
             out = run_waiting(record, {}, self.run_step_for(record, person))
         if not out.get("ok"):
             if not out.get("unfinished"):      # nothing was changed: it still waits. After a partial change it stays taken, so nothing runs twice
                 self.chat.release_waiting(message_id)
-                self.became(card, dict(waiting), view_of(waiting))
+                self.became(card, dict(waiting), view_of(waiting, self.run_step_for(record, person)))
             return Receipt(name, "failed", "changes", why=str(out.get("why") or "it did not run"))
         self.became(card, out["record"], out["view"], out["reply"])
         return Receipt(name, "done", "changes", said=out["reply"])
