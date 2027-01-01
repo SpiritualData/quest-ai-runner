@@ -195,3 +195,6 @@ S33,offer-steps-that-similar-requests-needed,No way is in use: the request flow 
 S26,plan-and-respond-to-a-request,one_record is the hub implementation this repository adopts; its specification is the hub's.
 S12,use-the-best-tool-of-each-category:rules_only,"The live reach judge left with the old request loop (fadee15a); rules_only is measured so the cases keep a floor. Pending: whether the flow needs a reach judge."
 S26,check-a-decision-with-independent-views,agreement_check is the hub implementation this repository adopts; its specification is the hub's.
+Q2,metric-take-part-in-a-shared-chat,"Its model-free check of the cases is a separate arm (reference_replies), run by hand. As a first stage it blocks the live arm, which cannot pass a stage that calls no model."
+Q2,metric-overlapping-chat-requests,"Its model-free check of the cases is a separate arm (reference_replies), run by hand. As a first stage it blocks the live arm, which cannot pass a stage that calls no model."
+Q2,metric-dependent-quest-work,"Its model-free check of the cases is a separate arm (reference_replies), run by hand. As a first stage it blocks the live arm, which cannot pass a stage that calls no model."
