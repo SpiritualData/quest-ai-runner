@@ -57,12 +57,12 @@ run_or_skip = quest_autopilot(quest_id_and_time, daily_budget=daily_budget, cade
 - **Used by:** [Declare what runs and what it costs](../../quest_ai_runner/README.md), [Think critically about a request](../../quest_ai_runner/intelligence/SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-autopilot", 'quest-id')`
 - **Selected implementation:** **[Scripted-Client Gate Evaluation Arm](../../quest_ai_runner/intelligence/SPECS.md#quest-autopilotlive_pass):** Runs the production autopilot pass for one quest against a client that answers only what a gate reads and a pinned clock, recording anything reached past the gates, so the outcome is exactly a skip reason or passage.
-- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Only the decision to run is scored. When a run is due is the backend's scheduler and the hub's Proactivity, and what the run writes once it goes ahead is unmeasured beyond size (assemble-a-prompt).
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)**
-- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-goal-routing):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-goal-routing):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: How well a real fast-tier judge reads scope is not measured here; it is the same cases run with a model provider, by decision.
   - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (scripted-check, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
@@ -75,7 +75,7 @@ run_or_skip = quest_autopilot(quest_id_and_time, daily_budget=daily_budget, cade
 |---|---|---|---|---|
 | 1 | Scripted-Client Gate Evaluation Arm (`live_pass`) | 100% (12 of 12 cases) | free | selected |
 
-**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass)**. The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below

@@ -21,9 +21,7 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 
 How sure: `acp_runner` and `real_process`, `subprocess_runner` are level.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

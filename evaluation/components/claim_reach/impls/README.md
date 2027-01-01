@@ -15,12 +15,12 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`, retired) | 100% (12 of 12 cases) | free |  |
-| 2 | Rules Only, No Model (Floor) (`rules_only`) | 83% (10 of 12 cases) | free |  |
+| 1 | Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`, retired) | 100% (24 of 24 in 2 runs of 12 cases) | free |  |
+| 2 | Rules Only, No Model (Floor) (`rules_only`) | 83% (20 of 24 in 2 runs of 12 cases) | free |  |
 
-How sure: not yet. The lead of `scripted_ideal` over `rules_only` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `scripted_ideal` over `rules_only` isn't enough to expect the same on other cases, and more would settle it.
 
-**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/SPECS.md#metric-for-use-the-best-tool-of-each-category)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/SPECS.md#metric-for-use-the-best-tool-of-each-category)**. Per implementation on the same cases: share of goals met, share of claims matching the inventory, share of claimed acts with a receipt, cost and tokens per goal, wall time, context tokens before the first change, boundary and scope violations, and the combined score with its weights; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

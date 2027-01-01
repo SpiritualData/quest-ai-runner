@@ -17,27 +17,25 @@ Part of [Quest Consciousness](../README.md)
 - **Used by:** [Put each request with its fitting representative](../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Remember across requests](../../intelligence/higher_mind/objectives/SPECS.md#remember-across-requests), [Make the assistant each Quest user's own](../../README.md)
 - **Entry call:** `quest_ai_runner.run("learn-from-feedback", 'quest-id')`
 - **Selected implementation:** **[File-Backed Feedback Ledger](SPECS.md#learn-from-feedbackledger):** Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer. The class is the hub's (learn-from-feedback:ledger); here it is measured with Quest's guidance cards.
-- **Metric:** **[Measure implementations on real cases](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Its misses are guidance-selection precision, not storage; fidelity of the stored words is pinned by tests/test_feedback_ledger*.py.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[reference-set-check](../../self/measuring_methods/SPECS.md#reference-set-check)**
     - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
-- Implemented by: [`quest_ai_runner/consciousness/feedback_learning/__init__.py`](__init__.py), [`quest_ai_runner/consciousness/feedback_learning/failing_parts.json`](failing_parts.json), [`quest_ai_runner/consciousness/feedback_learning/feedback_processor.py`](feedback_processor.py), [`quest_ai_runner/consciousness/feedback_learning/interface.py`](interface.py), [`evaluation/components/feedback_loop/impls/ledger_guidance.py`](../../../evaluation/components/feedback_loop/impls/ledger_guidance.py), [`quest_ai_runner/body/internal_context/card_store/__init__.py`](../../body/internal_context/card_store/__init__.py), [`quest_ai_runner/body/internal_context/card_store/card_cache_file.py`](../../body/internal_context/card_store/card_cache_file.py), [`quest_ai_runner/body/internal_context/card_store/card_limit_report.py`](../../body/internal_context/card_store/card_limit_report.py) and 70 more
+- Implemented by: [`quest_ai_runner/consciousness/feedback_learning/__init__.py`](__init__.py), [`quest_ai_runner/consciousness/feedback_learning/failing_parts.json`](failing_parts.json), [`quest_ai_runner/consciousness/feedback_learning/feedback_processor.py`](feedback_processor.py), [`quest_ai_runner/consciousness/feedback_learning/interface.py`](interface.py), [`evaluation/components/feedback_loop/impls/ledger_guidance.py`](../../../evaluation/components/feedback_loop/impls/ledger_guidance.py), [`quest_ai_runner/body/internal_context/card_store/__init__.py`](../../body/internal_context/card_store/__init__.py), [`quest_ai_runner/body/internal_context/card_store/card_cache_file.py`](../../body/internal_context/card_store/card_cache_file.py), [`quest_ai_runner/body/internal_context/card_store/card_limit_report.py`](../../body/internal_context/card_store/card_limit_report.py) and 71 more
 
 ### Top implementations of Learn from feedback
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | `ledger_guidance` | 75% (12 of 16 cases) | free |  |
-| 2 | `dump_all` | 50% (8 of 16 cases) | free |  |
-| 3 | `no_memory` | 25% (4 of 16 cases) | free |  |
+| 1 | `ledger_guidance` | 75% (24 of 32 in 2 runs of 16 cases) | free |  |
+| 2 | `dump_all` | 50% (16 of 32 in 2 runs of 16 cases) | free |  |
+| 3 | `no_memory` | 25% (8 of 32 in 2 runs of 16 cases) | free |  |
 
-How sure: not yet. The lead of `ledger_guidance` over `dump_all`, `no_memory` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `ledger_guidance` over `dump_all`, `no_memory` isn't enough to expect the same on other cases, and more would settle it.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

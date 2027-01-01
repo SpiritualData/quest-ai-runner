@@ -19,7 +19,7 @@ Part of [Quest Consciousness](../README.md)
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
-**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-help-users-discover-what-works-for-their-intents)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-help-users-discover-what-works-for-their-intents)**. The balanced score of each implementation on the same Quest cases, one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

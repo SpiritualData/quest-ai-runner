@@ -28,7 +28,7 @@ Part of [Quest Intents](../README.md)
 - **Used by:** [Work from the person's quests](../../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("know-what-is-next-on-quests", ...)`
 - **Selected implementation:** **[Quest Records to the Hub](SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. ESOI orders each quest's open steps, the hub's Ask the question that matters most weighs the interruption, and its Understand next focus compares each quest's first step.
-- **Metric:** **[Check answers against labels](SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** Show the people who rely on an implementation's answers how well it does on cases it has not seen.
+- **Metric:** **[Check answers against labels](SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** The share of written holdings whose situation and applications are what their writer expects; then, over everyone who uses Quest, applications finished over finished and passed over.
   - **Formula:** [(labelled-answer-check, 1)]
   - **Measured by:**
     - **[labelled-answer-check](../../../../self/measuring_methods/SPECS.md#labelled-answer-check)**
@@ -42,7 +42,7 @@ Part of [Quest Intents](../README.md)
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
-**How it is scored:** **[Check answers against labels](SPECS.md#metric-for-know-what-is-next-on-a-persons-quests)**. Show the people who rely on an implementation's answers how well it does on cases it has not seen.
+**How it is scored:** **[Check answers against labels](SPECS.md#metric-for-know-what-is-next-on-a-persons-quests)**. The share of written holdings whose situation and applications are what their writer expects; then, over everyone who uses Quest, applications finished over finished and passed over.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
@@ -53,7 +53,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics
 
-- **[Check answers against labels](SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** Show the people who rely on an implementation's answers how well it does on cases it has not seen.
+- **[Check answers against labels](SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** The share of written holdings whose situation and applications are what their writer expects; then, over everyone who uses Quest, applications finished over finished and passed over.
 
 ## Where to go next
 

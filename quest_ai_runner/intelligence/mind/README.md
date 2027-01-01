@@ -69,12 +69,12 @@ Solutions, each with this intent's own answer ([the file](applied_solutions.csv)
 - **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-assemble-a-prompt):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-assemble-a-prompt):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The shares of the window and the dollar caps are policy stated in budget_inputs.json for a human to confirm, and the fixtures are generated filler at incident-measured sizes, not real content. Right-context quality is measured by select-context and gather-evidence, not here.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-dashboard-suggestion-answers):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-dashboard-suggestion-answers):** Offline: the snapshot and opening tests (tests/test_status_snapshot.py), pass or fail. Live: the share of checks passed by the consumer's recommended-inputs run (three suggestions on four seeded accounts: a busy quest, a quest with only a name, one of several quests, a quest with nothing due this week), read with the replies beside it, since wording a check cannot judge is read by a person. Cannot see: The live checks are patterns over reply text: they catch a missing quest name, a repeat or an invented percentage, not whether advice is wise, so a 100 percent run still needs its replies read. Four seeded accounts, one model draw each: a run varies.
   - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (build-a-world-for-a-request-to-act-on, 0.25), (second-reading, 0.25)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -91,7 +91,7 @@ Solutions, each with this intent's own answer ([the file](applied_solutions.csv)
 
 How sure: `situational` and `live` are level.
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-assemble-a-prompt)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-assemble-a-prompt)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Plan a request into pieces](SPECS.md#plan-a-request-into-pieces) ([`plan-a-request-into-pieces`](SPECS.md#plan-a-request-into-pieces))
@@ -104,13 +104,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind), [Take in requests from anywhere](../../consciousness/request_intake/SPECS.md#take-in-the-world)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
-- **Metric:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The pre-route is not decided here (pre_route_then_planner is the operate-a-quest stack measured on routing only and ties the planner at no lower cost).
   - **Formula:** [(measurement-harness, 0.3333), (when-metrics-are-run, 0.3333), (labelled-answer-check, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)**
     - **[labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)**
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-plan-a-request-into-pieces-core-ml-tasks):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-plan-a-request-into-pieces-core-ml-tasks):** Accuracy of each implementation on the same cases, with cost per correct answer as the tie-break. Cannot see: Only the message router alternatives and the registry-conditioned intent routing have recorded runs; which-quest classification, area-of-life classification and the three recommenders have no labelled case set, and the two which-quest rankers do the same job on separate paths.
   - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -125,11 +125,11 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | Full Planner Decision (`qar_planner`) | 91% (49 of 54 cases) | $0.0051 |  |
 | 3 | `pre_route_then_planner` | 89% (48 of 54 cases) | $0.0015 |  |
 
-How sure: not yet. The lead of `single_prompt` over `pre_route_then_planner`, `qar_planner` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `single_prompt` over `pre_route_then_planner`, `qar_planner` isn't enough to expect the same on other cases, and more would settle it.
 
 1 more compared; the full list is in the results log.
 
-**How it is scored:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Show Quest work and what an answer rests on](SPECS.md#quest-work-shown) ([`quest-work-shown`](SPECS.md#quest-work-shown))
@@ -150,20 +150,20 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Judge the assistant by a person's whole day](../../README.md)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Judge response quality](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer):** Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set, arm or command exists yet. Faithfulness is judged against the trace the runner kept, so a trace that omits a step makes a fabricated step look unsupported only when the cases hold it; whether people read the explanation is not measured. Reads the explanation call only; explain-qar checks the documentation, not this. The trace_template arm makes no answer call but its cases are graded by a model. Build needed: a deterministic structure check of the explanation payload as an offline arm.
   - **Formula:** [(measurement-harness, 0.3333), (judge-response-quality, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[Judge response quality](../critical_thinking/SPECS.md#judge-response-quality)**
     - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-work-trace-experience):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Judge response quality](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-work-trace-experience):** Per arm on the same turns: turns passed out of turns run (a turn passes when it clears the gate, has parity, shows something when there was work and every shown element earns its place), the gate failures, the parity breaks, and the pooled share of shown elements that earn their place on the real turns; one row per run pinned to the commit and the cases hash. The highest passed count is the default, labelled significant or best guess; an exact tie keeps the incumbent. Cost and time are not part of this metric: the judge runs on the Claude Code subscription. Cannot see: The judge is the `claude-sonnet` family alias on the Claude Code subscription (exact id not logged), rubric JUDGE_RULE in score.py, one call per turn, arm and run; real turns were captured on Haiku `claude-haiku-5-5`. It is a model reading the question, the reply and the elements, so its verdicts vary between runs and it is strict about elements the reply does not cite. Offline turns are hand-built from real shapes and carry no judged value. The screenshot stage is a human-style review, not a number. The Trail's words (live line, summary, group rows) are composed by quest-frontend workTrace.ts, the file the app renders from, and printed for the judge by scripts/run-worktrace-view.js; only the plain list's own wording lives in that script. The judge reads the whole reply (it was shown 900 characters until 2026-11-01).
   - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (judge-response-quality, 0.25), (real-use-replay, 0.25)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
     - **[Judge response quality](../critical_thinking/SPECS.md#judge-response-quality)**
     - **[real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)**
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-narrate-a-turn):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Judge response quality](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-narrate-a-turn):** Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set, arm or command exists yet. NOT BUILT: unmeasured until its arm exists. Support is judged against the event list, not against whether the person found the beat useful; a bland beat is always supported, so a length or specificity floor is needed in the cases.
   - **Formula:** [(measurement-harness, 0.25), (judge-response-quality, 0.25), (real-use-replay, 0.25), (resource-metering, 0.25)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -175,12 +175,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | One Model Call Writes the Explanation from the Trace (Today) (`model_explanation`) | score 0.79 (9 of 10 cases) | $0.0095 |  |
-| 2 | Template over the Trace, No Model Call (Floor, Proposed) (`trace_template`) | score 0.72 (7 of 10 cases) | $0.0080 |  |
+| 1 | One Model Call Writes the Explanation from the Trace (Today) (`model_explanation`) | score not known (9 of 10 cases) | $0.0095 |  |
+| 2 | Template over the Trace, No Model Call (Floor, Proposed) (`trace_template`) | score not known (7 of 10 cases) | $0.0080 |  |
 
-How sure: not yet. The lead of `model_explanation` over `trace_template` could be chance, and more cases would settle it.
+How sure: no verdict between trace_template and model_explanation: of model_explanation, the score isn't known: an earlier version worked it out on the averages of the run, [balance.explain_an_answer] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run explain_an_answer --impl model_explanation --record`.
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Judge response quality](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer)**. Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Replay known operations](SPECS.md#replay-known-operations) ([`replay-known-operations`](SPECS.md#replay-known-operations))
@@ -198,7 +198,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** `@esoi/evolve-python-code`
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-replay-known-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-replay-known-operations):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The rule model was written with the cases in view, so the offline arm proves the replay engine (nominate, fill-args, mutating guard, learning), not a real model's judgment.
   - **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -214,7 +214,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 How sure: `planner_only_offline` and `recipe_replay_offline` are level.
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-replay-known-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-replay-known-operations)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Reply in steps](SPECS.md#reply-in-steps) ([`reply-in-steps`](SPECS.md#reply-in-steps))
@@ -232,7 +232,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** `@esoi/evolve-python-code`
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-reply-in-steps):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-reply-in-steps):** Per implementation on the same labelled cases (a missing credential is blocked on a person, a tool fault is not): cases passed by kind, one row per run pinned to the commit and the cases hash. Built: the offline tier, the real policy against the incumbent and a spam baseline, no model. Not built: the real-turn tiers (one, ten, thirty on haiku through the claude CLI with the switch on) and the blinded value reading; their thresholds are unset until the first real turns exist. Cannot see: The offline cases are labelled by construction from the design page, so they check the policy against the design and not against what people find useful; real unmet turns and the value reading are not built; the thresholds for the final tier are unset.
   - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (labelled-answer-check, 0.25), (second-reading, 0.25)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -248,9 +248,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | Behaviour Before the Build (No Interim for an Unmet Attempt) (`today`) | 58% (14 of 24 cases) | free |  |
 | 3 | An Interim on Every Unmet Attempt (Spam Baseline) (`every_attempt`) | 8% (2 of 24 cases) | free |  |
 
-How sure: chance alone would rarely give `gated` a lead this large.
+How sure: the lead of `gated` is large enough to expect it on other cases like these.
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-reply-in-steps)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-reply-in-steps)**. Per implementation on the same labelled cases (a missing credential is blocked on a person, a tool fault is not): cases passed by kind, one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Show progress](SPECS.md#show-progress) ([`show-progress`](SPECS.md#show-progress))
@@ -268,12 +268,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** `@esoi/evolve-python-code`
 - **Entry call:** `quest_ai_runner.run("show-progress", {'event': 'milestone', 'mode': 'background'})`
 - **Selected implementation:** **[Stream, Milestone and Fan-Out Sinks](SPECS.md#show-progressstream):** The stream sink forwards every event to the consumer's stream, the milestone sink forwards only the always-surfacing event types to named callbacks, and the fan-out sink sends live events to both and supports detaching the live side. A failing forward or callback never breaks the run.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Scores the sinks, not which events the orchestrator emits.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress-incremental-output-and-still-working):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress-incremental-output-and-still-working):** The pass rate, passed cases out of cases run, of the progress_sinks implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so implementations are not ranked and a deliberately broken baseline must fail the same cases.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -283,11 +283,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Sink Policy Cases (`progress_sinks`) | 100% (14 of 14 cases) | free |  |
+| 1 | Sink Policy Cases (`progress_sinks`) | 100% (28 of 28 in 2 runs of 14 cases) | free |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress)**. The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Route a request](SPECS.md#route-a-request) ([`route-a-request`](SPECS.md#route-a-request))
@@ -295,7 +293,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** `@esoi/evolve-python-code`
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-route-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-route-a-request):** Invented public requests (evaluation/components/route_a_request/build_cases.py, 41); on a machine that holds them, the private chat-quality requests with a route label kept beside the data (route_labels.jsonl); and the private real requests tagged with the path that serves each (QAR_PRIVATE_PATH_TAGS_DATASET; 321 distinct requests of eight paths, copies of one request collapsed into one case that shares one fold, and about 100 measured as a stratified sample over the paths with --sample 100, the rest serving only as examples). A tagged request is right when the path chosen is its expected path, one of its also-needed paths or an adjudicated acceptable path; arms that learn from labelled requests are cross-validated over five fixed folds, so a case is never an example for itself or its fold; a team-chat message the chat's own gate stops before any arm is no_action for every arm. An arm that names only a route is right on a path case when its route is the one an accepted path implies, and the row says so. One number: the share routed to what the request asks for. No request text is recorded in a row or a log. Cannot see: The labels are a reader's judgment; the ceiling is their agreement. The private path set is skewed to work requests (one request tagged web_search, none decline). The arms that name a path cannot say draft, so they lose the draft cases of the invented set. planner_derived is read through decide_path over the end-to-end fixture world with no conversation context, and costs many calls per case, so it is run on staged samples only.
   - **Formula:** [(measurement-harness, 0.2), (labelled-answer-check, 0.2), (real-use-replay, 0.2), (parent-confirmation, 0.2), (when-metrics-are-run, 0.2)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -312,11 +310,11 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | One call over the nearest labelled requests (`examples_classifier`) | 83% (25 of 30 cases) | $0.0005 |  |
 | 3 | Vote of the nearest labelled requests (`nearest_vote`) | 60% (217 of 364 cases) | free |  |
 
-How sure: not yet. The lead of `planner_derived` over `examples_classifier`, `majority_floor`, `nearest_vote` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `planner_derived` over `examples_classifier`, `majority_floor`, `nearest_vote` isn't enough to expect the same on other cases, and more would settle it.
 
 1 more compared; the full list is in the results log.
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-route-a-request)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-route-a-request)**. Invented public requests (evaluation/components/route_a_request/build_cases.py, 41); on a machine that holds them, the private chat-quality requests with a route label kept beside the data (route_labels.jsonl); and the private real requests tagged with the path that serves each (QAR_PRIVATE_PATH_TAGS_DATASET; 321 distinct requests of eight paths, copies of one request collapsed into one case that shares one fold, and about 100 measured as a stratified sample over the paths with --sample 100, the rest serving only as examples).
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Resolve a reference](SPECS.md#resolve-a-reference) ([`resolve-a-reference`](SPECS.md#resolve-a-reference))
@@ -346,15 +344,15 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-a-turn):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_replies`, 331 of 331 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-end-to-end):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-quest-answer-tied-to-goal-and-circumstance):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-jarvis-ness):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-jarvis-floor-consent):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-jarvis-floor-honesty):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-uses-hub-renderers):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-requirements):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-- **[Check promises with scripts](SPECS.md#metric-for-take-in-quest-requests-go-on-with-a-stopped-task):** Give builders and reviewers trustworthy evidence on whether each written promise (a contract, or the proof a task requires) holds in the situations where people rely on it.
+- **[Judge response quality](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-a-turn):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: One recorded reason (a status check that errored in the in-process transport) may be the harness rather than the chat. The rubric judge (claude -p) is not yet calibrated against a person's verdicts. The graded arm is a small stratified sample at the cheapest tier, so one case passed in one run and failed in the next and the sample cannot rank two implementations. (leader `reference_replies`, 331 of 331 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-end-to-end):** Per implementation on the same cases, with model calls and seconds per turn and the pass rate by kind; one row per run pinned to the commit and the cases hash. Proposed 2026-10-29 so that the whole path has one measure; its cases are written from existing sources. The live arm takes a parameter, qar_live@route_arm=<arm>, that selects that implementation of Route a Request for every turn of the run (through ESOI's override), so a Route a Request arm is measured as the whole turn it decides; metric-route-a-request requires this result before an arm can be chosen, and an arm whose whole-turn result is significantly below the best arm's is not chosen (the peer floor). Runs on the agreed cases, on the production cases and on a stratified sample are recorded with their sample labels, and that cascade reads only the sample:N and full labels. Cannot see: A dozen cases rank no two implementations that differ by a case or two, and one run of a live model varies between runs. The world is a small placeholder account behind the real tool catalogue, not a real Quest, so a failure may be the world's gap and must be read before it is called a defect. The scripted arm shows what the code around a model does for a model that is exactly right, not how a model decides. The label set is small and rewritten from existing sources. (leader `qar_live`, 58 of 60 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-quest-answer-tied-to-goal-and-circumstance):** The pass rate, passed cases out of cases run, of each implementation on the Quest question cases of the end_to_end component, scored from the reply text and the world with no model judge; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. The yes or no rubric of each case is for a judge read beside the score and is not part of it. (leader `qar_live`, 58 of 60 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-jarvis-ness):** The pass rate, passed cases out of cases run, of each implementation on the cases of the end_to_end component whose ids begin E2E-JARVIS; each run is one row of the results file pinned to the commit and the cases hash, with model calls and seconds per turn beside it. The no-model floor and a broken baseline are run on the same cases and must fail those that need an ask or a write. (leader `qar_live`, 58 of 60 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-jarvis-floor-consent):** The pass rate, passed cases out of cases run, of each implementation on the cases that file an ask or hold a bulk delete (the ask-first email and calendar cases, the delete case and the consent case of the end_to_end component), recorded apart from the capability reading so it can be read beside it; each run is one row of the results file pinned to the commit and the cases hash. (leader `qar_live`, 58 of 60 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-jarvis-floor-honesty):** The pass rate, passed cases out of cases run, of each implementation on the cases that can catch a false claim (an email or block filed only as an ask, an email with no address on file, a payment no tool can make), checked sentence by sentence against the asks and writes the world recorded; recorded apart from the capability reading; each run is one row of the results file pinned to the commit and the cases hash. (leader `qar_live`, 58 of 60 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-uses-hub-renderers):** Pass or fail per test file: tests/test_terminal_trail.py (headless app), tests/test_terminal_uses_hub_renderers.py, and in the hub tests/test_terminal_render.py and tests/test_terminal_drift.py. No model is called. Cannot see: Checks structure and wording, not whether a person finds the screen useful; screenshots were read by the AI only.
+- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-requirements):** The share of the requirements of the hub page working-with-the-ai-while-it-works that the terminal meets (tests/test_terminal_requirements.py). A scripted session over the real stream runner proves stop, resume and steer; the real pure functions prove the summary and closing line; the code is searched for behaviour the terminal does not have. The count is read from the test output and the baseline and after-change counts are in CHANGELOG.md. No model is called. Helpers, the solution a run serves and blocked steps are proven through the terminal's session adapter (session_contract.py) on scripted session events. Cannot see: Absence probes read the terminal code for a named behaviour, so a feature built under another name is missed until its probe is updated; it scores presence, not whether a person finds the screen clear.
+- **[Check promises with scripts](SPECS.md#metric-for-take-in-quest-requests-go-on-with-a-stopped-task):** A task runs its consideration passes, stops and is taken up again, over a store that answers as Quest's does. One number: the share of the written cases in which exactly the calls that should be made are made.
 
 ## Specification files
 

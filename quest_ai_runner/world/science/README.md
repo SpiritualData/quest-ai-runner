@@ -43,7 +43,7 @@ search_the_web()
 - **Used by:** [Bring in public science](../SPECS.md#bring-in-public-science)
 - **Entry call:** `quest_ai_runner.run("search-the-web", 'latest Rust release')`
 - **Selected implementation:** **[Claude Code Login Search](../tools/web_search/SPECS.md#search-the-webclaude_login):** The hub's keyless search through the Claude Code login: one headless Claude call allowed only the CLI's own web search tool. Chosen by name (QAR_WEB_SEARCH_BACKEND=claude_login), by the hub loop when the lane has no search backend, and by the orchestrator's own wiring when no backend is configured and the Claude Code binary is present (a plain install keeps the live web).
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The live arm exercises only the backends configured in the environment, and the list price per call is an assumption to confirm with the vendor. The fixture payloads are written in each vendor's response shape, not recorded, so they prove handling, not relevance or freshness.
   - **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -54,11 +54,9 @@ search_the_web()
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | `web_research` | 100% (10 of 10 cases) | $0.0350 |  |
+| 1 | `web_research` | 100% (20 of 20 in 2 runs of 10 cases) | $0.0350 |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below

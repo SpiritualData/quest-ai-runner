@@ -15,14 +15,12 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Evolvable-Structure Library Decides (Live) (`structure_library`) | 76% (13 of 17 cases) | free |  |
-| 2 | Keep the Selection as Written (Floor) (`keep_current`) | 59% (10 of 17 cases) | free |  |
+| 1 | Evolvable-Structure Library Decides (Live) (`structure_library`) | 76% (26 of 34 in 2 runs of 17 cases) | free |  |
+| 2 | Keep the Selection as Written (Floor) (`keep_current`) | 59% (20 of 34 in 2 runs of 17 cases) | free |  |
 
-How sure: not yet. The lead of `structure_library` over `keep_current` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `structure_library` over `keep_current` isn't enough to expect the same on other cases, and more would settle it.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-verify-system-integrity-qme7)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-verify-system-integrity-qme7)**. share of solutions whose selected implementation has a recorded result on the committed code and is not beaten by a rival on the same cases, from esoi check --strict
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

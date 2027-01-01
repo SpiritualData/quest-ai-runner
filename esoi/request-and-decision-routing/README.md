@@ -75,7 +75,7 @@ assignee, ai_can_do = hand_off_a_goal(new_goal, model_tier=model_tier, module_ca
 - **Used by:** [State an account as it is now](../quest-holdings-declaration/SPECS.md#quest-account-truth), [Work from the person's quests](../../quest_ai_runner/intelligence/SPECS.md#quest-intents), [Remember across requests](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#remember-across-requests), [Declare where requests and decisions go](../../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("quest-representatives", {'assignee_rep_id': 'rep-1'})`
 - **Selected implementation:** **[Persona Resolver Precedence for Queued Tasks (Today)](../../quest_ai_runner/consciousness/representatives/SPECS.md#quest-representativespersona_resolver_precedence):** A structured assignment field first, then a model-judged explicit ask, then domain-card dominance with names excluded, then a structural fallback; a bare mention never selects.
-- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative):** Per implementation on the same labelled requests: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. The label of the right representative is the case author's judgment of fit; it cannot see whether the person would have preferred another; the host's chat classifier runs in the host, so its arm needs the host.
   - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
@@ -86,12 +86,12 @@ assignee, ai_can_do = hand_off_a_goal(new_goal, model_tier=model_tier, module_ca
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Persona Resolver Precedence for Queued Tasks (Today) (`persona_resolver_precedence`) | 88% (14 of 16 cases) | free | selected |
-| 2 | `first_registered` | 25% (4 of 16 cases) | free |  |
+| 1 | Persona Resolver Precedence for Queued Tasks (Today) (`persona_resolver_precedence`) | 88% (28 of 32 in 2 runs of 16 cases) | free | selected |
+| 2 | `first_registered` | 25% (8 of 32 in 2 runs of 16 cases) | free |  |
 
-How sure: chance alone would rarely give `persona_resolver_precedence` a lead this large.
+How sure: the lead of `persona_resolver_precedence` is large enough to expect it on other cases like these.
 
-**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)**. Per implementation on the same labelled requests: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Send a decision to the person it belongs to](SPECS.md#quest-decision-requests) ([`quest-decision-requests`](SPECS.md#quest-decision-requests))
@@ -114,7 +114,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Put each request with its fitting representative](SPECS.md#quest-representatives), [Think critically about a request](../../quest_ai_runner/intelligence/SPECS.md#think-critically-about-a-request), [Signal risks before risky steps](../../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps), [Declare where requests and decisions go](../../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("quest-decision-requests")`
 - **Selected implementation:** **[Decision-Request Sink](../../quest_ai_runner/consciousness/SPECS.md#quest-decision-requestsquest_decision):** Adapts the Quest client into the escalation port: it resolves an assignee (explicit, then default, then the quest owner), refuses to file an unaddressed ask, applies a deadline default, and creates a hold-default team decision request whose identifier it returns. Before it files, it puts the ask to the hub's Judgment Calls (hubofhubs.run, the selected arm; signal: the ask's severity and summary, person: the resolved assignee, context: needs a person): on ask it files and keeps the timing for the caller (a high severity blocks the run, anything else waits while the work that does not depend on the answer continues), on proceed or decline under a person's own policy it files nothing and says so, and a judgment that fails never loses the ask. The create_decision operation a worker calls makes the same call and tells the worker what the timing means. Standing work (a run the autopilot composed) raises its own ask through that operation and keeps working; in a thread turn with a person waiting the runner raises the one ask. A person's open words go the same way in the other direction (take_in_words): the hub reads them on the quest's ESOI folder, the person sees once what was understood, and each step goes to whoever does it (an AI task, an automation, or an ask to a person that has no default and no deadline).
-- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/nervous_system/SPECS.md#metric-for-send-a-decision-to-the-person-it-belongs-to):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/nervous_system/SPECS.md#metric-for-send-a-decision-to-the-person-it-belongs-to):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Measures delivery and detail, not whether the brain chose to confirm instead of act (that is route-a-message).
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
@@ -126,9 +126,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 |---|---|---|---|---|
 | 1 | Fake-Backend Delivery Check (`quest_decision_sink`) | 100% (15 of 15 cases) | free |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/nervous_system/SPECS.md#metric-for-send-a-decision-to-the-person-it-belongs-to)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/nervous_system/SPECS.md#metric-for-send-a-decision-to-the-person-it-belongs-to)**. The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Hand off a goal](SPECS.md#hand-off-a-goal) ([`hand-off-a-goal`](SPECS.md#hand-off-a-goal))
@@ -147,7 +145,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Declare where requests and decisions go](../../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("hand-off-a-goal", ...)`
 - **Selected implementation:** **[Two Small Model Verdicts When a Goal Is Created (Today)](../../quest_ai_runner/consciousness/SPECS.md#hand-off-a-goalmodel_judge):** On a shared quest, a small model names the likely assignee and judges doability for an AI representative.
-- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/body/SPECS.md#metric-for-hand-off-a-goal):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/body/SPECS.md#metric-for-hand-off-a-goal):** Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set or arm exists yet. Reassignment is a late and noisy signal, a person may keep a wrong verdict, and a goal that is never reassigned looks right. NOT BUILT: unmeasured until its arm exists.
   - **Formula:** [(measurement-harness, 0.3333), (outcome-observation, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
@@ -159,12 +157,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | Two Small Model Verdicts When a Goal Is Created (Today) (`model_judge`) | 94% (17 of 18 cases) | $0.0003 | selected |
-| 2 | `model_judge_fast` | 78% (14 of 18 cases) | $0.0001 |  |
+| 2 | `model_judge_fast` | 78% (14 of 18 cases) | $0.00006779 |  |
 | 3 | `creator_keeps_it` | 44% (8 of 18 cases) | free |  |
 
-How sure: not yet. The lead of `model_judge` over `model_judge_fast` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `model_judge` over `model_judge_fast` isn't enough to expect the same on other cases, and more would settle it.
 
-**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/body/SPECS.md#metric-for-hand-off-a-goal)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/body/SPECS.md#metric-for-hand-off-a-goal)**. Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below

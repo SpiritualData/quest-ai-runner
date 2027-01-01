@@ -65,26 +65,26 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
 - **Used by:** [Take in Quest requests](../SPECS.md#quest-requests)
 - **Entry call:** `quest_ai_runner.run("take-in-the-world", 'Save a note that the launch moves to Friday.')`
 - **Selected implementation:** **[Channels, Terminal and Package as Ways In](SPECS.md#take-in-the-worldways_in):** Each way in is its own measured solution, and every one hands its request to the same router. The package's front door is taught by its documents (explain-qar), shown by its examples (learn-by-example) and set up through one layered configuration (configure-a-lane).
-- **Metric:** **[Measure implementations on real cases](../../SPECS.md#metric-for-take-in-requests-from-anywhere):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../SPECS.md#metric-for-take-in-requests-from-anywhere):** The share of the solutions beneath take-in-the-world whose latest whole-stage row passes their own metric's gate. Cannot see: Says nothing about a request that falls between two channels; that is answer-end-to-end's metric.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-take-in-requests-from-anywhere-expose-the-public-api):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-take-in-requests-from-anywhere-expose-the-public-api):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: The name list is hand-written from the docs, so a new public name is covered only once someone adds a case.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-take-in-requests-from-anywhere-learn-by-example):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-take-in-requests-from-anywhere-learn-by-example):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: e2e_demo.py and textual_demo.py need a live Quest backend and a terminal, so only their import, refusal-to-start and stub behaviour are scored, not a full run.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-take-in-requests-from-anywhere-operate-from-a-terminal):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-take-in-requests-from-anywhere-operate-from-a-terminal):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: The interactive surfaces (chat TUI, poll loop, channel, serve-files) need a terminal or a server and are pinned only by their own tests.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-take-in-requests-from-anywhere-explain-qar):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-take-in-requests-from-anywhere-explain-qar):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -98,7 +98,7 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
-**How it is scored:** **[Measure implementations on real cases](../../SPECS.md#metric-for-take-in-requests-from-anywhere)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../SPECS.md#metric-for-take-in-requests-from-anywhere)**. The share of the solutions beneath take-in-the-world whose latest whole-stage row passes their own metric's gate.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Receive input mid run](SPECS.md#receive-input-mid-run) ([`receive-input-mid-run`](SPECS.md#receive-input-mid-run))
@@ -119,7 +119,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Take in Quest requests](../SPECS.md#quest-requests)
 - **Entry call:** `quest_ai_runner.run("receive-input-mid-run", 'conversation-1')`
 - **Selected implementation:** **[In-Memory Thread-Safe Inbox](SPECS.md#receive-input-mid-runin_memory):** Holds a dictionary of per-conversation lists behind a lock inside the library's inbox module, satisfying the port with push, drain and peek. The orchestrator drains it between planner steps. Measured by plugging it into the live orchestrator and running synthetic cases where messages are pushed before or during a run, plus direct port-contract operations, with no model calls.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-receive-input-mid-run):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-receive-input-mid-run):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. The measured part is recorded per arm (the one-shot subprocess runner and the stream_json runner on the same cases) as one row each: pass rate on the floor cases, send-to-seen latency p50 and p90 in seconds (from the push to the model receiving the message: the planner prompt, or the worker's replay of it), acted-on share (steer cases whose required change happened, checked by a deterministic file or command check, no judge), stop-to-quiet time p90 (stop request to the last tool event), lost-work incidents (must be zero) and cost per run in dollars. The one-shot arm scores its latency as the end of the run by construction. Cannot see: A distributed inbox (for example Redis) is a consumer's and is not compared, and the loop cases cover the planner's drain points only. The live deep-worker session is pinned offline against a scripted stand-in, which cannot show latency, acted-on share, stop-to-quiet time or cost; the task and chat surfaces still claim through a 15 s throttle outside a live session.
   - **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -132,7 +132,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 |---|---|---|---|---|
 | 1 | In-Memory Thread-Safe Inbox (`in_memory`) | 100% (13 of 13 cases) | free | selected |
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-receive-input-mid-run)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-receive-input-mid-run)**. The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Describe an attachment](SPECS.md#describe-an-attachment) ([`describe-an-attachment`](SPECS.md#describe-an-attachment))
@@ -151,7 +151,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Take in Quest requests](../SPECS.md#quest-requests)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-describe-an-attachment):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-describe-an-attachment):** Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no image cases, arm or command exist yet, and a live arm needs a vision model call, so it runs only by decision. Pass rate depends on the answering model as much as on the description.
   - **Formula:** [(measurement-harness, 0.3333), (when-metrics-are-run, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -162,12 +162,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | No Description, the Image Is Named Only (Proposed) (`skip_images`) | score 0.40 (2 of 10 cases) | $0.0010 |  |
-| 2 | One Vision-Model Call per Image (Today) (`vision_description`) | score 0.33 (1 of 10 cases) | $0.0020 |  |
+| 1 | No Description, the Image Is Named Only (Proposed) (`skip_images`) | score not known (2 of 10 cases) | $0.0010 |  |
+| 2 | One Vision-Model Call per Image (Today) (`vision_description`) | score not known (1 of 10 cases) | $0.0020 |  |
 
-How sure: not yet. The lead of `skip_images` over `vision_description` could be chance, and more cases would settle it.
+How sure: no verdict between vision_description and skip_images: of skip_images, the score isn't known: an earlier version worked it out on the averages of the run, [balance.describe_an_attachment] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run describe_an_attachment --impl skip_images --record`.
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-describe-an-attachment)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-describe-an-attachment)**. Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below
@@ -180,10 +180,10 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `single_prompt`, 52 of 54 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-feed-context-sources):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `quest_channels`, 20 of 20 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-take-in-quest-requests-configure-a-lane):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `qar_config`, 36 of 36 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-assist-a-terminal-session):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `fast_model_helpers`, 30 of 32 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The pre-route is not decided here (pre_route_then_planner is the operate-a-quest stack measured on routing only and ties the planner at no lower cost). (leader `single_prompt`, 52 of 54 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-feed-context-sources):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Covers the quest channels only; Drive, inbound mail, Notion and chat sources need real accounts. The cases state rules the code already follows, so passing is a regression pin, not evidence a rule is right. (leader `quest_channels`, 20 of 20 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-take-in-quest-requests-configure-a-lane):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Covers the scalar fields a lane commonly sets, not every one of the roughly 100 RunnerConfig fields. (leader `qar_config`, 36 of 36 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-assist-a-terminal-session):** Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set or arm exists yet. Labelled commands are few; the acknowledgement's usefulness to a person is a judgement the cases cannot make, so removing the call is an open option. (leader `fast_model_helpers`, 30 of 32 cases)
 
 ## Specification files
 

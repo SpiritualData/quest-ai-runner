@@ -15,12 +15,12 @@ Part of [Quest Body](../README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Parallel Multi-Source Composite (`composite`) | 90% (19 of 21 cases) | free | selected |
-| 2 | `first_three` | 0% (0 of 21 cases) | n/a |  |
+| 1 | Parallel Multi-Source Composite (`composite`) | 90% (38 of 42 in 2 runs of 21 cases) | free | selected |
+| 2 | `first_three` | 0% (0 of 42 in 2 runs of 21 cases) | n/a |  |
 
-How sure: chance alone would rarely give `composite` a lead this large.
+How sure: the lead of `composite` is large enough to expect it on other cases like these.
 
-**How it is scored:** **[Measure implementations on real cases](../../SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-gather-evidence)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-gather-evidence)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

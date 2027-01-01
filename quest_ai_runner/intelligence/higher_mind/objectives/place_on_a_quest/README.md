@@ -19,13 +19,11 @@ Part of [Quest Intents](../README.md)
 | 2 | `hybrid_candidate_ranker_model` | score 0.91 (48 of 50 cases) | $0.0006 |  |
 | 3 | `shared_quest_ranker_model` | score 0.90 (47 of 50 cases) | $0.0007 |  |
 
-How sure: not yet. The lead of `example_vote_ranker_model` over `hybrid_candidate_ranker`, `hybrid_candidate_ranker_model`, `shared_quest_ranker`, `shared_quest_ranker_model` could be chance, and more cases would settle it.
-
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+How sure: not yet. The lead of `example_vote_ranker_model` over `hybrid_candidate_ranker_model`, `shared_quest_ranker_model` isn't enough to expect the same on other cases, and more would settle it.
 
 3 more compared; the full list is in the results log.
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-place-a-request-on-a-quest)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-place-a-request-on-a-quest)**. Per implementation on the same cases: the exact-match rate, the right quest within the first three candidates, model calls, dollars and seconds per case, and the balanced number; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
@@ -41,7 +39,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-place-a-request-on-a-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `example_vote_ranker_model`, 50 of 50 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-place-a-request-on-a-quest):** Per implementation on the same cases: the exact-match rate, the right quest within the first three candidates, model calls, dollars and seconds per case, and the balanced number; one row per run pinned to the commit and the cases hash. Idea ratings of the descriptions (0 to 4 on the five questions of esoi/idea-rating-scale.md): shared-quest-ranker 3,3,3,4,4 (an embedding of the title alone cannot see milestones); hybrid-candidate-ranker 4,4,3,2,4 (costs an index read); library-quest-judge 2,2,3,4,4 (sees only the first quests it is given). The results are in evaluation/components/results.csv and the leaderboard of the cascade. The account-replay stage is the production function on real data: quest-backend scripts/checks/quest_placement_replay.py runs select_and_rank_quests_for_text over one person's hand-created tasks of the last N days (the label is the quest each task sits on), with every database and vector write blocked, and prints per case and in a summary the exact match of the pick, the judge's own exact pick, the label within the first three, the judge's abstentions and the wrong picks that cross a team or an organization; its --arm overlay runs the repository's own placement code in-process on a deployed image before a release (the quest embeddings, and the earlier placed items a case may learn from, computed in memory; for each case only items placed strictly before it count, a temporal split) and --task-ids restricts the cases to a labelled set. Public cases may carry optional examples (earlier placed items); the example-vote arms read them. Its rows and case text are kept in a private folder outside every repository, never in evaluation/components/results.csv. Cannot see: The first stage uses a local embedding model (bge-small) in place of the production embedding service, so its absolute numbers describe the ranking's shape, not production's. The public account is small and invented and the two model arms tie within noise, so the selection is a best guess, not significant; more cases with near-duplicate quests are the next thing to add. The index read the hybrid ranking needs per placement is not in the fixtures' time. The public quests carry no vision statement or purpose, so the fields that say what a quest is for are measured only on real cases and the account replay. The fixtures stand in for the database, so what the real data adds (notes, goals, entries) is only measured on the real source. (leader `example_vote_ranker_model`, 50 of 50 cases)
 
 ## Ideals
 

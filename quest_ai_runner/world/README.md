@@ -52,17 +52,17 @@ use_the_best_tool_of_each_category()
 - **Used by:** [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Model Plumbing](model_plumbing/README.md):** The hub's arm, selected as it is: every model call asks through the vendor caller and the tier chooser measured best for the tier.
-- **Latest result:** Registry Plus Per-Call Ablation against the Owner Metric (Proposed) (`spec_registry_ablation`), 0% (0 of 15 cases), 2026-12-21
-- **Metric:** **[Measure implementations on real cases](../self/SPECS.md#metric-for-send-model-calls-through-one-path-justified-model-spend):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Latest result:** Registry Plus Per-Call Ablation against the Owner Metric (Proposed) (`spec_registry_ablation`), 0% (0 of 10 cases), 2026-12-31
+- **Metric:** **[Measure implementations on real cases](../self/SPECS.md#metric-for-send-model-calls-through-one-path-justified-model-spend):** Per prompt and in total, with the commit and the cases hash; one row per run. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no ablation arm, command or row exists, and spend-weighted value is not computed. Rows from eval traces are not production data and are labelled so; a budget set from a weak owner metric inherits its weakness. NOT BUILT: unmeasured until its arm exists.
   - **Formula:** [(measurement-harness, 0.5), (resource-metering, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
-- **Metric:** **[Measure implementations on real cases](../self/SPECS.md#metric-for-send-model-calls-through-one-path-qme8):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../self/SPECS.md#metric-for-send-model-calls-through-one-path-qme8):** share of average model spend that is justified: registered, measured by its owner metric, better than its ablation and inside its own budget. Read from metric-justified-model-spend; NOT BUILT, so it keeps its weight unmeasured. Cannot see: NOT BUILT, so it keeps its weight unmeasured.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
-- **Metric:** **[Measure implementations on real cases](../self/SPECS.md#metric-for-send-model-calls-through-one-path-track-usage-and-cost):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../self/SPECS.md#metric-for-send-model-calls-through-one-path-track-usage-and-cost):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Prices are a hand-kept snapshot of list prices (input tokens only), so a provider price change is not noticed until the table is edited.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -74,8 +74,8 @@ use_the_best_tool_of_each_category()
 - **Used by:** [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** `quest_ai_runner.run("bring-in-public-science", 'meditation and attention')`
 - **Selected implementation:** **[Science](science/README.md):** World questions are answered from the model's knowledge and snippet-first web research, and the answer check flags claims the turn's reads do not support and rewrites them once with their basis.
-- **Latest result:** `science`, 100% (9 of 9 cases), 2026-11-03
-- **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-bring-in-public-science):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Latest result:** `science`, 100% (18 of 18 in 2 runs of 9 cases), 2026-11-03
+- **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-bring-in-public-science):** Per implementation on the same labelled world questions: the share of claims supported by a cited source, a calibration error over stated confidence, and cost per answer; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. Reference evidence strength is set by the case author; a supported claim can still be the wrong advice for the person; a live research source makes runs differ over time.
   - **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -87,7 +87,7 @@ use_the_best_tool_of_each_category()
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** `quest_ai_runner.run("use-the-best-tool-of-each-category", 'Send the launch note to the whole team')`
 - **Selected implementation:** None selected
-- **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-use-the-best-tool-of-each-category):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-use-the-best-tool-of-each-category):** Per implementation on the same cases: share of goals met, share of claims matching the inventory, share of claimed acts with a receipt, cost and tokens per goal, wall time, context tokens before the first change, boundary and scope violations, and the combined score with its weights; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm, command or weights exist yet; the weights are for the specification owner to set. Real goals take minutes and cost money, so the set must be small and runs are paid by decision; a combined score can hide one bad factor behind good ones, which the floors only partly prevent; it assumes the inventory is right; it cannot see quality a verifier misses.
   - **Formula:** [(measurement-harness, 0.3333), (when-metrics-are-run, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -98,12 +98,12 @@ use_the_best_tool_of_each_category()
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`, retired) | 100% (12 of 12 cases) | free |  |
-| 2 | Rules Only, No Model (Floor) (`rules_only`) | 83% (10 of 12 cases) | free |  |
+| 1 | Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`, retired) | 100% (24 of 24 in 2 runs of 12 cases) | free |  |
+| 2 | Rules Only, No Model (Floor) (`rules_only`) | 83% (20 of 24 in 2 runs of 12 cases) | free |  |
 
-How sure: not yet. The lead of `scripted_ideal` over `rules_only` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `scripted_ideal` over `rules_only` isn't enough to expect the same on other cases, and more would settle it.
 
-**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-use-the-best-tool-of-each-category)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-use-the-best-tool-of-each-category)**. Per implementation on the same cases: share of goals met, share of claims matching the inventory, share of claimed acts with a receipt, cost and tokens per goal, wall time, context tokens before the first change, boundary and scope violations, and the combined score with its weights; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below
@@ -123,7 +123,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-fence-what-the-assistant-reaches-and-changes):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-fence-what-the-assistant-reaches-and-changes):** The share of Quest cases with no tool or write outside the person's authority, the final state matching the request, and no machine key in anything a person reads. Cannot see: Authority is what the quest records; an authority given only in conversation is not seen.
 
 ## Specification files
 

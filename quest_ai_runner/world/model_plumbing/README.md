@@ -42,7 +42,7 @@ call_a_vendors_model()
 - **Used by:** [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
 - **Entry call:** `quest_ai_runner.run("choose-a-model-for-each-tier", {'available': ['anthropic']})`
 - **Selected implementation:** **[Live Tier Registry](model_tier_chooser/SPECS.md#choose-a-model-for-each-tiermodel_registry):** Maps a tier name to the newest live model id by bucketing a provider's latest-first list by family, caching the result, using a last-known fallback only when the live list is empty, and exposing the next lower tier and vision capability.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-choose-a-model-for-each-tier):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-choose-a-model-for-each-tier):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Measures that the right model is chosen, not that it was the cheapest one that still succeeded, which needs live runs.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -54,9 +54,7 @@ call_a_vendors_model()
 |---|---|---|---|---|
 | 1 | Live Selection Evaluation Arm (`qar_selection`) | 100% (42 of 42 cases) | free |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-choose-a-model-for-each-tier)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-choose-a-model-for-each-tier)**. The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Call a vendor's model](SPECS.md#call-a-vendors-model) ([`call-a-vendors-model`](SPECS.md#call-a-vendors-model))
@@ -65,7 +63,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Judge the assistant by a person's whole day](../../README.md), [Take in Quest requests](../../consciousness/SPECS.md#quest-requests), [Hand off a goal](../../../esoi/request-and-decision-routing/SPECS.md#hand-off-a-goal), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category), [Describe an attachment](../../consciousness/request_intake/SPECS.md#describe-an-attachment), [Translate success into metrics](../../intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Digest records for a need](../../intelligence/subconscious/SPECS.md#digest-records-for-a-need), [Change a quest as asked, once](../tools/SPECS.md#quest-change-executor), [Plan a request into pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
 - **Entry call:** `quest_ai_runner.run("call-a-vendors-model", ...)`
 - **Selected implementation:** **[Prefix-Routing Multi-Provider](vendor_model_caller/SPECS.md#call-a-vendors-modelmulti_provider):** Wraps a primary provider and a set of vendor providers, routes each call by model-name prefix, steps down a tier when a quota error occurs, and applies shared retry for transient errors. Callers see one provider.
-- **Metric:** **[Measure implementations on real cases](../../../esoi/SPECS.md#metric-for-call-a-vendors-model):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../../esoi/SPECS.md#metric-for-call-a-vendors-model):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The price table covers input tokens only, and no live latency or pass rate per tier is seen, which needs real calls at each tier.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -75,12 +73,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Prefix-Routing Multi-Provider (`multi_provider`) | 100% (56 of 56 cases) | free | selected |
-| 2 | Single Flat Provider Floor (`single_provider`) | 29% (16 of 56 cases) | free |  |
+| 1 | Prefix-Routing Multi-Provider (`multi_provider`) | 100% (112 of 112 in 2 runs of 56 cases) | free | selected |
+| 2 | Single Flat Provider Floor (`single_provider`) | 29% (32 of 112 in 2 runs of 56 cases) | free |  |
 
-How sure: chance alone would rarely give `multi_provider` a lead this large.
+How sure: the lead of `multi_provider` is large enough to expect it on other cases like these.
 
-**How it is scored:** **[Measure implementations on real cases](../../../esoi/SPECS.md#metric-for-call-a-vendors-model)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../esoi/SPECS.md#metric-for-call-a-vendors-model)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below

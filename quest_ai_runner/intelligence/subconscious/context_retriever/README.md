@@ -66,7 +66,7 @@ Solutions, each with this intent's own answer ([the file](applied_solutions.csv)
 - **Used by:** [Prepare information for the Mind](../../SPECS.md#prepare-information-for-the-mind), [Think critically about a request](../../SPECS.md#think-critically-about-a-request), [Work from the person's quests](../../SPECS.md#quest-intents), [Choose the context](../SPECS.md#choose-the-context)
 - **Entry call:** `quest_ai_runner.run("retrieve-context-within-a-token-budget", 'What should I work on first this week?')`
 - **Selected implementation:** **[Blind Text Search](SPECS.md#retrieve-context-within-a-token-budgetblind_grep):** Counts how many distinct task tokens appear anywhere in each source file and ranks by that count, with no cards, docstrings or index. It is a real method (how a coding agent finds context with grep) and the one any context layer must beat to justify existing.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-retrieve-context-within-a-token-budget):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-retrieve-context-within-a-token-budget):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The embedder is the small local one and the tasks are synthetic; whether the hint helps an agent (the claude_code_ab live arms) is unmeasured.
   - **Formula:** [(measurement-harness, 0.2), (reference-set-check, 0.2), (resource-metering, 0.2), (real-use-replay, 0.2), (parent-confirmation, 0.2)]
   - **Measured by:**
     - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -81,16 +81,16 @@ Solutions, each with this intent's own answer ([the file](applied_solutions.csv)
 |---|---|---|---|---|
 | 1 | BM25 and Dense Fused by Reciprocal Rank (Hub) (`hub_hybrid_rrf`) | score 0.72 (114 of 185 cases) | $0.0013 |  |
 | 2 | Fielded BM25 over Title, Path and Body (Hub) (`hub_bm25_fielded`) | score 0.69 (105 of 185 cases) | $0.0013 |  |
-| 3 | Dense Retrieval with the Local Bge-Small Embedder (Hub) (`hub_dense_bge_small`) | score 0.66 (97 of 185 cases) | $0.0017 |  |
-| 17 | Blind Text Search (`blind_grep`) | score 0.35 (67 of 738 cases) | $0.0250 | selected |
+| 3 | BM25 over Unit Bodies (Hub) (`hub_bm25_body`) | score 0.66 (97 of 185 cases) | $0.0017 |  |
+| 18 | Blind Text Search (`blind_grep`) | score not known (67 of 738 cases) | $0.0250 | selected |
 
-How sure: not yet. The lead of `hub_hybrid_rrf` over `blind_grep`, `hub_abstaining_hybrid`, `hub_abstaining_learned`, `hub_bm25_body`, `hub_bm25_fielded`, `hub_bm25_whole_files`, `hub_dense_bge_small`, `hub_feature_rerank`, `hub_feature_rerank_no_priors`, `hub_learned_rerank`, `hub_lsi`, `hybrid_union` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `hub_hybrid_rrf` over `hub_bm25_body`, `hub_bm25_fielded`, `hub_feature_rerank`, `hub_feature_rerank_no_priors` isn't enough to expect the same on other cases, and more would settle it.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 15 more compared; the full list is in the results log.
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-retrieve-context-within-a-token-budget)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-retrieve-context-within-a-token-budget)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below
@@ -105,9 +105,9 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-resolve-references):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `card_resolvers`, 16 of 16 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-choose-the-context-search-cards-and-specs):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `solutions_and_problems_with_links`, 14 of 17 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-choose-the-context-index-by-meaning):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `memory_cosine`, 16 of 17 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-resolve-references):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. (leader `card_resolvers`, 16 of 16 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-choose-the-context-search-cards-and-specs):** Per arm on the same cases: the mixed-case pass rate (every expected card and record present, no more than the ceiling returned, the "no solution yet" mark where expected), the spec_selection balanced score and the context_selection pass rate on their own cases, and model calls per assembly; one row per run pinned to the commit and the cases hash. An arm that drops either existing metric does not win. (leader `solutions_and_problems_with_links`, 14 of 17 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-choose-the-context-index-by-meaning):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: A card is embedded from its first 2000 characters, so VEC-012 (answer at the end of a long card) misses. (leader `memory_cosine`, 16 of 17 cases)
 
 ## Specification files
 

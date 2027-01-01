@@ -17,7 +17,7 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 |---|---|---|---|---|
 | 1 | Id and Machine-Header Refusal (`readable_guard`) | 100% (9 of 9 cases) | free | selected |
 
-**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/world/tools/SPECS.md#metric-for-write-in-names)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/world/tools/SPECS.md#metric-for-write-in-names)**. The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

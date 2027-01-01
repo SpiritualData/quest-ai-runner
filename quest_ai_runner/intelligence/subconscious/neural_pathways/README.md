@@ -15,22 +15,22 @@ Part of [Subconscious](../README.md)
 
 | Implementation | Result | In use |
 |---|---|---|
-| Quest Turn Reads Ahead (`quest_turn`, retired) | not measured | selected |
+| Quest Turn Reads Ahead (`quest_turn`, retired) | not measured |  |
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-offer-steps-that-similar-requests-needed)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-offer-steps-that-similar-requests-needed)**. The share of scripted turns passed: the learned reads run before the first plan inside the time budget, a step that changes the account never runs ahead, and one person's log never reaches another's turn.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Quest Turn Reads Ahead](SPECS.md#offer-steps-that-similar-requests-neededquest_turn)** | `offer-steps-that-similar-requests-needed:quest_turn` | Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends. | no code yet | selected | `@esoi/evolve-python-code` |
+| **[Quest Turn Reads Ahead](SPECS.md#offer-steps-that-similar-requests-neededquest_turn)** | `offer-steps-that-similar-requests-needed:quest_turn` | Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends. | no code yet |  | `@esoi/evolve-python-code` |
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-offer-steps-that-similar-requests-needed):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-offer-steps-that-similar-requests-needed):** The share of scripted turns passed: the learned reads run before the first plan inside the time budget, a step that changes the account never runs ahead, and one person's log never reaches another's turn. Cannot see: Whether the planner then needs fewer calls is seen only on a real turn.
 
 ## Where to go next
 

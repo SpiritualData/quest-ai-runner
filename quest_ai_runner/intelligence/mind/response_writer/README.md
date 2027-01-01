@@ -15,12 +15,12 @@ Part of [Mind](../README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | One Model Call Writes the Explanation from the Trace (Today) (`model_explanation`) | score 0.79 (9 of 10 cases) | $0.0095 |  |
-| 2 | Template over the Trace, No Model Call (Floor, Proposed) (`trace_template`) | score 0.72 (7 of 10 cases) | $0.0080 |  |
+| 1 | One Model Call Writes the Explanation from the Trace (Today) (`model_explanation`) | score not known (9 of 10 cases) | $0.0095 |  |
+| 2 | Template over the Trace, No Model Call (Floor, Proposed) (`trace_template`) | score not known (7 of 10 cases) | $0.0080 |  |
 
-How sure: not yet. The lead of `model_explanation` over `trace_template` could be chance, and more cases would settle it.
+How sure: no verdict between trace_template and model_explanation: of model_explanation, the score isn't known: an earlier version worked it out on the averages of the run, [balance.explain_an_answer] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run explain_an_answer --impl model_explanation --record`.
 
-**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Judge response quality](../SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer)**. Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Reply in steps
@@ -31,9 +31,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | Behaviour Before the Build (No Interim for an Unmet Attempt) (`today`) | 58% (14 of 24 cases) | free |  |
 | 3 | An Interim on Every Unmet Attempt (Spam Baseline) (`every_attempt`) | 8% (2 of 24 cases) | free |  |
 
-How sure: chance alone would rarely give `gated` a lead this large.
+How sure: the lead of `gated` is large enough to expect it on other cases like these.
 
-**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-reply-in-steps)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-reply-in-steps)**. Per implementation on the same labelled cases (a missing credential is blocked on a person, a tool fault is not): cases passed by kind, one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

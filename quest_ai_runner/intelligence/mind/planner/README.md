@@ -19,11 +19,11 @@ Part of [Mind](../README.md)
 | 2 | Full Planner Decision (`qar_planner`) | 91% (49 of 54 cases) | $0.0051 |  |
 | 3 | `pre_route_then_planner` | 89% (48 of 54 cases) | $0.0015 |  |
 
-How sure: not yet. The lead of `single_prompt` over `pre_route_then_planner`, `qar_planner` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `single_prompt` over `pre_route_then_planner`, `qar_planner` isn't enough to expect the same on other cases, and more would settle it.
 
 1 more compared; the full list is in the results log.
 
-**How it is scored:** **[Measure implementations on real cases](../../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

@@ -15,13 +15,13 @@ Part of [Quest Consciousness](../README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Quest Ordering (`quest_ordering`) | score 1.00 (55 of 55 cases) | free | selected |
-| 2 | `hub_stated_fields` | score 0.80 (39 of 55 cases) | free |  |
-| 3 | `hub_as_given` | score 0.33 (2 of 55 cases) | free |  |
+| 1 | Quest Ordering (`quest_ordering`) | score not known (55 of 55 cases) | free | selected |
+| 2 | `hub_stated_fields` | score not known (39 of 55 cases) | free |  |
+| 3 | `hub_as_given` | score not known (2 of 55 cases) | free |  |
 
-How sure: not yet. The lead of `quest_ordering` over `hub_as_given`, `hub_stated_fields` could be chance, and more cases would settle it.
+How sure: no verdict between hub_as_given and quest_ordering: of quest_ordering, the score isn't known: an earlier version worked it out on the averages of the run, [balance.order_quest_work] counts each case, and what is kept of its cases doesn't give that score. Next: `esoi run order_quest_work --impl quest_ordering --record`.
 
-**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-prioritize-what-competes-for-attention)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-prioritize-what-competes-for-attention)**. BUILDS ON the hub's prioritization metric (esoi.toml [builds_on.order_quest_work.hub_cases], half of the number): the hub's invented, neutral cases each exercise one generic rule and are not copied here; an arm answers all of them and inherits the hub's gates, and Quest's cases add only Quest's own rules.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

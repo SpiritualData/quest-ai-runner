@@ -56,7 +56,7 @@ recent_records = recall_recent_context(record_input, load_input, file_store=file
 - **Used by:** [Fit the hub to Quest](../../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("cache-cards")`
 - **Selected implementation:** **[Durable File Cache](../../quest_ai_runner/body/internal_context/card_store/SPECS.md#cache-cardsfile):** Keeps a listing file and an outbox file in one directory, each written atomically through a temp file, with a lock for threads and swallowed I/O errors.
-- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/subconscious/SPECS.md#metric-for-cache-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/subconscious/SPECS.md#metric-for-cache-cards):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The shipped null cache and an in-process double lose the listing and the outbox, and the file cache is single-host, so a card backend shared by several hosts has no shared cache.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
@@ -66,15 +66,13 @@ recent_records = recall_recent_context(record_input, load_input, file_store=file
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Durable File Cache Under Outage Scenarios (`file_cache`) | 100% (12 of 12 cases) | free |  |
-| 2 | In-Process Memory Cache (`memory_cache`) | 100% (12 of 12 cases) | free |  |
-| 3 | No-Op Cache (Shipped Default of the Seam) (`null_cache`) | 50% (6 of 12 cases) | free |  |
+| 1 | Durable File Cache Under Outage Scenarios (`file_cache`) | 100% (48 of 48 in 4 runs of 12 cases) | free |  |
+| 2 | In-Process Memory Cache (`memory_cache`) | 100% (48 of 48 in 4 runs of 12 cases) | free |  |
+| 3 | No-Op Cache (Shipped Default of the Seam) (`null_cache`) | 50% (24 of 48 in 4 runs of 12 cases) | free |  |
 
 How sure: `file_cache` and `memory_cache` are level.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/subconscious/SPECS.md#metric-for-cache-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/subconscious/SPECS.md#metric-for-cache-cards)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Recall recent context](SPECS.md#recall-recent-context) ([`recall-recent-context`](SPECS.md#recall-recent-context))
@@ -95,7 +93,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Fit the hub to Quest](../../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("recall-recent-context", 'quest-id')`
 - **Selected implementation:** **[Lexical-Gated Scoped File Store](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#recall-recent-contextfile):** Keeps one small JSON file per scope (conversation, work item, global), merges them with the narrowest scope winning, drops records whose scope tags do not match the requested work item, and passes only cards that clear a no-model lexical overlap gate weighted by scope and recency. The immediately previous turn's conversation cards pass automatically on a follow-up.
-- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-recall-recent-context):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-recall-recent-context):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Only the lexical gate is scored, and RCT-010 pins that a paraphrase sharing no word is missed. Item-level ranking (render_recent_cards, build_item_usage_hint) is covered only by tests/test_recent_context.py.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
@@ -107,13 +105,11 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | `file_store_filter` | 90% (9 of 10 cases) | free |  |
-| 2 | `last_turn` | 60% (6 of 10 cases) | free |  |
+| 2 | `last_turn` | 60% (12 of 20 in 2 runs of 10 cases) | free |  |
 
-How sure: not yet. The lead of `file_store_filter` over `last_turn` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `file_store_filter` over `last_turn` isn't enough to expect the same on other cases, and more would settle it.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-recall-recent-context)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-recall-recent-context)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below

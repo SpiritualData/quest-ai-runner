@@ -15,44 +15,40 @@ Part of [Quest Context](../README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Durable File Cache Under Outage Scenarios (`file_cache`) | 100% (12 of 12 cases) | free |  |
-| 2 | In-Process Memory Cache (`memory_cache`) | 100% (12 of 12 cases) | free |  |
-| 3 | No-Op Cache (Shipped Default of the Seam) (`null_cache`) | 50% (6 of 12 cases) | free |  |
+| 1 | Durable File Cache Under Outage Scenarios (`file_cache`) | 100% (48 of 48 in 4 runs of 12 cases) | free |  |
+| 2 | In-Process Memory Cache (`memory_cache`) | 100% (48 of 48 in 4 runs of 12 cases) | free |  |
+| 3 | No-Op Cache (Shipped Default of the Seam) (`null_cache`) | 50% (24 of 48 in 4 runs of 12 cases) | free |  |
 
 How sure: `file_cache` and `memory_cache` are level.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../../intelligence/subconscious/SPECS.md#metric-for-cache-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../intelligence/subconscious/SPECS.md#metric-for-cache-cards)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Store and find cards
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Content-Hash Fingerprint Check (`store_sha256`) | 83% (5 of 6 cases) | free |  |
-| 2 | Timestamp-and-Size Baseline (`mtime_size`) | 67% (4 of 6 cases) | free |  |
+| 1 | Content-Hash Fingerprint Check (`store_sha256`) | 83% (10 of 12 in 2 runs of 6 cases) | free |  |
+| 2 | Timestamp-and-Size Baseline (`mtime_size`) | 67% (8 of 12 in 2 runs of 6 cases) | free |  |
 
-How sure: not yet. The lead of `store_sha256` over `mtime_size` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `store_sha256` over `mtime_size` isn't enough to expect the same on other cases, and more would settle it.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Persist cards
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Atomic JSON File Repository (`filesystem`) | 100% (14 of 14 cases) | free |  |
-| 2 | Vector Database Repository (`qdrant`) | 100% (14 of 14 cases) | free |  |
-| 3 | Hosted Card API Repository (`quest_api`) | 100% (14 of 14 cases) | free | selected |
+| 1 | Atomic JSON File Repository (`filesystem`) | 100% (28 of 28 in 2 runs of 14 cases) | free |  |
+| 2 | Vector Database Repository (`qdrant`) | 100% (56 of 56 in 4 runs of 14 cases) | free |  |
+| 3 | Hosted Card API Repository (`quest_api`) | 100% (56 of 56 in 4 runs of 14 cases) | free | selected |
 
 How sure: `filesystem` and `qdrant`, `quest_api` are level.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** **[Measure implementations on real cases](../../../intelligence/subconscious/SPECS.md#metric-for-persist-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../intelligence/subconscious/SPECS.md#metric-for-persist-cards)**. The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

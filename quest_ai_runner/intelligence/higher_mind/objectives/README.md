@@ -56,7 +56,7 @@ priority, applications, next, quiet = know_what_is_next_on_quests(holdings, hist
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("remember-across-requests", ...)`
 - **Selected implementation:** **[Local Session-File Conversation Store](SPECS.md#remember-across-requestssession_file):** Reads local Claude session files and answers related-conversation queries in two stages: a cached per-file digest ranks every file by term relevance with a small recency boost and a recency floor, then only a capped shortlist is fully parsed, scope-filtered and sampled into slices. Parsed conversations sit in a small least-recently-used cache validated by modification time and size.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-remember-across-requests):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-remember-across-requests):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Only related_slices is driven (current_slice, filters, any database-backed ConversationStore and ClaudeConversationsAdapter are not), and case CNV-010 pins a paraphrase gap.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -68,13 +68,11 @@ priority, applications, next, quiet = know_what_is_next_on_quests(holdings, hist
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | `session_files` | 90% (9 of 10 cases) | free |  |
-| 2 | `most_recent` | 50% (5 of 10 cases) | free |  |
+| 2 | `most_recent` | 50% (10 of 20 in 2 runs of 10 cases) | free |  |
 
-How sure: not yet. The lead of `session_files` over `most_recent` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `session_files` over `most_recent` isn't enough to expect the same on other cases, and more would settle it.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-remember-across-requests)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-remember-across-requests)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Guide toward longer-term outcomes](SPECS.md#guide-toward-longer-term-outcomes) ([`guide-toward-longer-term-outcomes`](SPECS.md#guide-toward-longer-term-outcomes))
@@ -83,7 +81,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Think critically about a request](../../SPECS.md#think-critically-about-a-request), [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("guide-toward-longer-term-outcomes", 'quest-id')`
 - **Selected implementation:** **[Computed Frame in the Prompt](SPECS.md#guide-toward-longer-term-outcomesframe-line):** The server computes a short frame from stored ids and the autopilot brief, the chat quest facts and the quest card carry it; no model call.
-- **Metric:** **[Measure implementations on real cases](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Judge response quality](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes):** The pass rate of each arm on the same cases, with input tokens per passing case as the tie-break, as rows of the results file pinned to the commit and the cases hash. The intent_grounding cases are not built yet; the arms are run by decision under the metric run policy. Cannot see: The intent_grounding cases are not built yet; the arms are run by decision under the metric run policy. Both intent_grounding arms generate through a model. Build needed: a scripted-ideal-reply arm that scores the framed prompt without a model.
   - **Formula:** [(measurement-harness, 0.25), (judge-response-quality, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
   - **Measured by:**
     - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -95,14 +93,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | `frame_line` | 100% (3 of 3 cases) | $0.0223 |  |
-| 2 | Prompts Without the Intent Frame (`none`) | 50% (5 of 10 cases) | $0.0249 |  |
+| 1 | `frame_line` | 100% (6 of 6 in 2 runs of 3 cases) | $0.0223 |  |
+| 2 | Prompts Without the Intent Frame (`none`) | 50% (10 of 20 in 2 runs of 10 cases) | $0.0249 |  |
 
-How sure: not yet. The lead of `frame_line` over `none` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `frame_line` over `none` isn't enough to expect the same on other cases, and more would settle it.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Judge response quality](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes)**. The pass rate of each arm on the same cases, with input tokens per passing case as the tie-break, as rows of the results file pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Guide toward the long-term goal](SPECS.md#guide-toward-the-long-term-goal) ([`guide-toward-the-long-term-goal`](SPECS.md#guide-toward-the-long-term-goal))
@@ -121,7 +117,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("guide-toward-the-long-term-goal", 'What should I work on first this week?')`
 - **Selected implementation:** **[Long-Term Guidance Section in the Reply Voice](SPECS.md#guide-toward-the-long-term-goalguided_v2):** The shipped reply voice carries a LONG_TERM_GUIDANCE section: decide first when the answer stands alone (urgent, upset, narrow, unrelated, already raised), otherwise answer fully and end with exactly one sentence naming the next target and its current reading at the goal, quest or portfolio level the context holds.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-guide-toward-the-long-term-goal):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Judge response quality](SPECS.md#metric-for-guide-toward-the-long-term-goal):** Per implementation on the same labelled cases: nudge cases right, restraint cases right, awkwardness on restraint cases, each per intent level (quest, goal, rep), and model calls per case, the grader's included; one row per run pinned to the commit and the cases hash. Cannot see: Twenty-four invented scenarios, so a first reading, not a population; the right level and the right moment are the case author's judgment; the grader is a model (sonnet through claude -p) and the reply model is the cheap tier, so the figures move with both.
   - **Formula:** [(measurement-harness, 0.3333), (judge-response-quality, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -132,15 +128,15 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Long-Term Guidance Section in the Reply Voice (`guided_v2`) | 90% (9 of 10 cases) | $0.0087 | selected |
-| 2 | Reply Voice Plus a Long-Term Guidance Directive (Proposed) (`guided`) | 67% (16 of 24 cases) | $0.0111 |  |
-| 3 | Plain Answer Only (Floor) (`no_nudge`) | 50% (12 of 24 cases) | $0.0060 |  |
+| 1 | Long-Term Guidance Section in the Reply Voice (`guided_v2`) | 90% (18 of 20 in 2 runs of 10 cases) | $0.0087 | selected |
+| 2 | Reply Voice Plus a Long-Term Guidance Directive (Proposed) (`guided`) | 67% (32 of 48 in 2 runs of 24 cases) | $0.0111 |  |
+| 3 | Plain Answer Only (Floor) (`no_nudge`) | 50% (24 of 48 in 2 runs of 24 cases) | $0.0060 |  |
 
-How sure: not yet. The lead of `guided_v2` over `guided`, `no_nudge`, `reply_voice` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `guided_v2` over `guided`, `no_nudge`, `reply_voice` isn't enough to expect the same on other cases, and more would settle it.
 
 2 more compared; the full list is in the results log.
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-guide-toward-the-long-term-goal)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Judge response quality](SPECS.md#metric-for-guide-toward-the-long-term-goal)**. Per implementation on the same labelled cases: nudge cases right, restraint cases right, awkwardness on restraint cases, each per intent level (quest, goal, rep), and model calls per case, the grader's included; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Know what is next on a person's quests](next_on_quests/README.md) ([`know-what-is-next-on-quests`](next_on_quests/SPECS.md#know-what-is-next-on-quests))
@@ -161,7 +157,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Entry call:** `quest_ai_runner.run("know-what-is-next-on-quests", ...)`
 - **Selected implementation:** **[Quest Records to the Hub](next_on_quests/SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. ESOI orders each quest's open steps, the hub's Ask the question that matters most weighs the interruption, and its Understand next focus compares each quest's first step.
 - **Latest result:** not measured yet
-- **Metric:** **[Check answers against labels](next_on_quests/SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** Show the people who rely on an implementation's answers how well it does on cases it has not seen.
+- **Metric:** **[Check answers against labels](next_on_quests/SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** The share of written holdings whose situation and applications are what their writer expects; then, over everyone who uses Quest, applications finished over finished and passed over.
   - **Formula:** [(labelled-answer-check, 1)]
   - **Measured by:**
     - **[labelled-answer-check](../../../self/measuring_methods/SPECS.md#labelled-answer-check)**
@@ -182,12 +178,12 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-guide-by-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `ledger_guidance`, 12 of 16 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-learn-from-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `ledger_guidance`, 12 of 16 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-recall-recent-context):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `file_store_filter`, 9 of 10 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-surface-useful-information-unasked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `file_store`, 12 of 12 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-put-each-request-with-its-fitting-representative):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `persona_resolver_precedence`, 14 of 16 cases)
-- **[Measure implementations on real cases](place_on_a_quest/SPECS.md#metric-for-place-a-request-on-a-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `example_vote_ranker_model`, 50 of 50 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-guide-by-feedback):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The guidance provider has no relevance cut below the card limit, so a stored rule that does not bear on a turn is shown while the limit has room (FL-06, FL-09, FL-10, FL-16). (leader `ledger_guidance`, 12 of 16 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-learn-from-feedback):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Its misses are guidance-selection precision, not storage; fidelity of the stored words is pinned by tests/test_feedback_ledger*.py. (leader `ledger_guidance`, 12 of 16 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-recall-recent-context):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Only the lexical gate is scored, and RCT-010 pins that a paraphrase sharing no word is missed. Item-level ranking (render_recent_cards, build_item_usage_hint) is covered only by tests/test_recent_context.py. (leader `file_store_filter`, 9 of 10 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-surface-useful-information-unasked):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Prediction quality is not measured at all: no case set replays recorded ask sequences through the anticipation engine, so nothing says how often a served prediction is right or what a wrong one costs. (leader `file_store`, 12 of 12 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-put-each-request-with-its-fitting-representative):** Per implementation on the same labelled requests: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. The label of the right representative is the case author's judgment of fit; it cannot see whether the person would have preferred another; the host's chat classifier runs in the host, so its arm needs the host. (leader `persona_resolver_precedence`, 14 of 16 cases)
+- **[Measure implementations on real cases](place_on_a_quest/SPECS.md#metric-for-place-a-request-on-a-quest):** Per implementation on the same cases: the exact-match rate, the right quest within the first three candidates, model calls, dollars and seconds per case, and the balanced number; one row per run pinned to the commit and the cases hash. Idea ratings of the descriptions (0 to 4 on the five questions of esoi/idea-rating-scale.md): shared-quest-ranker 3,3,3,4,4 (an embedding of the title alone cannot see milestones); hybrid-candidate-ranker 4,4,3,2,4 (costs an index read); library-quest-judge 2,2,3,4,4 (sees only the first quests it is given). The results are in evaluation/components/results.csv and the leaderboard of the cascade. The account-replay stage is the production function on real data: quest-backend scripts/checks/quest_placement_replay.py runs select_and_rank_quests_for_text over one person's hand-created tasks of the last N days (the label is the quest each task sits on), with every database and vector write blocked, and prints per case and in a summary the exact match of the pick, the judge's own exact pick, the label within the first three, the judge's abstentions and the wrong picks that cross a team or an organization; its --arm overlay runs the repository's own placement code in-process on a deployed image before a release (the quest embeddings, and the earlier placed items a case may learn from, computed in memory; for each case only items placed strictly before it count, a temporal split) and --task-ids restricts the cases to a labelled set. Public cases may carry optional examples (earlier placed items); the example-vote arms read them. Its rows and case text are kept in a private folder outside every repository, never in evaluation/components/results.csv. Cannot see: The first stage uses a local embedding model (bge-small) in place of the production embedding service, so its absolute numbers describe the ranking's shape, not production's. The public account is small and invented and the two model arms tie within noise, so the selection is a best guess, not significant; more cases with near-duplicate quests are the next thing to add. The index read the hybrid ranking needs per placement is not in the fixtures' time. The public quests carry no vision statement or purpose, so the fields that say what a quest is for are measured only on real cases and the account replay. The fixtures stand in for the database, so what the real data adds (notes, goals, entries) is only measured on the real source. (leader `example_vote_ranker_model`, 50 of 50 cases)
 
 ## Specification files
 

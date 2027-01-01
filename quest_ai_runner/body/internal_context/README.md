@@ -55,12 +55,12 @@ load_all, read_result, write_delete_result, revision = persist_cards(write_input
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Give each request the person's own Quest context](../SPECS.md#quest-context), [Prepare information for the Mind](../../intelligence/SPECS.md#prepare-information-for-the-mind), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("store-and-find-cards", 'rust release')`
 - **Selected implementation:** **[Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards):** Keeps hub cards in the Quest backend card API named by QUEST_BASE_URL and QUEST_API_KEY, so a consumer with a Quest account passes no repository.
-- **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards):** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: An edit that restores the mtime and size is trusted as unchanged, a deliberate speed trade for the mtime fast path.
   - **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)**
-- **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-repair-a-card-store):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-repair-a-card-store):** Per case: cards before and after, distinct groups, cards per group, duplicate share, groups lost, whether the cards a repair must leave alone remain and whether a run's note is still held; a case passes with one card per group, no group lost, every protected card kept and the note kept. One row per arm per run in the results log pinned to the commit and the cases hash, with no model call.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -70,14 +70,12 @@ load_all, read_result, write_delete_result, revision = persist_cards(write_input
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Content-Hash Fingerprint Check (`store_sha256`) | 83% (5 of 6 cases) | free |  |
-| 2 | Timestamp-and-Size Baseline (`mtime_size`) | 67% (4 of 6 cases) | free |  |
+| 1 | Content-Hash Fingerprint Check (`store_sha256`) | 83% (10 of 12 in 2 runs of 6 cases) | free |  |
+| 2 | Timestamp-and-Size Baseline (`mtime_size`) | 67% (8 of 12 in 2 runs of 6 cases) | free |  |
 
-How sure: not yet. The lead of `store_sha256` over `mtime_size` could be chance, and more cases would settle it.
+How sure: not yet. The lead of `store_sha256` over `mtime_size` isn't enough to expect the same on other cases, and more would settle it.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)**. The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Feed context sources](SPECS.md#feed-context-sources) ([`feed-context-sources`](SPECS.md#feed-context-sources))
@@ -100,7 +98,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Give each request the person's own Quest context](../SPECS.md#quest-context)
 - **Entry call:** `quest_ai_runner.run("feed-context-sources", {'quest_id': 'quest-id'})`
 - **Selected implementation:** **[The Update Engine over Its Built-in Channels](SPECS.md#feed-context-sourcesquest_channels):** Gathers what changed on a card since it was last looked at from the channels the card watches (quest notes, goal updates, decisions, reflections, insights, Drive, mail, Notion, Google Chat) into one bundle, with no Quest client until a caller builds one.
-- **Metric:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-feed-context-sources):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-feed-context-sources):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Covers the quest channels only; Drive, inbound mail, Notion and chat sources need real accounts. The cases state rules the code already follows, so passing is a regression pin, not evidence a rule is right.
   - **Formula:** [(measurement-harness, 0.5), (build-a-world-for-a-request-to-act-on, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -110,12 +108,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | The Update Engine over Its Built-in Channels (`quest_channels`) | 100% (20 of 20 cases) | free | selected |
-| 2 | Live Engine over Fake Quest Channels (`update_engine`) | 100% (20 of 20 cases) | free |  |
+| 1 | The Update Engine over Its Built-in Channels (`quest_channels`) | 100% (40 of 40 in 2 runs of 20 cases) | free | selected |
+| 2 | Live Engine over Fake Quest Channels (`update_engine`) | 100% (40 of 40 in 2 runs of 20 cases) | free |  |
 
 How sure: `quest_channels` and `update_engine` are level.
 
-**How it is scored:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-feed-context-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-feed-context-sources)**. The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Persist cards](SPECS.md#persist-cards) ([`persist-cards`](SPECS.md#persist-cards))
@@ -138,7 +136,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Give each request the person's own Quest context](../SPECS.md#quest-context)
 - **Entry call:** `quest_ai_runner.run("persist-cards", 'card-1')`
 - **Selected implementation:** **[Hosted Card API Repository](card_store/SPECS.md#persist-cardsquest_api):** Reads and writes cards through the host application's card API with a bearer key, choosing a private, team or organisation scope per call, resolving id collisions in favour of the write scope, and server-side embedding and search. Failures are logged loudly, counted and kept. Measured by the same conformance scenarios against an in-process fake of the documented card contract.
-- **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-persist-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-persist-cards):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: A Qdrant server and the live Quest API are not driven, and the fake follows the documented contract.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -148,15 +146,15 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Atomic JSON File Repository (`filesystem`) | 100% (14 of 14 cases) | free |  |
-| 2 | Vector Database Repository (`qdrant`) | 100% (14 of 14 cases) | free |  |
-| 3 | Hosted Card API Repository (`quest_api`) | 100% (14 of 14 cases) | free | selected |
+| 1 | Atomic JSON File Repository (`filesystem`) | 100% (28 of 28 in 2 runs of 14 cases) | free |  |
+| 2 | Vector Database Repository (`qdrant`) | 100% (56 of 56 in 4 runs of 14 cases) | free |  |
+| 3 | Hosted Card API Repository (`quest_api`) | 100% (56 of 56 in 4 runs of 14 cases) | free | selected |
 
 How sure: `filesystem` and `qdrant`, `quest_api` are level.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-persist-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-persist-cards)**. The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below

@@ -16,16 +16,14 @@ Part of [Subconscious](../README.md)
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | Bootstrap Guards against Re-Import (`bootstrap_guards`) | 100% (12 of 12 cases) | free |  |
-| 2 | `repository_tidy` | 100% (12 of 12 cases) | free |  |
+| 2 | `repository_tidy` | 100% (24 of 24 in 2 runs of 12 cases) | free |  |
 | 3 | `quarantine_tool` | 83% (10 of 12 cases) | free |  |
 
 How sure: `bootstrap_guards` and `repository_tidy` are level.
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
 2 more compared; the full list is in the results log.
 
-**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-propose-cards-from-files-bound-card-growth)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-propose-cards-from-files-bound-card-growth)**. Per case: cards before and after, distinct groups, cards per group, duplicate share, groups lost, whether the cards that must be left alone remain and whether a run's note is still held; a card_growth case passes with one card per group, no group lost, every protected card kept and the note kept; a card_store_growth case passes when its stated invariant holds after the passes.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

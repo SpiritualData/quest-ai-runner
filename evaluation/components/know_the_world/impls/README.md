@@ -15,12 +15,12 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | `science` | 100% (9 of 9 cases) | free | selected |
-| 2 | Memory Only, No Research (Floor) (`memory_only`) | 0% (0 of 9 cases) | n/a |  |
+| 1 | `science` | 100% (18 of 18 in 2 runs of 9 cases) | free | selected |
+| 2 | Memory Only, No Research (Floor) (`memory_only`) | 0% (0 of 18 in 2 runs of 9 cases) | n/a |  |
 
-How sure: chance alone would rarely give `science` a lead this large.
+How sure: the lead of `science` is large enough to expect it on other cases like these.
 
-**How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-bring-in-public-science)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-bring-in-public-science)**. Per implementation on the same labelled world questions: the share of claims supported by a cited source, a calibration error over stated confidence, and cost per answer; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

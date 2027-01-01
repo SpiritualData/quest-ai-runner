@@ -27,7 +27,7 @@ Part of [Quest Body](../../README.md)
 - **Used by:** [Declare what Quest holds and can do](../../../README.md)
 - **Entry call:** `offered`
 - **Selected implementation:** **[Quest's Operations with Receipts](SPECS.md#carry-out-a-systems-operationsquest_operations):** Everything the chat can read, change or hand on in one list: the runner's tools and the reads and hand-offs made outside them. A call that names a quest in words is settled in one place, a read says who wrote what and whether all in the conversation may see it, and each change is answered in a sentence that names what is now so.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-carry-out-a-systems-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-carry-out-a-systems-operations):** The pass rate, passed cases out of cases run, of Quest's operations on written calls with no model and no server: each receipt has the right state, names what is now so or the true reason, and no private record is marked open to a shared chat.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
@@ -42,7 +42,7 @@ Part of [Quest Body](../../README.md)
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-carry-out-a-systems-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-carry-out-a-systems-operations)**. The pass rate, passed cases out of cases run, of Quest's operations on written calls with no model and no server: each receipt has the right state, names what is now so or the true reason, and no private record is marked open to a shared chat.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
@@ -53,7 +53,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-carry-out-a-systems-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-carry-out-a-systems-operations):** The pass rate, passed cases out of cases run, of Quest's operations on written calls with no model and no server: each receipt has the right state, names what is now so or the true reason, and no private record is marked open to a shared chat.
 
 ## Where to go next
 

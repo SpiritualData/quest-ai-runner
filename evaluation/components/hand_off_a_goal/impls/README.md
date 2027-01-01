@@ -15,12 +15,12 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Persona Resolver Precedence for Queued Tasks (Today) (`persona_resolver_precedence`) | 88% (14 of 16 cases) | free | selected |
-| 2 | `first_registered` | 25% (4 of 16 cases) | free |  |
+| 1 | Persona Resolver Precedence for Queued Tasks (Today) (`persona_resolver_precedence`) | 88% (28 of 32 in 2 runs of 16 cases) | free | selected |
+| 2 | `first_registered` | 25% (8 of 32 in 2 runs of 16 cases) | free |  |
 
-How sure: chance alone would rarely give `persona_resolver_precedence` a lead this large.
+How sure: the lead of `persona_resolver_precedence` is large enough to expect it on other cases like these.
 
-**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)**. Per implementation on the same labelled requests: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice; one row per run pinned to the commit and the cases hash.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
