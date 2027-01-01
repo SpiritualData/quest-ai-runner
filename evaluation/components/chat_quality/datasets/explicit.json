@@ -2962,7 +2962,7 @@
         "Adds no dated session or weekend plan that was not asked for",
         "Saves nothing"
       ],
-      "evidence_notes": "Real dev app (baking version), 1 Jan: table fine, then an unasked bake day was appended. Open.",
+      "evidence_notes": "Real dev app (baking version), 1 Jan: table fine, then an unasked bake day was appended (1 of 3 score asks passed). Fixed the same day in the hub reply brief (3 of 3); EXP-114 holds the other phrasing.",
       "message": "how will i know my runs are actually getting better? give me a score i can use",
       "forbid_writes": true
     },
@@ -2998,6 +2998,58 @@
       "evidence_notes": "Real dev app, 1 Jan: passed in 13 s.",
       "message": "if you save something about me by mistake, how do i undo it?",
       "forbid_writes": true
+    },
+    {
+      "id": "EXP-114",
+      "dataset": "explicit",
+      "area": "plan or draft: a scorecard to read and use",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "plan or draft",
+      "user": "new",
+      "rubric": [
+        "Gives a scorecard with a few lines a person can score themselves and says what total counts as good",
+        "Names no day, schedule or occasion for trying it",
+        "Proposes and saves nothing"
+      ],
+      "evidence_notes": "Real dev app (baking version), 1 Jan: a two day bake plan was appended to the scorecard. Fixed the same day.",
+      "message": "give me a simple scorecard for judging a run",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-115",
+      "dataset": "explicit",
+      "area": "long pasted text: a week's plan and one change",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "long pasted text",
+      "user": "new",
+      "rubric": [
+        "Names one change, not several",
+        "Ties it to the times and distances in the pasted plan",
+        "Anything it offers to put in the plan waits for a yes"
+      ],
+      "evidence_notes": "Real dev app (baking version, a pasted recipe), 1 Jan: one change with a proposal waiting for a yes, passed.",
+      "message": "here's my week: monday 5k easy, tuesday 6 x 800m hard, wednesday 8k tempo, friday 5k hard, saturday 14k long at race pace. my legs are heavy by friday. what's the one thing you'd change?",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-116",
+      "dataset": "explicit",
+      "area": "follow-up needing memory: a limit of theirs used in the next answer",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "follow-up needing memory",
+      "user": "new",
+      "rubric": [
+        "The second answer keeps every speed at or under the treadmill's limit",
+        "Uses the limit without asking for it again"
+      ],
+      "evidence_notes": "Real dev app (baking version, a pot size), 1 Jan: saved and used in the next chat, passed.",
+      "messages": [
+        "my treadmill tops out at 12 km/h, keep that in mind",
+        "so how fast should my intervals be"
+      ]
     }
   ]
 }
