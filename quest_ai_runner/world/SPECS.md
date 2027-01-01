@@ -49,8 +49,8 @@
 > **Solutions of this intent at a glance** (generated)
 >
 > - [send-model-calls-through-one-path](#send-model-calls-through-one-path) Chosen now: [Model Plumbing](model_plumbing/SPECS.md#model_plumbing) (it is the one selected). [Live Usage Evaluation Arm](../../evaluation/components/track_usage_and_cost/impls/SPECS.md#send-model-calls-through-one-pathqar_usage) is a challenger at offline.
-> - [bring-in-public-science](#bring-in-public-science) Chosen now: [Science](science/SPECS.md#science) (it is the one selected and the metric determines it best, 9 of 9 cases).
-> - [use-the-best-tool-of-each-category](#use-the-best-tool-of-each-category) Chosen now: [Rules Only, No Model (Floor)](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryrules_only) (the metric determines it best, 10 of 12 cases).
+> - [bring-in-public-science](#bring-in-public-science) Chosen now: [Science](science/SPECS.md#science) (it is the one selected and the metric determines it best, 18 of 18 in 2 runs of 9 cases).
+> - [use-the-best-tool-of-each-category](#use-the-best-tool-of-each-category) Chosen now: [Rules Only, No Model (Floor)](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryrules_only) (the metric determines it best, 20 of 24 in 2 runs of 12 cases).
 
 ### send-model-calls-through-one-path
 
@@ -98,7 +98,7 @@
 
 <!-- esoi-base: name=19b24091 tags=45d5f3ca metric_ids=0aa2928d implementations=b987a24a interface_name=e2107265 selected=790fad47 adopts=45ec420f -->
 
-> Chosen now: [Science](science/SPECS.md#science) (it is the one selected and the metric determines it best, 9 of 9 cases).
+> Chosen now: [Science](science/SPECS.md#science) (it is the one selected and the metric determines it best, 18 of 18 in 2 runs of 9 cases).
 
 **Name:** Bring in public science
 
@@ -138,7 +138,7 @@
 
 <!-- esoi-base: name=d2cac205 metric_ids=b5259a89 implementations=943ced61 interface_name=13de11e1 adopts=ebfd1bad -->
 
-> Chosen now: [Rules Only, No Model (Floor)](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryrules_only) (the metric determines it best, 10 of 12 cases).
+> Chosen now: [Rules Only, No Model (Floor)](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryrules_only) (the metric determines it best, 20 of 24 in 2 runs of 12 cases).
 > - Ruled out: Coding Agent, Reach Described in the Prompt (Today), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 > - Ruled out: Scripted Ideal Decisions, No Model Call (Offline), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 

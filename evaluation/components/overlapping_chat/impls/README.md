@@ -16,7 +16,7 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | Offline Metric Validity Check (`reference_replies`) | 100% (30 of 30 cases) | free |  |
-| 2 | The app's own running replies (`dev_quest_chat`) | 100% (30 of 30 cases) | $0.85 |  |
+| 2 | The app's own running replies (`dev_quest_chat`) | 100% (1 of 1 cases) | $1.11 |  |
 
 How sure: `reference_replies` and `dev_quest_chat` are level.
 

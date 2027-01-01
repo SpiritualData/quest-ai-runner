@@ -164,7 +164,7 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [quest-context](#quest-context): Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
+> - [quest-context](#quest-context): Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 38 of 42 in 2 runs of 21 cases).
 > - [declare-and-read-request-sources](#declare-and-read-request-sources) Chosen now: [MCP Gateway Bridge Transport](#declare-and-read-request-sourcesopenclaw) (it is the one selected). [Fake-Gateway Conformance Arm](../../evaluation/components/talk_over_a_channel/impls/SPECS.md#declare-and-read-request-sourcesopenclaw_bridge) is a challenger at offline.
 > - [carry-out-a-systems-operations](hands/system_operations/SPECS.md#carry-out-a-systems-operations): (inherited from @hub/carry-out-a-systems-operations) State everything a system lets the AI read or change in one list, and answer every call with an account of what it did. Chosen now: [Quest's Operations with Receipts](hands/system_operations/SPECS.md#carry-out-a-systems-operationsquest_operations) (it is the one selected).
 
@@ -172,7 +172,7 @@
 
 <!-- esoi-base: name=64e250b9 approach=b390a597 purpose=b92bdc0a description=ef44e394 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d knowledge=b91cf716 parameters=da00f652 inputs=8511d889 outputs=78fc9eb3 effects=623c4f8f usage_notes=42355b89 application_question=90cd2ec7 specializes=a10076fd problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=cd3c8b82 interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 milestones_sentence=289d98c8 -->
 
-> Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
+> Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 38 of 42 in 2 runs of 21 cases).
 
 > Inherited, and not written here: tags from @hub/read-from-a-connected-source.
 

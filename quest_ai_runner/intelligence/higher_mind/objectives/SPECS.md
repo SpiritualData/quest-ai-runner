@@ -78,8 +78,8 @@
 > **Solutions of this intent at a glance** (generated)
 >
 > - [remember-across-requests](#remember-across-requests) Chosen now: [Local Session-File Conversation Store](#remember-across-requestssession_file) (it is the one selected).
-> - [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
-> - [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal): The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases. Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
+> - [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 6 of 6 in 2 runs of 3 cases).
+> - [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal): The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases. Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 18 of 20 in 2 runs of 10 cases).
 > - [know-what-is-next-on-quests](next_on_quests/SPECS.md#know-what-is-next-on-quests): State what Quest holds in the plain terms of Understand next focus, and say its answer in Quest's words. Chosen now: [Quest Records to the Hub](next_on_quests/SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub) (it is the one selected).
 
 ### remember-across-requests
@@ -125,7 +125,7 @@
 
 <!-- esoi-base: name=6c7a0e88 metric_ids=afee16a0 implementations=56e49ff4 interface_name=3f63cfe7 selected=8fde66e8 authoritative_metric_id=afee16a0 adopts=42173e7c -->
 
-> Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
+> Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 6 of 6 in 2 runs of 3 cases).
 
 **Name:** Guide toward longer-term outcomes
 
@@ -164,7 +164,7 @@
 
 <!-- esoi-base: name=5225dc2a approach=d0698a67 purpose=d045581d description=0089c95d out_of_scope=b8c132b2 measures_of_success=19acff6b milestones=6612ca6c knowledge=c38cce30 parameters=095e5240 inputs=561071a7 outputs=68c13850 effects=eb2216cf usage_notes=5ae00178 problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=f25ab502 implementations=8be0c17c interface_name=b20ef487 selected=6d20c1d9 authoritative_metric_id=f25ab502 milestones_sentence=f131d976 -->
 
-> Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
+> Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 18 of 20 in 2 runs of 10 cases).
 
 **Name:** Guide toward the long-term goal
 

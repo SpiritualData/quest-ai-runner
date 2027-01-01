@@ -102,7 +102,7 @@
 > **Solutions of this intent at a glance** (generated)
 >
 > - [store-and-find-cards](#store-and-find-cards) Chosen now: [Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (it is the one selected). [Content-Hash Fingerprint Check](#store-and-find-cardsstore_sha256) is a challenger at offline.
-> - [feed-context-sources](#feed-context-sources): Collect the items added to a work item since the assistant last looked and mark which of them ask for something. Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
+> - [feed-context-sources](#feed-context-sources): Collect the items added to a work item since the assistant last looked and mark which of them ask for something. Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 40 of 40 in 2 runs of 20 cases).
 > - [persist-cards](#persist-cards): Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. Chosen now: [Hosted Card API Repository](card_store/SPECS.md#persist-cardsquest_api) (it is the one selected). [Atomic JSON File Repository](#persist-cardsfilesystem) is a challenger at offline.
 
 ### store-and-find-cards
@@ -153,7 +153,7 @@
 
 <!-- esoi-base: name=57653dda approach=8eae9800 purpose=fa87a1d9 description=dcc7bc61 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=61e52e07 parameters=c81f0860 inputs=15d2d432 outputs=68d3a48a effects=0ff2bbc2 usage_notes=5fcf1fa6 application_question=49705fc0 operator=5fdaf20e problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 milestones_sentence=23760c2e -->
 
-> Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
+> Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 40 of 40 in 2 runs of 20 cases).
 
 **Name:** Feed context sources
 

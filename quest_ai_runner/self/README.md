@@ -47,7 +47,7 @@ verify_system_integrity()
 - **Used by:** [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Judge the assistant by a person's whole day](../README.md)
 - **Entry call:** `quest_ai_runner.run("verify-system-integrity", ['examplevendor'])`
 - **Selected implementation:** **[Integrity](integrity/README.md):** QAR keeps its specifications as records under esoi and builds on the library's solutions to apply a project's structure: the application procedure, the structure check, the measurement harness and the implementation selector.
-- **Latest result:** Registry Read Together with the Code (Today) (`registry_scan`), 92% (255 of 278 cases), 2026-12-31
+- **Latest result:** Registry Read Together with the Code (Today) (`registry_scan`), 92% (255 of 278 cases), 2027-01-01
 - **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-verify-system-integrity-qme7):** share of solutions whose selected implementation has a recorded result on the committed code and is not beaten by a rival on the same cases, from esoi check --strict
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**

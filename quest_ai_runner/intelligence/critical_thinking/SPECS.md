@@ -50,18 +50,19 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [run-applies-esoi](#run-applies-esoi): Carry the ESOI method in the deep run's standing instructions, put the slice of the specification the goal serves (its next milestone and the metric that measures it) into the brief, and have the runner read that metric before and after the work and write both readings to the run's record. The solution and metric a task's result names are those of the specification of the task's own quest (its solutions are listed in the brief): the AI system's own records (Quest AI Runner's and the hub library's) are refused for a task unless that quest's specification holds them, by the tool and again when the run's payload is built (task_metric_scope), and a task whose quest has no fitting solution adds one to that specification or reports no metric with a reason. Chosen now: [Slice Before and Write-Back After](#run-applies-esoislice-and-writeback) (it is the one selected).
+> - [run-applies-esoi](#run-applies-esoi): Carry the ESOI method in the deep run's standing instructions, put the slice of the specification the goal serves (its next milestone and the metric that measures it) into the brief, and have the runner read that metric before and after the work and write both readings to the run's record. The solution and metric a task's result names are those of the specification of the task's own quest (its solutions are listed in the brief): the AI system's own records (Quest AI Runner's and the hub library's) are refused for a task unless that quest's specification holds them, by the tool and again when the run's payload is built (task_metric_scope), and a task whose quest has no fitting solution adds one to that specification or reports no metric with a reason. Chosen now: [Slice Before and Write-Back After](#run-applies-esoislice-and-writeback) (it is the one selected and the metric determines it best, 8 of 9 cases).
 > - [apply-changes-to-esoi-specifications](#apply-changes-to-esoi-specifications) Chosen now: [Edit a Quest's Specification in Quest](#apply-changes-to-esoi-specificationsquest_spec_records) (it is the one selected).
-> - [translate-success-into-metrics](#translate-success-into-metrics) Chosen now: [Capped Model Draft per Task (Today)](#translate-success-into-metricscapped_model_draft) (it is the one selected and the metric determines it best, 10 of 10 cases).
+> - [translate-success-into-metrics](#translate-success-into-metrics) Chosen now: [Capped Model Draft per Task (Today)](#translate-success-into-metricscapped_model_draft) (it is the one selected and the metric determines it best, 20 of 20 in 2 runs of 10 cases).
 > - [check-goal-completion](#check-goal-completion) Chosen now: [Production Judges Under a Scripted Provider](#check-goal-completionqar_judges) (it is the one selected and it leads the metric, 61 of 61 cases).
 > - [judge-response-quality](#judge-response-quality) Chosen now: [Production Guard Engines Under Test](#judge-response-qualityqar_guards) (it is the one selected and it leads the metric, 54 of 54 cases).
 > - [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) Chosen now: `agreement_check` (it is the one selected).
+> - [specify-what-work-settles](#specify-what-work-settles) Chosen now: [A Chat's Quest as the Place](#specify-what-work-settleschat_on_a_quest) (it is the one selected).
 
 ### run-applies-esoi
 
-<!-- esoi-base: name=03d045a8 approach=efceccbc purpose=1494d50c description=ec5dc095 out_of_scope=a3923f43 measures_of_success=2b0b9b9b milestones=ac550423 parameters=1c1b684e inputs=16b63162 outputs=d57132c4 effects=6bbdcb64 usage_notes=35a56398 metric_ids=a1b9ca9e implementations=365dae1b interface_name=d9cb9310 selected=3fd6fbe0 authoritative_metric_id=95f5d7b7 milestones_sentence=425dc43a -->
+<!-- esoi-base: name=03d045a8 approach=efceccbc purpose=1494d50c description=ec5dc095 out_of_scope=a3923f43 measures_of_success=2b0b9b9b milestones=ac550423 knowledge=2e16dbee parameters=1c1b684e inputs=16b63162 outputs=d57132c4 effects=6bbdcb64 usage_notes=35a56398 metric_ids=a1b9ca9e implementations=365dae1b interface_name=d9cb9310 selected=3fd6fbe0 authoritative_metric_id=95f5d7b7 milestones_sentence=425dc43a -->
 
-> Chosen now: [Slice Before and Write-Back After](#run-applies-esoislice-and-writeback) (it is the one selected).
+> Chosen now: [Slice Before and Write-Back After](#run-applies-esoislice-and-writeback) (it is the one selected and the metric determines it best, 8 of 9 cases).
 
 **Name:** Apply ESOI in a run
 
@@ -116,7 +117,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Application question, Specializes, Problem ids, Ideal ids, Adopts, Selected by.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Specializes, Problem ids, Ideal ids, Adopts, Selected by.
 
 ### apply-changes-to-esoi-specifications
 
@@ -157,7 +158,7 @@
 
 <!-- esoi-base: name=e450ba1d metric_ids=1c3bc8ba implementations=9b97d436 interface_name=e58b5635 selected=6457dc65 adopts=e121daa4 -->
 
-> Chosen now: [Capped Model Draft per Task (Today)](#translate-success-into-metricscapped_model_draft) (it is the one selected and the metric determines it best, 10 of 10 cases).
+> Chosen now: [Capped Model Draft per Task (Today)](#translate-success-into-metricscapped_model_draft) (it is the one selected and the metric determines it best, 20 of 20 in 2 runs of 10 cases).
 
 **Name:** Translate success into metrics
 
@@ -299,6 +300,44 @@
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Metric ids, Interface name, Authoritative metric id.
+
+### specify-what-work-settles
+
+<!-- esoi-base: name=d3a6d714 knowledge=59d9f236 metric_ids=a1a1817d implementations=1f2b8598 interface_name=78b0832d selected=1f2b8598 authoritative_metric_id=a1a1817d adopts=4f1d3679 -->
+
+> Chosen now: [A Chat's Quest as the Place](#specify-what-work-settleschat_on_a_quest) (it is the one selected).
+
+**Name:** Specify what work settles
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Knowledge:** - 2026-12-26, evidence: scripts/checks/check_chat_applies_esoi.py on a real development quest, with real models and two people: 29 of 29 checks pass, 10 with changes made at once, 14 with changes that wait for a yes and 5 for a queued task whose finished report is given to the check, so there the work itself is not run; one real queued task beside it found the cause in its readings, raised one ask, and after the yes another member's next chat answered from it (each run stands in scripts/checks/results/chat_applies_esoi.jsonl of quest-backend). A step is added to a list of milestones that a person wrote with the words they said it in, since it leaves theirs as they were; a day that moves takes the place of the earlier one, and goes when its step is dropped.
+
+**Metric ids:**
+- [metric-settled-on-a-quest](#metric-for-specify-what-work-settles)
+
+**Implementations:**
+- [chat_on_a_quest](#specify-what-work-settleschat_on_a_quest) (A Chat's Quest as the Place)
+
+**Interface name:** WorkSpecifying
+
+**Selected:** [chat_on_a_quest](#specify-what-work-settleschat_on_a_quest) (A Chat's Quest as the Place)
+
+**Authoritative metric id:** [metric-settled-on-a-quest](#metric-for-specify-what-work-settles)
+
+**Adopts:** @hub/specify-what-work-settles
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Selected by.
 
 ## Implementations
 
@@ -737,6 +776,30 @@
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
+### specify-what-work-settles:chat_on_a_quest
+
+<!-- esoi-base: name=13ecb19c description=820fd348 advantages=e48e3ec1 disadvantages=11ed8da0 artifacts=f60cd6b1 solution_id=63b8f37f uses_solution_ids=61eb08a5 -->
+
+**Name:** A Chat's Quest as the Place
+
+**Description:** The hub's solution bound to the quest a chat is on. A chat starts from what the quest has specified, and what it settles goes into that quest, where everybody on it can read and change it: a rule or a reason into the knowledge of the solution it bears on, a milestone they say is reached is marked. Where changes wait for the person's yes, it is worked out on a copy in memory and put up as one ask, which their yes carries out. The name and the vision of a quest are never written.
+
+**Advantages:** Nobody has to ask for it or say a thing twice, and others on the quest have it too. The person's own setting decides whether a yes comes first.
+
+**Disadvantages:** A quest with no solution and nothing said about one keeps nothing from a bare rule. A chat on no quest or on several, and one that others read, goes without it. A queued task puts up only what its work found, always as one ask, since the words of its brief can be an AI's own: a rule in the brief is not kept. A chat doesn't keep what the reply itself found out, only what the person said.
+
+**Artifacts:**
+- [quest_ai_runner/consciousness/request_intake/chat_specifications.py](../../consciousness/request_intake/chat_specifications.py)
+- [quest_ai_runner/body/internal_context/quest/quest_specifications.py](../../body/internal_context/quest/quest_specifications.py)
+- [quest_ai_runner/body/internal_context/quest/quest_specification_draft.py](../../body/internal_context/quest/quest_specification_draft.py)
+
+**Solution id:** [specify-what-work-settles](#specify-what-work-settles) (Specify what work settles)
+
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
+
 ## Metrics
 
 ### Metric for Detect a stalled run
@@ -1089,3 +1152,41 @@
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
+
+### Metric for Specify what work settles
+
+<!-- esoi-base: purpose=a54b567f limitations=8707e7e8 cascading_conditionals=1c5a2d65 formula=0099c5fa cascading_conditionals_when=3e3e8077 solution_ids=63b8f37f measuring_solution_ids=554efb0d command=31f5d132 -->
+
+**Metric id:** metric-settled-on-a-quest · **Measures:** [specify-what-work-settles](#specify-what-work-settles)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** Ensures that a quest holds what its people settled in a chat, that the next chat of anyone on it follows that, and that nothing is changed without the yes a person asked to give.
+
+**Limitations:** One invented quest with two people says that it works from end to end, not how often it does for real people.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+  - **When:** a new alternative is described
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When:** the code changed: tests/test_quest_specifications.py, with a scripted model and a quest in memory
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** a real chat on a development quest, with changes made at once and with changes that wait for a yes
+- staged [sample=sample:30 | real=yes | min-pass-rate=0.9 | max-age-days=90 | tier=4]
+  - **When:** the real case passed and a release calls for it
+
+**Solution ids:**
+- [specify-what-work-settles](#specify-what-work-settles) (Specify what work settles)
+
+**Measuring solution ids:**
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+
+**Command:** python scripts/checks/check_chat_applies_esoi.py (in the backend of the deployment)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Expiration, Parameters, Ideal ids, Parent metric ids.

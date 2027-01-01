@@ -105,9 +105,9 @@
 >
 > - [surface-useful-information-unasked](#surface-useful-information-unasked) Chosen now: [Atomic File Prediction Store](intuition/SPECS.md#surface-useful-information-unaskedfile) (it is the one selected).
 > - [propose-cards-from-files](#propose-cards-from-files) Chosen now: [QAR Topic Bootstrap](cards_from_files/SPECS.md#propose-cards-from-filesqar_topic_bootstrap) (it is the one selected). [Bootstrap Guards against Re-Import](#propose-cards-from-filesbootstrap_guards) is a challenger at offline.
-> - [choose-the-context](#choose-the-context): Composes the lane's context assembler, the resolver that follows a card's pointer to current text, the one ranking over cards and specification records, and the meaning index, each handed in as a seat and built on first use; a request that brings source groups is handed to digest-records-for-a-need. Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 2 of 2 cases).
+> - [choose-the-context](#choose-the-context): Composes the lane's context assembler, the resolver that follows a card's pointer to current text, the one ranking over cards and specification records, and the meaning index, each handed in as a seat and built on first use; a request that brings source groups is handed to digest-records-for-a-need. Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 4 of 4 in 2 runs of 2 cases).
 > - [digest-records-for-a-need](#digest-records-for-a-need): One cheap-tier sub-analysis per window of one source group returns the findings that bear on the need with the ids they rest on; an id not in the window is dropped in code; the reduce step is code; digests are cached under the need, the background and the window's content. Chosen now: [Digest by Need (Sub-Analyses over Source Groups)](#digest-records-for-a-needdigest_by_need) (it is the one selected and the metric determines it best, 3 of 3 cases).
-> - [offer-steps-that-similar-requests-needed](#offer-steps-that-similar-requests-needed) Chosen now: [Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (it is the one selected).
+> - [offer-steps-that-similar-requests-needed](#offer-steps-that-similar-requests-needed) No implementation is selected yet.
 
 ### surface-useful-information-unasked
 
@@ -195,7 +195,7 @@
 
 <!-- esoi-base: name=3880248c approach=adf2668c purpose=c4295f0f description=e2f8aad6 out_of_scope=1533416c measures_of_success=1619fdc7 milestones=90ce538e knowledge=c0f64557 parameters=4fb835ed inputs=0da01f68 outputs=75cf6604 effects=46d4b569 usage_notes=792e2801 application_question=faaa6d51 problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=b74a3968 implementations=3cb18a44 interface_name=58683a5f selected=3cb18a44 authoritative_metric_id=cdd87dc1 milestones_sentence=27fb7007 -->
 
-> Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 2 of 2 cases).
+> Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 4 of 4 in 2 runs of 2 cases).
 
 **Name:** Choose the context
 
@@ -254,7 +254,7 @@
 
 ### digest-records-for-a-need
 
-<!-- esoi-base: name=663aae86 approach=4dc91ac4 purpose=b65e96c6 description=fe437f5d out_of_scope=43280c58 measures_of_success=ffb589e9 milestones=5e0fdd57 knowledge=38806798 parameters=3cba1a6f inputs=876ab96b outputs=0f8531e7 effects=a877ac46 usage_notes=a1301c6b problem_ids=2ee1dc1d ideal_ids=dfd19013 metric_ids=eeabad2f implementations=d6b4cc39 interface_name=9df40770 selected=91ee61eb authoritative_metric_id=eeabad2f milestones_sentence=9cd1df8c -->
+<!-- esoi-base: name=663aae86 approach=4dc91ac4 purpose=b65e96c6 description=fe437f5d out_of_scope=43280c58 measures_of_success=ffb589e9 milestones=5e0fdd57 knowledge=a7f3178e parameters=3cba1a6f inputs=876ab96b outputs=0f8531e7 effects=a877ac46 usage_notes=a1301c6b problem_ids=2ee1dc1d ideal_ids=dfd19013 metric_ids=eeabad2f implementations=d6b4cc39 interface_name=9df40770 selected=91ee61eb authoritative_metric_id=eeabad2f milestones_sentence=9cd1df8c -->
 
 > Chosen now: [Digest by Need (Sub-Analyses over Source Groups)](#digest-records-for-a-needdigest_by_need) (it is the one selected and the metric determines it best, 3 of 3 cases).
 
@@ -276,7 +276,7 @@
 - real-body-digested [metric=metric-digest-by-need@tier-3]
   - **Sentence:** One real body digested by a real cheap model and hand-read, run only by decision under the metric run policy.
 
-**Knowledge:** It began (2026-11-09) as an arm of choose-the-context that a host had to pin by name, which showed its purpose differs from the arms beside it (those pick cards, this reads records for a need); it is a nested Subconscious solution so the host calls one line and the selected arm answers.
+**Knowledge:** It began (2026-11-09) as an arm of choose-the-context that a host had to pin by name, which showed its purpose differs from the arms beside it (those pick cards, this reads records for a need); it is a nested Subconscious solution so the host calls one line and the selected arm answers.;Owner feedback (2026-12-26): what a person told the AI is found by what it bears on, with no age limit on where it comes from. A window of recent days is no memory: a fixed one of 14 days, and then of 90, forgot a money limit that the person had named, and the advice went against it. Everything a person wrote (chats, notes, logs) is a candidate for each request; only the bound on what a prompt holds stays.
 
 **Parameters:** sizes_and_concurrency (window, record and finding sizes, the number of sub-analyses per call and the concurrency, each overridable by name in meta)
 
@@ -315,7 +315,7 @@
 
 <!-- esoi-base: name=036a6589 milestones=0eedd966 metric_ids=300dbf3c implementations=b1aa4312 interface_name=d7707a07 authoritative_metric_id=300dbf3c adopts=67fd0c3e milestones_sentence=1714e324 -->
 
-> Chosen now: [Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (it is the one selected).
+> No implementation is selected yet.
 > - Ruled out: Quest Turn Reads Ahead, because: The old request loop is removed and the request flow reads no practiced steps ahead. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Offer steps that similar requests needed
@@ -508,7 +508,7 @@
 
 ### digest-records-for-a-need:digest_by_need
 
-<!-- esoi-base: name=4b32960b description=b3eecd14 advantages=328cea1d disadvantages=54af0701 artifacts=09ed6a57 solution_id=89e4142a uses_solution_ids=2dd1a8e3 -->
+<!-- esoi-base: name=4b32960b description=b3eecd14 advantages=328cea1d disadvantages=54af0701 artifacts=f9266f7e solution_id=89e4142a uses_solution_ids=2dd1a8e3 -->
 
 **Name:** Digest by Need (Sub-Analyses over Source Groups)
 
@@ -520,6 +520,7 @@
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/digest_by_need.py](digest_by_need.py)
+- [quest_ai_runner/intelligence/subconscious/told_before.py](told_before.py)
 
 **Solution id:** [digest-records-for-a-need](#digest-records-for-a-need) (Digest records for a need)
 

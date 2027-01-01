@@ -126,6 +126,66 @@
 
 > Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Parent problem ids.
 
+### prob-shared-chat-ai-misreads-the-room
+
+<!-- esoi-base: name=18cfc831 description=9bbcabd1 who_has_it=26bb9d95 significance=f892e693 solution_ids=00e1bb00 ideal_ids=a03b5eff -->
+
+**Name:** AI misreads a shared chat
+
+**Description:** In a chat with several people or AIs an AI answers what was not for it, stays silent when it was wanted, speaks as a nameless assistant or repeats one member's private matter to others.
+
+**Who has it:** People in group and team chats, and a person with several AI representatives.
+
+**Significance:** One wrong interruption or leak makes people remove the AI from the chat.
+
+**Solution ids:**
+- [take-part-in-a-shared-chat](#take-part-in-a-shared-chat) (Take part in a chat people share)
+
+**Ideal ids:**
+- [ideal-one-chat-many-members](#ideal-one-chat-many-members) (One Chat Many Members)
+
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Impediment, Constraints, Workarounds, Parent problem ids.
+
+### prob-overlapping-chat-requests-cross
+
+<!-- esoi-base: name=6ab59099 description=b73f52d2 who_has_it=ed070824 significance=02d9df0a solution_ids=ee569d1f ideal_ids=ef99014a -->
+
+**Name:** Overlapping chat requests cross
+
+**Description:** In Quest chats a second request sent before the first is answered can share its stop button and screen state, miss a correction, be stored or shown out of order, or lose its reply when the server restarts.
+
+**Who has it:** People who write again while an AI is answering, alone or in a group, direct, team or mentor chat.
+
+**Significance:** Work is lost, doubled or attached to the wrong question, and members of one chat can see different orders.
+
+**Solution ids:**
+- [keep-overlapping-chat-requests-in-order](#keep-overlapping-chat-requests-in-order) (Keep overlapping chat requests in order)
+
+**Ideal ids:**
+- [ideal-every-request-visibly-handled](#ideal-every-request-visibly-handled) (Every request visibly handled)
+
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Impediment, Constraints, Workarounds, Parent problem ids.
+
+### prob-dependent-quest-work-runs-early
+
+<!-- esoi-base: name=e96103e5 description=3a06b3dc who_has_it=ab6ca446 significance=fdd3ed4f solution_ids=e4524ac1 ideal_ids=de71cd46 -->
+
+**Name:** Dependent Quest work runs early
+
+**Description:** A later AI task is released after an earlier one failed, still waits for a yes or has stalled past a time limit, and chat cannot queue branches that run side by side and then join.
+
+**Who has it:** People who ask Quest AI for several things that depend on each other.
+
+**Significance:** Messages and changes go out on work that did not happen.
+
+**Solution ids:**
+- [carry-out-dependent-quest-work-in-order](#carry-out-dependent-quest-work-in-order) (Carry out dependent Quest work in order)
+
+**Ideal ids:**
+- [ideal-one-message-done-in-order](#ideal-one-message-done-in-order) (One message done in order)
+
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Impediment, Constraints, Workarounds, Parent problem ids.
+
 ## Ideals
 
 ### ideal-most-likely-path
@@ -237,6 +297,66 @@
 
 > Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
+### ideal-one-chat-many-members
+
+<!-- esoi-base: name=e3e6ce96 principle=539edc08 state_description=c91c8385 hints_of_measurement=1b39ac61 problem_ids=d20a12c3 solution_ids=00e1bb00 -->
+
+**Name:** One Chat Many Members
+
+**Principle:** People and AIs take part in one conversation the way a good group does: each knows who is who and speaks when they have something to add.
+
+**State description:** I put two AI representatives and a teammate in a chat and each AI answers to its own name.
+
+**Hints of measurement:** Run the shared-chat cases and read the chat as a member would.
+
+**Problem ids:**
+- [prob-shared-chat-ai-misreads-the-room](#prob-shared-chat-ai-misreads-the-room) (AI misreads a shared chat)
+
+**Solution ids:**
+- [take-part-in-a-shared-chat](#take-part-in-a-shared-chat) (Take part in a chat people share)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-every-request-visibly-handled
+
+<!-- esoi-base: name=ffa74bfd principle=797fdcaf state_description=51b8f912 hints_of_measurement=92976f34 problem_ids=1f51a488 solution_ids=ee569d1f -->
+
+**Name:** Every request visibly handled
+
+**Principle:** What a person asked, and what became of it, can be seen by everyone in the chat in the same order.
+
+**State description:** Three of us ask at once. I see each answer beside its question, I see what is still being worked on, and my teammate sees the same.
+
+**Hints of measurement:** Each request answered or visibly folded once, the same stored order for every member, a way to stop each running reply.
+
+**Problem ids:**
+- [prob-overlapping-chat-requests-cross](#prob-overlapping-chat-requests-cross) (Overlapping chat requests cross)
+
+**Solution ids:**
+- [keep-overlapping-chat-requests-in-order](#keep-overlapping-chat-requests-in-order) (Keep overlapping chat requests in order)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-one-message-done-in-order
+
+<!-- esoi-base: name=647b0ed5 principle=a1c4d11f state_description=fbe2a09e hints_of_measurement=9a74dd38 problem_ids=95add6d0 solution_ids=e4524ac1 -->
+
+**Name:** One message done in order
+
+**Principle:** Order is kept by the system, not by the person sending one request at a time.
+
+**State description:** I write one long ask and walk away. When I look, each step happened after what it needed, and the one that needs my yes is still waiting with everything behind it.
+
+**Hints of measurement:** Task start times against need finish times; held tasks visible.
+
+**Problem ids:**
+- [prob-dependent-quest-work-runs-early](#prob-dependent-quest-work-runs-early) (Dependent Quest work runs early)
+
+**Solution ids:**
+- [carry-out-dependent-quest-work-in-order](#carry-out-dependent-quest-work-in-order) (Carry out dependent Quest work in order)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
 ## Solutions
 
 > **Solutions of this intent at a glance** (generated)
@@ -247,6 +367,9 @@
 > - [prioritize-what-competes-for-attention](#prioritize-what-competes-for-attention) Chosen now: [Quest Ordering](prioritization/SPECS.md#prioritize-what-competes-for-attentionquest_ordering) (it is the one selected and it leads the metric, 55 of 55 cases).
 > - [run-an-ai-session-in-a-terminal](#run-an-ai-session-in-a-terminal) Chosen now: [Conversation in the Hub's Selected Terminal (Opencode)](#run-an-ai-session-in-a-terminalopencode_terminal) (it is the one selected).
 > - [act-when-addressed](#act-when-addressed): Treat a mention of an AI, or a reply to one of its messages, as addressing it, act on what was said to it, and do not act on a message in a chat set to act only when mentioned unless it was addressed. No implementation is selected yet.
+> - [take-part-in-a-shared-chat](#take-part-in-a-shared-chat): Treat every chat that holds more than one person or more than one AI as one kind of chat with parameters: decide whether a message is for an AI, which AI, and answer from what that chat's members may see. Chosen now: [Offline Metric Validity Check](../../evaluation/components/team_chat/impls/SPECS.md#take-part-in-a-shared-chatreference_replies) (it leads the metric, 118 of 118 cases).
+> - [keep-overlapping-chat-requests-in-order](#keep-overlapping-chat-requests-in-order): Give every reply being written its own identity, its own Stop and a link to the message it answers, and let the hub's relation say what a new request does to the replies already running. Chosen now: [Offline Metric Validity Check](../../evaluation/components/overlapping_chat/impls/SPECS.md#keep-overlapping-chat-requests-in-orderreference_replies) (it leads the metric, 30 of 30 cases).
+> - [carry-out-dependent-quest-work-in-order](#carry-out-dependent-quest-work-in-order): Keep with each piece of work what it needs, both within a chat reply and in queued AI tasks, and start it only when the hub's rule says it may. Chosen now: [Offline Metric Validity Check](../../evaluation/components/dependent_work/impls/SPECS.md#carry-out-dependent-quest-work-in-orderreference_replies) (it leads the metric, 30 of 30 cases).
 > - [learn-from-feedback](feedback_learning/SPECS.md#learn-from-feedback) Chosen now: [File-Backed Feedback Ledger](feedback_learning/SPECS.md#learn-from-feedbackledger) (it is the one selected).
 
 ### quest-requests
@@ -560,6 +683,137 @@
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Operator, Specializes, Implementations, Interface name, Selected, Authoritative metric id, Adopts.
+
+### take-part-in-a-shared-chat
+
+<!-- esoi-base: name=7d524d55 approach=cd726f5d purpose=5681c792 description=0b44a0b5 out_of_scope=9d022ca0 measures_of_success=43db44cb milestones=fe2b8d5e knowledge=dfda31a6 problem_ids=d20a12c3 ideal_ids=a03b5eff metric_ids=03bf11e9 implementations=6614769e authoritative_metric_id=03bf11e9 milestones_sentence=e13ce598 -->
+
+> Chosen now: [Offline Metric Validity Check](../../evaluation/components/team_chat/impls/SPECS.md#take-part-in-a-shared-chatreference_replies) (it leads the metric, 118 of 118 cases).
+
+**Name:** Take part in a chat people share
+
+**Approach:** Treat every chat that holds more than one person or more than one AI as one kind of chat with parameters: decide whether a message is for an AI, which AI, and answer from what that chat's members may see.
+
+**Purpose:** Let people and several AIs talk in one chat where each AI helps when it is wanted and stays out otherwise.
+
+**Description:** In a shared chat an AI answers what is meant for it, under its own name, from what was said there, without showing one member's private matters to another.
+
+**Out of scope:** One person with one AI (Judge the assistant by a person's whole day measures that) and how a chat screen looks.
+
+**Measures of success:** Every case of the shared-chat set passes: the right AI answers or none does, the answer uses the thread correctly, nothing private is shown and nothing unasked is changed.
+
+**Milestones:**
+- one-live-shared-chat [metric=metric-take-part-in-a-shared-chat@tier-3 | met=2027-01-01]
+  - **Sentence:** One real request in a chat several people share, on a dev account, is answered by the right AI for the person who asked.
+- every-shared-chat-case [metric=metric-take-part-in-a-shared-chat@tier-5 | met=2027-01-01]
+  - **Sentence:** Every written case of group, team, direct and mentor chats and of one person with several AIs has been answered correctly at least once.
+
+**Knowledge:** Owner feedback, said once (2026-12-30): group and team chats, including one person with several AIs, are measured apart from one person with one AI, and their code is one core with parameters on backend and frontend
+
+**Problem ids:**
+- [prob-shared-chat-ai-misreads-the-room](#prob-shared-chat-ai-misreads-the-room) (AI misreads a shared chat)
+
+**Ideal ids:**
+- [ideal-one-chat-many-members](#ideal-one-chat-many-members) (One Chat Many Members)
+
+**Metric ids:**
+- [metric-take-part-in-a-shared-chat](#metric-for-take-part-in-a-chat-people-share) (Shared chat cases passed)
+
+**Implementations:**
+- [dev_quest_chat](../../evaluation/components/team_chat/impls/SPECS.md#take-part-in-a-shared-chatdev_quest_chat) (The app's one chat send path)
+- [reference_replies](../../evaluation/components/team_chat/impls/SPECS.md#take-part-in-a-shared-chatreference_replies) (Offline Metric Validity Check)
+
+**Authoritative metric id:** [metric-take-part-in-a-shared-chat](#metric-for-take-part-in-a-chat-people-share) (Shared chat cases passed)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Interface name, Selected, Adopts.
+
+### keep-overlapping-chat-requests-in-order
+
+<!-- esoi-base: name=276d0d3e approach=0c93a949 purpose=02cbe87c description=5652c117 out_of_scope=ca2a9594 measures_of_success=0831b595 milestones=d6a6c633 problem_ids=1f51a488 ideal_ids=ef99014a metric_ids=d26c14a7 implementations=6614769e authoritative_metric_id=d26c14a7 milestones_sentence=8917a352 -->
+
+> Chosen now: [Offline Metric Validity Check](../../evaluation/components/overlapping_chat/impls/SPECS.md#keep-overlapping-chat-requests-in-orderreference_replies) (it leads the metric, 30 of 30 cases).
+
+**Name:** Keep overlapping chat requests in order
+
+**Approach:** Give every reply being written its own identity, its own Stop and a link to the message it answers, and let the hub's relation say what a new request does to the replies already running.
+
+**Purpose:** Let everyone in a Quest chat ask at any moment and see what became of each request.
+
+**Description:** Each request is stored once in one order all members read, with a link from each reply to its question. Stop, added words, screen state and suggestion cards belong to one running reply and never to the whole chat. A request that joins, waits or is already being answered says so where it stands. A reply cut off by a restart says it was, and is not lost silently. The screen shows each running reply with who it answers and lets the asker stop it.
+
+**Out of scope:** Deciding how two requests relate (the hub does) and deciding whom a message is for.
+
+**Measures of success:** Live cases with requests sent while others run, from one member and several, to one AI and several: the stored messages, their order and links, what changed in Quest and what each member is shown all match the case.
+
+**Milestones:**
+- one-live-overlap [metric=metric-overlapping-chat-requests@tier-3]
+  - **Sentence:** One further message sent in a real chat on a dev account while a reply is still being written is handled once, as its sender meant.
+- thirty-overlaps [metric=metric-overlapping-chat-requests@tier-4]
+  - **Sentence:** Thirty varied cases of requests sent while others run, from one person or several and to one AI or several, each end with every request handled once and its outcome visible.
+
+**Problem ids:**
+- [prob-overlapping-chat-requests-cross](#prob-overlapping-chat-requests-cross) (Overlapping chat requests cross)
+
+**Ideal ids:**
+- [ideal-every-request-visibly-handled](#ideal-every-request-visibly-handled) (Every request visibly handled)
+
+**Metric ids:**
+- [metric-overlapping-chat-requests](#metric-for-keep-overlapping-chat-requests-in-order) (Overlapping chat cases passed)
+
+**Implementations:**
+- [dev_quest_chat](../../evaluation/components/overlapping_chat/impls/SPECS.md#keep-overlapping-chat-requests-in-orderdev_quest_chat) (The app's own running replies)
+- [reference_replies](../../evaluation/components/overlapping_chat/impls/SPECS.md#keep-overlapping-chat-requests-in-orderreference_replies) (Offline Metric Validity Check)
+
+**Authoritative metric id:** [metric-overlapping-chat-requests](#metric-for-keep-overlapping-chat-requests-in-order) (Overlapping chat cases passed)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Interface name, Selected, Adopts.
+
+### carry-out-dependent-quest-work-in-order
+
+<!-- esoi-base: name=7b5c9a8f approach=4de19d2e purpose=fb6eeca4 description=e749f887 out_of_scope=4002efe2 measures_of_success=b2c23949 milestones=7586ad2e problem_ids=95add6d0 ideal_ids=de71cd46 metric_ids=d11540a7 implementations=6614769e authoritative_metric_id=d11540a7 milestones_sentence=a3c58d6c -->
+
+> Chosen now: [Offline Metric Validity Check](../../evaluation/components/dependent_work/impls/SPECS.md#carry-out-dependent-quest-work-in-orderreference_replies) (it leads the metric, 30 of 30 cases).
+
+**Name:** Carry out dependent Quest work in order
+
+**Approach:** Keep with each piece of work what it needs, both within a chat reply and in queued AI tasks, and start it only when the hub's rule says it may.
+
+**Purpose:** Let one message to Quest AI start several pieces of work that build on each other and finish them in order.
+
+**Description:** Within a reply, a change that did not go through or waits for a yes holds the changes that depend on it. Each queued AI task names the tasks it needs, so branches run side by side, a join waits for all of its branches, and each task receives what those before it found. An unanswered card holds the tasks behind it however long it takes. The task list shows what waits for what.
+
+**Out of scope:** Deciding what may start (the hub does).
+
+**Measures of success:** Live cases of multi-part requests: what changed in Quest, the queued tasks with their order and states, and the reply all match the case.
+
+**Milestones:**
+- one-live-chain [metric=metric-dependent-quest-work@tier-3]
+  - **Sentence:** One message asking for two pieces of work, the second resting on the first, ends on a dev account with the second done after the first or held with the reason shown.
+- thirty-chains [metric=metric-dependent-quest-work@tier-4]
+  - **Sentence:** Thirty varied cases of work that builds on itself each end with every piece done after what it needs, or held with the reason shown.
+
+**Problem ids:**
+- [prob-dependent-quest-work-runs-early](#prob-dependent-quest-work-runs-early) (Dependent Quest work runs early)
+
+**Ideal ids:**
+- [ideal-one-message-done-in-order](#ideal-one-message-done-in-order) (One message done in order)
+
+**Metric ids:**
+- [metric-dependent-quest-work](#metric-for-carry-out-dependent-quest-work-in-order) (Dependent request cases passed)
+
+**Implementations:**
+- [dev_quest_chat](../../evaluation/components/dependent_work/impls/SPECS.md#carry-out-dependent-quest-work-in-orderdev_quest_chat) (The app's own chat and task queue)
+- [reference_replies](../../evaluation/components/dependent_work/impls/SPECS.md#carry-out-dependent-quest-work-in-orderreference_replies) (Offline Metric Validity Check)
+
+**Authoritative metric id:** [metric-dependent-quest-work](#metric-for-carry-out-dependent-quest-work-in-order) (Dependent request cases passed)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Interface name, Selected, Adopts.
 
 ## Implementations
 
@@ -1120,3 +1374,97 @@
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
 > Not filled in (add a line such as `**Purpose:** text` to fill one): Purpose, Limitations, Expiration, Measuring solution ids, Parameters, Command.
+
+### Metric for Take part in a chat people share
+
+<!-- esoi-base: name=406a03bc purpose=a338be8d limitations=cad181d1 cascading_conditionals=f6999611 formula=b3b14172 solution_ids=00e1bb00 command=bd7fed40 -->
+
+**Metric id:** metric-take-part-in-a-shared-chat · **Measures:** [take-part-in-a-shared-chat](#take-part-in-a-shared-chat)
+
+**Formula:** [(measurement-harness, 0.5), (judge-response-quality, 0.5)]
+
+**Name:** Shared chat cases passed
+
+**Purpose:** In every chat with more than one person or AI, the right AI answers or stays quiet, acts only for the person who asked, and tells nobody what is private to another. A written case counts once it has been answered correctly at least once; time is recorded apart.
+
+**Limitations:** Sends messages through the backend, so what a person sees on screen is checked by hand in the browser.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- quiet [sample=only:TC-001,TC-002,TC-003,TC-004 | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+- thirty [sample=sample:30 | real=yes | gate=all-pass | tier=4]
+- every [sample=full | real=yes | gate=all-pass | tier=5]
+
+**Solution ids:**
+- [take-part-in-a-shared-chat](#take-part-in-a-shared-chat) (Take part in a chat people share)
+
+**Command:** esoi run team_chat --impl dev_quest_chat
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Expiration:** text` to fill one): Expiration, Measuring solution ids, Parameters, Ideal ids, Parent metric ids.
+
+### Metric for Keep overlapping chat requests in order
+
+<!-- esoi-base: name=5750af69 purpose=60038ce3 limitations=f37f2d1c cascading_conditionals=b8fc1b31 formula=b3b14172 solution_ids=ee569d1f ideal_ids=ef99014a command=d731998b -->
+
+**Metric id:** metric-overlapping-chat-requests · **Measures:** [keep-overlapping-chat-requests-in-order](#keep-overlapping-chat-requests-in-order)
+
+**Formula:** [(measurement-harness, 0.5), (judge-response-quality, 0.5)]
+
+**Name:** Overlapping chat cases passed
+
+**Purpose:** Every request sent in a Quest chat while others run is handled once, as its sender meant, and every member can see what became of it.
+
+**Limitations:** Reads what is stored and streamed, so how it looks on screen is checked by hand in the browser. Every case overlaps within one chat, so two chats changing the same quest at once are not measured.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- basic [sample=only:OC-001,OC-002,OC-005,OC-006 | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+- thirty [sample=sample:30 | real=yes | gate=all-pass | tier=4]
+
+**Solution ids:**
+- [keep-overlapping-chat-requests-in-order](#keep-overlapping-chat-requests-in-order) (Keep overlapping chat requests in order)
+
+**Ideal ids:**
+- [ideal-every-request-visibly-handled](#ideal-every-request-visibly-handled) (Every request visibly handled)
+
+**Command:** esoi run overlapping_chat --impl dev_quest_chat
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Expiration:** text` to fill one): Expiration, Measuring solution ids, Parameters, Parent metric ids.
+
+### Metric for Carry out dependent Quest work in order
+
+<!-- esoi-base: name=18b3acf1 purpose=a1261e25 limitations=797ec6ef cascading_conditionals=fdcf3313 formula=b3b14172 solution_ids=e4524ac1 ideal_ids=de71cd46 command=77d82a5e -->
+
+**Metric id:** metric-dependent-quest-work · **Measures:** [carry-out-dependent-quest-work-in-order](#carry-out-dependent-quest-work-in-order)
+
+**Formula:** [(measurement-harness, 0.5), (judge-response-quality, 0.5)]
+
+**Name:** Dependent request cases passed
+
+**Purpose:** One message asking Quest AI for work that builds on itself ends with each piece done after what it needs, or held with the reason shown.
+
+**Limitations:** Reads what is stored, so how waiting tasks look on screen is checked by hand. Tasks are ended by the check, so the quality of a queued task's own work is not measured.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- basic [sample=only:DW-001,DW-003,DW-004,DW-008 | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+- thirty [sample=sample:30 | real=yes | gate=all-pass | tier=4]
+
+**Solution ids:**
+- [carry-out-dependent-quest-work-in-order](#carry-out-dependent-quest-work-in-order) (Carry out dependent Quest work in order)
+
+**Ideal ids:**
+- [ideal-one-message-done-in-order](#ideal-one-message-done-in-order) (One message done in order)
+
+**Command:** esoi run dependent_work --impl dev_quest_chat
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Expiration:** text` to fill one): Expiration, Measuring solution ids, Parameters, Parent metric ids.

@@ -41,7 +41,7 @@
 > **Solutions of this intent at a glance** (generated)
 >
 > - [choose-a-model-for-each-tier](#choose-a-model-for-each-tier) Chosen now: [Live Tier Registry](model_tier_chooser/SPECS.md#choose-a-model-for-each-tiermodel_registry) (it is the one selected). The metric's leader is [Live Selection Evaluation Arm](../../../evaluation/components/choose_a_model_tier/impls/SPECS.md#choose-a-model-for-each-tierqar_selection).
-> - [call-a-vendors-model](#call-a-vendors-model) Chosen now: [Prefix-Routing Multi-Provider](vendor_model_caller/SPECS.md#call-a-vendors-modelmulti_provider) (it is the one selected and the metric determines it best, 56 of 56 cases).
+> - [call-a-vendors-model](#call-a-vendors-model) Chosen now: [Prefix-Routing Multi-Provider](vendor_model_caller/SPECS.md#call-a-vendors-modelmulti_provider) (it is the one selected and the metric determines it best, 112 of 112 in 2 runs of 56 cases).
 
 ### choose-a-model-for-each-tier
 
@@ -84,7 +84,7 @@
 
 <!-- esoi-base: name=753878f9 usage_notes=e4432ad5 metric_ids=8ee2aef7 implementations=75546843 interface_name=73b29271 selected=775e17be authoritative_metric_id=8ee2aef7 adopts=245e605b -->
 
-> Chosen now: [Prefix-Routing Multi-Provider](vendor_model_caller/SPECS.md#call-a-vendors-modelmulti_provider) (it is the one selected and the metric determines it best, 56 of 56 cases).
+> Chosen now: [Prefix-Routing Multi-Provider](vendor_model_caller/SPECS.md#call-a-vendors-modelmulti_provider) (it is the one selected and the metric determines it best, 112 of 112 in 2 runs of 56 cases).
 
 **Name:** Call a vendor's model
 

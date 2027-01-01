@@ -8,19 +8,19 @@ list cannot drift from the code. Configuration enters through `RunnerConfig` (se
 A variable that is also a `RunnerConfig` field or a config-file key follows the rule in that
 document: the environment wins over the file.
 
-263 variables. "Read in" lists the modules that name the variable; "Explained in" lists
+266 variables. "Read in" lists the modules that name the variable; "Explained in" lists
 the docs and `.env.example` that describe what it does.
 
 | Variable | What it does | Read in | Explained in |
 |---|---|---|---|
-| `ANTHROPIC_API_KEY` | Anthropic API key; declared by the hub for call-a-vendors-model. | `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `README.md`, `.env.example`, `docs/how-to/acp-deep-runner.md` +6 |
+| `ANTHROPIC_API_KEY` |  | `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `README.md`, `.env.example`, `docs/how-to/acp-deep-runner.md` +6 |
 | `CLAUDE_CONFIG_DIR` | Claude Code's own config directory; session transcripts are looked up under its projects/ folder first (default ~/.claude). Core reads it through CoreSettings.claude_config_dir. | `body/configuration/config_core_settings.py`, `world/tools/delegated_agent_sessions/claude_live_models.py` | - |
-| `DEEPSEEK_API_KEY` | DeepSeek API key; declared by the hub for call-a-vendors-model. | `body/configuration/config_resolvers.py` | `.env.example`, `docs/how-to/adapters.md` |
+| `DEEPSEEK_API_KEY` |  | `body/configuration/config_resolvers.py` | `.env.example`, `docs/how-to/adapters.md` |
 | `FASTEMBED_CACHE_PATH` | Folder for the local embedding model the spec search uses when fastembed is installed (default /tmp/fastembed_cache). | `body/configuration/config_context_index.py`, `intelligence/critical_thinking/esoi_application/repo_specs.py` | - |
-| `GOOGLE_API_KEY` | Gemini API key; declared by the hub for call-a-vendors-model. | `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `.env.example`, `docs/how-to/web-search.md` |
+| `GOOGLE_API_KEY` |  | `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `.env.example`, `docs/how-to/web-search.md` |
 | `HF_HUB_OFFLINE` | Set to 1 by the spec search (unless already set) so a cached embedding model loads without network calls. | `intelligence/critical_thinking/esoi_application/repo_specs.py` | - |
 | `HF_HUB_VERBOSITY` | Hugging Face hub log level; the CLI sets it to error (unless already set) so its unauthenticated-request warning never reaches the chat. | `consciousness/terminal/cli.py` | - |
-| `OPENAI_API_KEY` | Fills the 'api_key' option of call-a-vendors-model:openai; declared by the hub. | `body/configuration/embedder_settings.py`, `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `.env.example` |
+| `OPENAI_API_KEY` |  | `body/configuration/embedder_settings.py`, `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `.env.example` |
 | `OPENALEX_API_KEY` | OpenAlex API key (free; the account owner activates it from an emailed link). Set it and the standard tool search_scientific_literature is offered; unset (the default) the tool is absent and the planner is told it cannot search research papers. | `world/science/tools_science.py` | `docs/how-to/tools.md` |
 | `OPENALEX_MAILTO` | Contact address sent to OpenAlex with each scholarly search (optional, a courtesy; use a team address, not a person's). | `world/science/tools_science.py` | `docs/how-to/tools.md` |
 | `QAR_ACP_AGENT_COMMAND` |  | `body/configuration/acp_deep_runner_config.py` | `docs/explanation/hub-of-hubs.md`, `docs/how-to/acp-deep-runner.md` |
@@ -48,6 +48,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_CARDS_SCOPE` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_CARD_MOUNT` |  | `body/configuration/card_store_settings.py` | `docs/explanation/context-assembly.md`, `docs/how-to/context-card-stores.md` |
 | `QAR_CARD_SHAPE_MIN_FILES` | A batch naming fewer distinct files than this is not judged by the two card-shape limits (default 50). | `body/configuration/card_store_settings.py` | - |
+| `QAR_CHANGES_ASK` | Set by the runner in the worker's environment while a task with attached files runs: that process and what it starts may read Quest and raise asks, and changes nothing. | `body/internal_context/quest/client/autopilot_ask_context.py` | - |
 | `QAR_CHANNEL_ACK_AFTER_SECONDS` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
 | `QAR_CHANNEL_ALLOWED_SENDERS` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
 | `QAR_CHANNEL_NAME` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
@@ -73,7 +74,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_CONTEXT_UPDATES_FIRST_LOOK_DAYS` |  | `body/configuration/cli_config.py` | `docs/how-to/context-updates.md` |
 | `QAR_CONTEXT_UPDATES_STATE_PATH` |  | `body/configuration/cli_config.py` | `docs/how-to/context-updates.md` |
 | `QAR_CONVERSATION_SEARCH` | false/0/off disables searching past conversations as context. | `body/configuration/cli_config.py` | - |
-| `QAR_CORPUS_ROOT` | Fills the 'root' option of edit-files-as-asked:files; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `consciousness/terminal/cli_cards.py` +3 | `README.md`, `.env.example`, `docs/how-to/chat.md` +5 |
+| `QAR_CORPUS_ROOT` |  | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `consciousness/terminal/cli_cards.py` +3 | `README.md`, `.env.example`, `docs/how-to/chat.md` +5 |
 | `QAR_DAILY_TOKEN_LIMIT` |  | `world/model_plumbing/spend/usage.py` | `.env.example` |
 | `QAR_DAILY_USAGE_PATH` |  | `consciousness/terminal/interactive_session_status.py`, `world/model_plumbing/spend/usage.py` | `.env.example` |
 | `QAR_DECISION_ASSIGNEE` |  | `body/configuration/cli_config.py`, `body/configuration/config_environment.py` | `.env.example`, `docs/how-to/a-lane-is-a-config-file.md`, `docs/how-to/adapters.md` +2 |
@@ -113,7 +114,6 @@ the docs and `.env.example` that describe what it does.
 | `QAR_ESOI_CONFIG` | Folder of the ESOI project (the one holding esoi.toml) the ESOI next adapter reads acts from and answers in. | `intelligence/higher_mind/objectives/esoi_next.py` | `docs/how-to/esoi-next-decision-requests.md` |
 | `QAR_ESOI_PYTHONPATH` | Import path put first on PYTHONPATH when the ESOI next adapter runs ESOI, for a deployment that uses an ESOI checkout instead of the installed package. | `intelligence/higher_mind/objectives/esoi_next.py` | `docs/how-to/esoi-next-decision-requests.md` |
 | `QAR_EXCLUDED_MODELS` |  | `world/model_plumbing/vendor_model_caller/providers.py` | `docs/how-to/writing-a-consumer.md` |
-| `QAR_KEEP_LONG_RUNS` |  | `body/configuration/cli_config.py` | `consciousness/request_intake/kept_run.py` |
 | `QAR_EXPLAIN_ANSWER` |  | `body/configuration/cli_config.py` | `docs/explanation/answer-explanation.md` |
 | `QAR_EXPLAIN_TIER` |  | `body/configuration/cli_config.py` | `docs/explanation/answer-explanation.md` |
 | `QAR_FALLBACK_MODELS` | Ordered, comma separated model ids the router asks next, on any vendor, when a model has no credit, is over quota, times out or is down. Unset: one model per other configured vendor. | `world/model_plumbing/vendor_model_caller/providers.py` | - |
@@ -132,6 +132,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_FILES_TOKEN` |  | `world/tools/file_reading/cli_serve_files.py` | `docs/how-to/file-server.md` |
 | `QAR_FILE_BACKUP_DIR` |  | `world/tools/file_editing/files_writer.py` | `docs/how-to/fast-edit-runner.md` |
 | `QAR_FOLDER_REVIEW` | 0 turns off the LLM folder-relevance review during bootstrap. | `body/configuration/card_store_settings.py` | `docs/how-to/context-card-stores.md` |
+| `QAR_FORMER_ENV_IDS` |  | `body/configuration/cli_config.py` | `.env.example` |
 | `QAR_GATHER_AHEAD` | 1 or true runs the read entries nearest a request in meaning before the first plan (default off: measured on the dev backend, it did not make analytical requests faster). Needs Neural Pathways on. | `body/configuration/cli_config.py` | - |
 | `QAR_GOAL_MAX_ATTEMPTS` | Max attempts of the goal loop (OrchestratorConfig.goal_max_attempts). | `body/configuration/cli_config.py` | - |
 | `QAR_GOAL_TOKEN_BUDGET` | Token budget of the goal loop (OrchestratorConfig.goal_token_budget). | `body/configuration/cli_config.py` | - |
@@ -143,6 +144,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_INDEX_MAX_NEW_FILES_PER_RUN` | New files one context index pass sends to topic discovery; the rest carry over to the next pass (default 300; 0 means no cap). | `body/configuration/card_store_settings.py` | - |
 | `QAR_INDEX_MAX_STALE_CARDS_PER_RUN` | Stale cards one context index pass regenerates with the model; the rest carry over to the next pass (default 100; 0 means no cap). | `body/configuration/card_store_settings.py` | - |
 | `QAR_INTENT_JUDGE_TIMEOUT_SECONDS` | Budget for the intent-directive judgment call (default 8). CoreSettings.intent_judge_timeout_seconds. | `body/configuration/config_core_settings.py` | `.env.example` |
+| `QAR_KEEP_LONG_RUNS` |  | `body/configuration/cli_config.py` | - |
 | `QAR_KEYLESS` | 1: the process never uses an API key; a model call served by an API vendor is refused with KeyedCallRefused and only the Claude Code login path runs (default 0). | `world/model_plumbing/spend/llm_budget.py` | - |
 | `QAR_LABELED_EXAMPLES_COLLECTION` | Qdrant collection Quest's labeled operation examples are kept and searched in (default practiced_operation_examples), used only by the labeled_examples recall arm. | `body/muscle_memory/labeled_examples_store.py` | - |
 | `QAR_LANE_USER_ID` |  | `body/configuration/cli_config.py` | `docs/how-to/writing-a-consumer.md` |
@@ -175,7 +177,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_OPENCLAW_CALL_TIMEOUT` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
 | `QAR_OPENCLAW_COMMAND` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
 | `QAR_OPENCLAW_CWD` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
-| `QAR_OPENCLAW_TOKEN_FILE` | Fills the 'token_file' option of declare-and-read-request-sources:openclaw; declared by the hub. | `body/configuration/cli_config.py`, `world/tools/connected_system_operations/openclaw_channel.py` | `.env.example`, `docs/how-to/live-channels.md` |
+| `QAR_OPENCLAW_TOKEN_FILE` |  | `body/configuration/cli_config.py`, `world/tools/connected_system_operations/openclaw_channel.py` | `.env.example`, `docs/how-to/live-channels.md` |
 | `QAR_ORG_ID` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_PLANNER_MODEL` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_TIER` |  | `body/configuration/cli_config.py`, `world/model_plumbing/spend/pricing.py` | `.env.example` |
@@ -208,7 +210,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_REP_NAME` |  | `consciousness/terminal/cli_chat.py` | `docs/how-to/chat.md` |
 | `QAR_REP_PERSONA_FILE` |  | `consciousness/terminal/cli_chat.py` | `docs/how-to/chat.md` |
 | `QAR_REP_SYNC_DIRECTION` | pull, push or both: sets RunnerConfig.rep_sync_direction. | `body/configuration/cli_config.py` | - |
-| `QAR_REQUESTER_USER_ID` | Set by the runner in the environment of every process it spawns for a user (Claude Code deep worker, ACP agent, command tool): the id of the Quest user the work is for (the chat turn's user, or a queued task's creator). Unset when unknown. Read it in your own hooks and tools to limit what that user's AI may do. | `consciousness/request_intake/requester.py` | `docs/how-to/tools.md` |
+| `QAR_REQUESTER_USER_ID` | Set by the runner in the environment of every process it spawns for a user (Claude Code deep worker, ACP agent, command tool): the id of the Quest user the work is for (the chat turn's user, or a queued task's creator). Unset when unknown. Read it in your own hooks and tools to limit what that user's AI may do. | `consciousness/request_intake/requester.py`, `consciousness/terminal/__main__.py` | `docs/how-to/tools.md` |
 | `QAR_RESOURCE_CHECK_INTERVAL` |  | `body/host/resources.py` | `.env.example`, `docs/how-to/deployment.md` |
 | `QAR_RESOURCE_RESUME_MARGIN` |  | `body/host/resources.py` | `.env.example`, `docs/how-to/deployment.md` |
 | `QAR_REUSE_NESTED_CARDS` |  | `body/internal_context/card_store/file_context_store.py` | `docs/how-to/context-card-stores.md` |
@@ -263,12 +265,12 @@ the docs and `.env.example` that describe what it does.
 | `QAR_WEB_SEARCH_TTL_SECONDS` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
 | `QDRANT_API_KEY` | Plain Qdrant API key, the last fallback after QAR_QDRANT_API_KEY, for the labeled examples of practiced operations. | `body/muscle_memory/labeled_examples_store.py` | - |
 | `QDRANT_URL` | Plain Qdrant URL, the last fallback after QAR_QDRANT_URL. | `body/configuration/config_assembler.py`, `body/muscle_memory/labeled_examples_store.py` | - |
-| `QUEST_API_KEY` | Quest API key; declared by the hub for quest-body, store-and-find-cards. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +10 |
-| `QUEST_API_URL` | Fills the 'base_url' option of store-and-find-cards:quest-api-cards, quest-body:body; declared by the hub. | `body/configuration/config_resolvers.py`, `body/internal_context/quest/client/quest_client.py`, `consciousness/terminal/send_bootstrap_report.py` +2 | `.env.example`, `docs/explanation/context-assembly.md`, `docs/how-to/a-lane-is-a-config-file.md` +1 |
-| `QUEST_BASE_URL` | Fills the 'base_url' option of store-and-find-cards:quest-api-cards, quest-body:body; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +9 |
+| `QUEST_API_KEY` |  | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +10 |
+| `QUEST_API_URL` |  | `body/configuration/config_resolvers.py`, `body/internal_context/quest/client/quest_client.py`, `consciousness/terminal/send_bootstrap_report.py` +2 | `.env.example`, `docs/explanation/context-assembly.md`, `docs/how-to/a-lane-is-a-config-file.md` +1 |
+| `QUEST_BASE_URL` |  | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +9 |
 | `QUEST_CLAIM_TEAMS` | Comma-separated team ids an owner-scoped lane may claim tasks from (RunnerConfig.claim_teams). | `body/configuration/cli_config.py` | - |
 | `QUEST_ORG_ID` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/how-to/context-card-stores.md`, `docs/how-to/deployment.md` +2 |
-| `QUEST_TEAM_ID` | Fills the 'team_id' option of quest-body:body; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +2 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +6 |
+| `QUEST_TEAM_ID` |  | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +2 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +6 |
 | `QUEST_TEAM_IDS` |  | `body/configuration/cli_config.py`, `consciousness/terminal/interactive_session_quests.py` | `.env.example`, `docs/how-to/chat.md`, `docs/how-to/deployment.md` +1 |
 | `VOYAGE_EMBEDDING_SIZE` | Vector size of the Voyage embedder (default 1024). | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py` | - |
 | `VOYAGE_MODEL` |  | `body/configuration/embedder_settings.py` | `docs/explanation/vector-context.md` |

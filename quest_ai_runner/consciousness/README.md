@@ -90,7 +90,7 @@ standing_guidance = learn_from_feedback()
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Think critically about a request](../intelligence/SPECS.md#think-critically-about-a-request), [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** `quest_ai_runner.run("quest-requests", 'team-1')`
 - **Selected implementation:** **[Offline Lifecycle Harness](SPECS.md#quest-requestsqar_runner):** Runs the real poller, executor, persona resolver, folder sync, scheduling helper and lane helpers against a fake client and a scripted model, with no model calls.
-- **Latest result:** Offline Lifecycle Harness (`qar_runner`), 98% (46 of 47 cases), 2026-12-31
+- **Latest result:** Offline Lifecycle Harness (`qar_runner`), 98% (46 of 47 cases), 2027-01-01
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-take-in-quest-requests-run-queued-tasks):** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: The edge is a fake Quest client and a scripted model, so wire-level behaviour (HTTP errors, real Quest payload shapes) is not scored; the quest_client tests and the dev-Quest qualitative run pin it.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
@@ -285,17 +285,17 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
-- **Metric:** **[Shared chat cases passed](SPECS.md#metric-for-take-part-in-a-chat-people-share)**
+- **Metric:** **[Shared chat cases passed](SPECS.md#metric-for-take-part-in-a-chat-people-share):** In every chat with more than one person or AI, the right AI answers or stays quiet, acts only for the person who asked, and tells nobody what is private to another. A written case counts once it has been answered correctly at least once; time is recorded apart.
   - **Formula:** [(measurement-harness, 0.5), (judge-response-quality, 0.5)]
 
 #### Top implementations of Take part in a chat people share
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Offline Metric Validity Check (`reference_replies`) | 100% (36 of 36 cases) | free |  |
-| 2 | The app's one chat send path (`dev_quest_chat`) | 100% (1 of 1 cases) | $0.15 |  |
+| 1 | Offline Metric Validity Check (`reference_replies`) | 100% (118 of 118 cases) | free |  |
+| 2 | The app's one chat send path (`dev_quest_chat`) | 100% (1 of 1 cases) | $0.19 |  |
 
-**How it is scored:** **[Shared chat cases passed](SPECS.md#metric-for-take-part-in-a-chat-people-share)**.
+**How it is scored:** **[Shared chat cases passed](SPECS.md#metric-for-take-part-in-a-chat-people-share)**. In every chat with more than one person or AI, the right AI answers or stays quiet, acts only for the person who asked, and tells nobody what is private to another.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Keep overlapping chat requests in order](SPECS.md#keep-overlapping-chat-requests-in-order) ([`keep-overlapping-chat-requests-in-order`](SPECS.md#keep-overlapping-chat-requests-in-order))
@@ -322,7 +322,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | Offline Metric Validity Check (`reference_replies`) | 100% (30 of 30 cases) | free |  |
-| 2 | The app's own running replies (`dev_quest_chat`) | 100% (30 of 30 cases) | $0.85 |  |
+| 2 | The app's own running replies (`dev_quest_chat`) | 100% (1 of 1 cases) | $1.11 |  |
 
 How sure: `reference_replies` and `dev_quest_chat` are level.
 
@@ -353,7 +353,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | Offline Metric Validity Check (`reference_replies`) | 100% (30 of 30 cases) | free |  |
-| 2 | The app's own chat and task queue (`dev_quest_chat`) | 100% (30 of 30 cases) | $0.27 |  |
+| 2 | The app's own chat and task queue (`dev_quest_chat`) | 100% (1 of 1 cases) | $0.0644 |  |
 
 How sure: `reference_replies` and `dev_quest_chat` are level.
 

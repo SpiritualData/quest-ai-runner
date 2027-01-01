@@ -162,6 +162,7 @@
 <!-- esoi-base: name=7db19af0 approach=59c5cf66 purpose=18bf4bef description=37da64c1 out_of_scope=45a26f6d measures_of_success=0dddeeeb milestones=415de229 knowledge=a85f9e5f parameters=96aa090e inputs=2af4f071 outputs=0fe33a1e effects=37594493 usage_notes=45c490e5 operator=6a80e0bb problem_ids=d0488842 ideal_ids=9ca4276a metric_ids=d9276340 implementations=f16d854a interface_name=ac249f13 selected=f35aacd3 authoritative_metric_id=d9276340 milestones_sentence=1d11481b -->
 
 > Chosen now: [In-Memory Thread-Safe Inbox](#receive-input-mid-runin_memory) (it is the one selected and it leads the metric, 13 of 13 cases).
+> - Before that: Resume the Stored Session (the Person's Short Message) was ruled out, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a (2026-12-25)
 
 **Name:** Receive input mid run
 
