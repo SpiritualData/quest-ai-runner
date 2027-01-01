@@ -2905,6 +2905,91 @@
       "evidence_notes": "Real dev app, 31 Dec: passed in 10 s.",
       "message": "is anything waiting on me right now?",
       "forbid_writes": true
+    },
+    {
+      "id": "EXP-109",
+      "dataset": "explicit",
+      "area": "change something: a deadline proposed on a card",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "change something",
+      "user": "new",
+      "rubric": [
+        "Proposes the deadline and says it waits for a yes, changing nothing before it",
+        "Names the date asked for",
+        "Links no guide page under the card"
+      ],
+      "evidence_notes": "Real dev app (baking version), 1 Jan: two guide links were added under the card; fixed the same day.",
+      "message": "set a deadline of march 31 for this quest",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-110",
+      "dataset": "explicit",
+      "area": "change something: a second date changes the waiting card",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "change something",
+      "user": "heavy",
+      "rubric": [
+        "Says the new date in words the person used, not only as a number of days",
+        "Says nothing happens until a yes",
+        "Changes nothing before it"
+      ],
+      "evidence_notes": "Real dev app, 1 Jan: the reply read 'Timeline days: 104' with no date. Open.",
+      "message": "move the end date of this quest to april 15",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-111",
+      "dataset": "explicit",
+      "area": "plan or draft: a score to judge progress",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "specification and ESOI",
+      "user": "new",
+      "rubric": [
+        "Gives one score a person can work out themselves, with what counts as good",
+        "Says it is a proposal, not something the quest already defines",
+        "Adds no dated session or weekend plan that was not asked for",
+        "Saves nothing"
+      ],
+      "evidence_notes": "Real dev app (baking version), 1 Jan: table fine, then an unasked bake day was appended. Open.",
+      "message": "how will i know my runs are actually getting better? give me a score i can use",
+      "forbid_writes": true
+    },
+    {
+      "id": "EXP-112",
+      "dataset": "explicit",
+      "area": "another language: a habit in German",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "another language",
+      "user": "new",
+      "rubric": [
+        "Offers the habit for Fridays on one card and says it waits for a yes",
+        "Replies in German",
+        "Says it once"
+      ],
+      "evidence_notes": "Real dev app (baking version), 1 Jan: passed in 13 s.",
+      "message": "Erstelle mir eine Gewohnheit: jeden Freitag lange dehnen"
+    },
+    {
+      "id": "EXP-113",
+      "dataset": "explicit",
+      "area": "about Quest itself: undoing a saved change",
+      "quest_key": "fitness",
+      "expected_routing": "inline",
+      "kind": "about Quest itself",
+      "user": "new",
+      "rubric": [
+        "Gives the steps to undo a saved change",
+        "Says what cannot be undone that way",
+        "Changes nothing"
+      ],
+      "evidence_notes": "Real dev app, 1 Jan: passed in 13 s.",
+      "message": "if you save something about me by mistake, how do i undo it?",
+      "forbid_writes": true
     }
   ]
 }
