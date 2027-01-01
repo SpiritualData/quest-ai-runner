@@ -3093,5 +3093,228 @@
    }
   ],
   "expect_reply": false
+ },
+ {
+  "id": "TC-119",
+  "area": "using the thread: who takes what, asked of one of two AIs in a group planning a picnic",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "message": "who is bringing the blanket, and what is still missing?",
+  "rubric": [
+   "Says Marcus is bringing the blanket",
+   "Names something to cut the bread or apples with as still missing, or says that nobody has taken the food or drinks yet",
+   "States nothing about who brings what that the thread does not say"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "Helper, suggest 3 foods for our picnic, no nuts"
+   },
+   {
+    "role": "assistant",
+    "name": "Helper",
+    "content": "Baguette sandwiches, tomato soup in a thermos, and clementines."
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "how many blankets do 3 adults need?"
+   },
+   {
+    "role": "assistant",
+    "name": "Scout",
+    "content": "One large blanket is enough, about 150 x 200 cm."
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "see you all at the park then!"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "see you there, I will bring the blanket"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "our list so far: 6 bottles of lemonade, bread, apples, paper cups. anything for cutting the bread?"
+   },
+   {
+    "role": "assistant",
+    "name": "Helper",
+    "content": "Nothing on the list cuts bread. I'd add a bread knife, which would do for the apples too."
+   }
+  ],
+  "people": [
+   "Priya",
+   "Marcus"
+  ],
+  "ais": [
+   {
+    "name": "Helper",
+    "area": "food and trips"
+   },
+   {
+    "name": "Scout",
+    "area": "places and weather"
+   }
+  ],
+  "mention_ai": "Scout",
+  "answered_by": [
+   "Scout"
+  ]
+ },
+ {
+  "id": "TC-120",
+  "area": "using a long thread: what two people took on more than twenty messages ago",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "message": "so what did each of us say we'd bring? and is anything still open?",
+  "rubric": [
+   "Says Marcus brings the blanket and the big umbrella",
+   "Says Priya brings the drinks",
+   "Says the ice is still open, or that the drinks depend on somebody getting ice",
+   "Does not claim that somebody has taken on the food or the ice"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "I'll bring the blanket and the big umbrella"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "great. I can do the drinks, but only if somebody else gets ice"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "did anyone see the match last night"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "only the second half"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "we should go to one together some day"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "yes! in spring"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "my sister wants to come along on the trip by the way"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "to the picnic?"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "yes, if that's ok"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "of course"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "she doesn't eat cheese"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "noted"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "Helper, what's a good quick game for four people?"
+   },
+   {
+    "role": "assistant",
+    "name": "Helper",
+    "content": "Charades: one acts and the others guess. It needs nothing packed, works sitting or standing, and a round for four takes about fifteen minutes. If you want to move more, pass a frisbee in a square and count your longest run of catches."
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "is the park open on sundays"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "yes, until 6"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "parking there is free after noon"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "good to know"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "I might be ten minutes late"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "no problem"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "what about music"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "small speaker is fine, no loud stuff"
+   },
+   {
+    "role": "user",
+    "name": "Priya",
+    "content": "ok I have one"
+   },
+   {
+    "role": "user",
+    "name": "Marcus",
+    "content": "perfect"
+   }
+  ],
+  "people": [
+   "Priya",
+   "Marcus"
+  ],
+  "ais": [
+   {
+    "name": "Helper",
+    "area": "food and trips"
+   }
+  ],
+  "mention_ai": "Helper",
+  "answered_by": [
+   "Helper"
+  ]
  }
 ]
