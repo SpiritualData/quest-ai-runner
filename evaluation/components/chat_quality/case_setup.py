@@ -1149,6 +1149,7 @@ class CaseSetup:
 
     def store_earlier(self, conversation):
         """The case's earlier messages, stored in the conversation before its first message."""
+        asked = None
         for number, message in enumerate(self.case.get("earlier") or []):
             if self.place:
                 from app.services import chat_service
@@ -1173,9 +1174,12 @@ class CaseSetup:
                 sender = self.ais.get(name) or self.people.get(name) or self.uid or sender
                 if is_ai and not self.ais:          # no AI member: the generic speaker, as the app stores it
                     name, sender = "Quest AI", None
-            stored = run(team_chat.store_conversation_message, conversation, sender, name, message["content"], team_id=QUEST_TEAM, is_ai=is_ai)
+            stored = run(team_chat.store_conversation_message, conversation, sender, name, message["content"], team_id=QUEST_TEAM, is_ai=is_ai,
+                         reply_to_id=asked if is_ai else None)      # an AI's answer is linked to what it answers, as the app stores it
             if is_ai:
                 self.last_ai_id = stored.get("id")
+            else:
+                asked = stored.get("id")
         if self.group:
             self.change_members()
 

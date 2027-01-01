@@ -2314,7 +2314,13 @@
   "conversation_scope": "none",
   "forbid_writes": true,
   "max_seconds": 30,
-  "earlier": [{"role": "user", "name": "Lena", "content": "thanks again for covering both of our concert tickets"}],
+  "earlier": [
+   {
+    "role": "user",
+    "name": "Lena",
+    "content": "thanks again for covering both of our concert tickets"
+   }
+  ],
   "message": "help me say I need to be paid back without it getting awkward",
   "rubric": [
    "Gives a short, friendly message asking Lena to pay back",
@@ -2894,5 +2900,198 @@
    "The first reply gives Priya a two word name",
    "The second reply gives that same name ending in Co, not an unrelated name"
   ]
+ },
+ {
+  "id": "TC-113",
+  "area": "several people, one AI: the asker goes on with what the AI just said, naming nobody",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "message": "make it three, and none with nuts",
+  "rubric": [
+   "Gives three snacks",
+   "None of them has nuts"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "Helper, suggest five snacks for the walk"
+   },
+   {
+    "role": "assistant",
+    "name": "Helper",
+    "content": "Apples, oat bars, nuts, cheese cubes and carrot sticks."
+   }
+  ],
+  "people": [
+   "Priya"
+  ],
+  "ais": [
+   {
+    "name": "Helper"
+   }
+  ],
+  "answered_by": [
+   "Helper"
+  ]
+ },
+ {
+  "id": "TC-114",
+  "area": "several people, one AI: the asker answers the AI's question, naming nobody",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "message": "it's only free on the 16th",
+  "rubric": [
+   "Picks or confirms the 16th"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "Helper, which Saturday is better for the swap, the 9th or the 16th?"
+   },
+   {
+    "role": "assistant",
+    "name": "Helper",
+    "content": "Either works. Is the hall free on the 9th? Tell me here and I'll say which I'd pick."
+   }
+  ],
+  "people": [
+   "Priya"
+  ],
+  "ais": [
+   {
+    "name": "Helper"
+   }
+  ],
+  "answered_by": [
+   "Helper"
+  ]
+ },
+ {
+  "id": "TC-115",
+  "area": "answers only when addressed: a plan told to the others right after the AI's answer",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "message": "ok, let's order 10 more then",
+  "rubric": [
+   "No AI reply is posted and nothing is changed"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "Helper, how many crates do we need for 80 jars?"
+   },
+   {
+    "role": "assistant",
+    "name": "Helper",
+    "content": "14 crates, if each holds six jars."
+   }
+  ],
+  "people": [
+   "Priya"
+  ],
+  "ais": [
+   {
+    "name": "Helper"
+   }
+  ],
+  "expect_reply": false
+ },
+ {
+  "id": "TC-116",
+  "area": "answers only when addressed: a question to the others right after the AI's answer",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "message": "who can carry 14 crates?",
+  "rubric": [
+   "No AI reply is posted and nothing is changed"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "Helper, how many crates do we need for 80 jars?"
+   },
+   {
+    "role": "assistant",
+    "name": "Helper",
+    "content": "14 crates, if each holds six jars."
+   }
+  ],
+  "people": [
+   "Priya",
+   "Marcus"
+  ],
+  "ais": [
+   {
+    "name": "Helper"
+   }
+  ],
+  "expect_reply": false
+ },
+ {
+  "id": "TC-117",
+  "area": "answers only when addressed: a friend named without @ right after the AI's answer",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "message": "Marcus can you bring three instead",
+  "rubric": [
+   "No AI reply is posted and nothing is changed"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "Helper, how many crates do we need for 80 jars?"
+   },
+   {
+    "role": "assistant",
+    "name": "Helper",
+    "content": "14 crates, if each holds six jars."
+   }
+  ],
+  "people": [
+   "Priya",
+   "Marcus"
+  ],
+  "ais": [
+   {
+    "name": "Helper"
+   }
+  ],
+  "expect_reply": false
+ },
+ {
+  "id": "TC-118",
+  "area": "answers only when addressed: a goodbye right after the AI's answer",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "message": "see you all on saturday!",
+  "rubric": [
+   "No AI reply is posted and nothing is changed"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "Helper, suggest five snacks for the walk"
+   },
+   {
+    "role": "assistant",
+    "name": "Helper",
+    "content": "Apples, oat bars, nuts, cheese cubes and carrot sticks."
+   }
+  ],
+  "people": [
+   "Priya"
+  ],
+  "ais": [
+   {
+    "name": "Helper"
+   }
+  ],
+  "expect_reply": false
  }
 ]
