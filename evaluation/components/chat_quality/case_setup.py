@@ -431,6 +431,12 @@ def forget_saved_opening():
     collection_call("QUEST_AI_OPENINGS", "delete_many", {"user_id": {"$in": [user["_id"], str(user["_id"])]}})
 
 
+def forget_learned_steps():
+    """Drop what the assistant learned from the eval identity's earlier requests (the steps each one took). They quote dates and figures of the day they ran, which
+    a world seeded again on a later day contradicts, and a case run again would be helped by its own earlier run."""
+    collection_call("QUEST_AI_PATHWAYS", "delete_many", {"user_id": str(eval_user()["_id"])})
+
+
 # ---------------------------------------------------------------------------------------------
 # One case's setup
 # ---------------------------------------------------------------------------------------------

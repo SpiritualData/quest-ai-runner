@@ -352,6 +352,7 @@ def run_case(case, world, use_judge=True, parallel=False):
         if not parallel:
             forget_earlier_chats()
             case_setup.forget_saved_opening()
+            case_setup.forget_learned_steps()
         setup.enter()
         if empty:          # the cards to compare against are the empty account's, not the main one's
             forget_earlier_chats()

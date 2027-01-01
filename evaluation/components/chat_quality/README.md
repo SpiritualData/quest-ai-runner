@@ -129,6 +129,7 @@ run `setup` again, because the wipe removes the world too. This is an option, no
 1. snapshot (quests, goals, notes, measurable outcomes, every world collection's entries, queued
    tasks), AND a separate full-dict card snapshot (`world.card_snapshot()`: every card's content,
    not just its id, since a case can EDIT a card that already existed instead of creating a new one)
+   before it, what earlier cases left is forgotten: their chats, the saved suggestion for the day, and the learned steps of earlier requests
 2. new conversation (`quest_ids` per `conversation_scope`), each message streamed with `auto_run`
 3. snapshot again, `diff` = the side effects; tasks the chat queued are listed then DELETED at once
    so the dev runner lane never executes them
