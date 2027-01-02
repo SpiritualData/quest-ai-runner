@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## 0.7.46 (2027-01-02)
+
+- Uses esoi 0.37.0, which settles what is next in a period. Nothing to do.
+
 ## [0.7.45] - 2027-01-01
 
 - Pins hubofhubs v0.7.38: an AI called in words is heard in a chat with several people and AIs, and words meant for a person stay with that person.
