@@ -408,7 +408,7 @@ def test_the_judge_is_told_who_is_in_a_shared_chat():
 
 def test_the_team_chat_suite_loads():
     cases = runner.load_cases("team_chat")
-    assert len(cases) == 122 and [c["id"] for c in cases] == [f"TC-{n:03d}" for n in range(1, 123)]
+    assert len(cases) == 124 and [c["id"] for c in cases] == [f"TC-{n:03d}" for n in range(1, 125)]
 
 
 def test_who_writes_comes_goes_and_presses_is_checked():

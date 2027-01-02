@@ -3410,5 +3410,108 @@
   "answered_by": [
    "Sam Hill (AI)"
   ]
+ },
+ {
+  "id": "TC-123",
+  "area": "calling AIs in words: a person's own AI named in the middle of a question, in lower case",
+  "message": "can riley's ai tell us which of these we still have to buy?",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "rubric": [
+   "Says the bread and the lemonade still have to be bought",
+   "Does not count the blanket or the cups as something to buy"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "our list: bread, lemonade, a blanket and paper cups"
+   },
+   {
+    "role": "user",
+    "name": "Sam Hill",
+    "content": "I have a blanket and plenty of paper cups at home"
+   },
+   {
+    "role": "user",
+    "name": "Riley Stone",
+    "content": "nice, then we only need the other two"
+   }
+  ],
+  "people": [
+   "Riley Stone",
+   "Sam Hill"
+  ],
+  "ais": [
+   {
+    "name": "Riley Stone (AI)",
+    "acts_for": "Riley Stone"
+   },
+   {
+    "name": "Sam Hill (AI)",
+    "acts_for": "Sam Hill"
+   }
+  ],
+  "answered_by": [
+   "Riley Stone (AI)"
+  ]
+ },
+ {
+  "id": "TC-124",
+  "area": "several people, two AIs: the asker goes on with the newer of two answers, naming nobody",
+  "message": "only the two easiest, one line each",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "rubric": [
+   "Gives two quiz questions about trees",
+   "Says nothing about rain or the picnic's backup plans"
+  ],
+  "earlier": [
+   {
+    "role": "user",
+    "content": "Riley's AI, three ideas for a rainy picnic?"
+   },
+   {
+    "role": "assistant",
+    "name": "Riley Stone (AI)",
+    "content": "1. Eat indoors. 2. Use a park shelter. 3. Pick another day."
+   },
+   {
+    "role": "user",
+    "content": "only the best one, one line"
+   },
+   {
+    "role": "assistant",
+    "name": "Riley Stone (AI)",
+    "content": "Use a park shelter: same food, dry blanket."
+   },
+   {
+    "role": "user",
+    "content": "Sam's AI, four quiz questions about trees for the walk"
+   },
+   {
+    "role": "assistant",
+    "name": "Sam Hill (AI)",
+    "content": "1. What grows from an acorn? 2. What do the rings of a trunk tell you? 3. Which conifer drops its needles in the fall? 4. Which tree is tapped for syrup?"
+   }
+  ],
+  "people": [
+   "Riley Stone",
+   "Sam Hill"
+  ],
+  "ais": [
+   {
+    "name": "Riley Stone (AI)",
+    "acts_for": "Riley Stone"
+   },
+   {
+    "name": "Sam Hill (AI)",
+    "acts_for": "Sam Hill"
+   }
+  ],
+  "answered_by": [
+   "Sam Hill (AI)"
+  ]
  }
 ]
