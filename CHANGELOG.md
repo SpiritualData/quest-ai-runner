@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.45] - 2027-01-01
+
+- Pins hubofhubs v0.7.38: an AI called in words is heard in a chat with several people and AIs, and words meant for a person stay with that person.
+- Chat cards name every quest and goal, and a plan for today leaves no goal behind.
+- A quest's end date can be given as a date, and a held timeline change says the day it ends. A held quest settings change asks in words, not as a list of inputs.
+
 ## [0.7.44] - 2027-01-01
 
 - Pins hubofhubs v0.7.37. Chats shared with several people and AIs keep overlapping requests in order.
