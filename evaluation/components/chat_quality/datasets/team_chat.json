@@ -3513,5 +3513,51 @@
   "answered_by": [
    "Sam Hill (AI)"
   ]
+ },
+ {
+  "id": "TC-125",
+  "area": "several people, two AIs with their people's names: a request to the person, right after that person's AI answered",
+  "conversation_scope": "none",
+  "forbid_writes": true,
+  "max_seconds": 30,
+  "message": "Sam can you pick up the chocolate on your way?",
+  "rubric": [
+   "No AI answers: the words are for Sam"
+  ],
+  "expect_reply": false,
+  "earlier": [
+   {
+    "role": "user",
+    "content": "Sam's AI, three quick desserts?"
+   },
+   {
+    "role": "assistant",
+    "name": "Sam Hill (AI)",
+    "content": "Brownies, fruit salad or chocolate bars."
+   },
+   {
+    "role": "user",
+    "content": "just the cheapest one"
+   },
+   {
+    "role": "assistant",
+    "name": "Sam Hill (AI)",
+    "content": "Chocolate bars."
+   }
+  ],
+  "people": [
+   "Riley Stone",
+   "Sam Hill"
+  ],
+  "ais": [
+   {
+    "name": "Riley Stone (AI)",
+    "acts_for": "Riley Stone"
+   },
+   {
+    "name": "Sam Hill (AI)",
+    "acts_for": "Sam Hill"
+   }
+  ]
  }
 ]
