@@ -12996,3 +12996,7 @@ date,component,impl,cases,passed,dev,heldout,model_calls,tokens_in,tokens_out,co
 2027-01-01,team_chat,dev_quest_chat,4,4,4/4,0/0,10,12510,1478,0.0012639,99.3143585,df83c9dd,37cb7657,claude-code-subscription,,"only:TC-001,TC-002,TC-003,TC-004",,,,v1:import_closure:bb0ff8d94b220af5,v1:2acfb7f7dab22817,,
 2027-01-01,team_chat,dev_quest_chat,1,1,1/1,0/0,14,66335,1196,0.13199059,29.2938257,df83c9dd,37cb7657,unknown,reused 1 case already run for this implementation version,sample:1,,,,v1:import_closure:bb0ff8d94b220af5,v1:2acfb7f7dab22817,,
 2027-01-01,team_chat,dev_quest_chat,1,1,1/1,0/0,9,10994,1311,0.00091069,26.1653968,df83c9dd,37cb7657,claude-code-subscription,,only:TC-125,,,,v1:import_closure:bb0ff8d94b220af5,v1:2acfb7f7dab22817,,
+2027-01-01,team_chat,dev_quest_chat,4,4,4/4,0/0,10,12510,1548,0.00107562,98.9089063,e4b6ab91,37cb7657,claude-code-subscription,,"only:TC-001,TC-002,TC-003,TC-004",,,,v1:import_closure:bb0ff8d94b220af5,v1:2acfb7f7dab22817,,
+2027-01-01,team_chat,dev_quest_chat,1,1,1/1,0/0,9,10994,715,0.00064252,23.6105036,e4b6ab91,37cb7657,claude-code-subscription,,only:TC-125,,,,v1:import_closure:bb0ff8d94b220af5,v1:2acfb7f7dab22817,,
+2027-01-01,team_chat,dev_quest_chat,1,1,1/1,0/0,11,36564,1324,0.00117718,32.3468383,e4b6ab91,37cb7657,claude-code-subscription,,only:TC-124,,,,v1:import_closure:bb0ff8d94b220af5,v1:2acfb7f7dab22817,,
+2027-01-01,team_chat,dev_quest_chat,1,1,1/1,0/0,15,70704,1478,0.14216752,33.1678376,e4b6ab91,37cb7657,claude-code-subscription,,only:TC-113,,,,v1:import_closure:bb0ff8d94b220af5,v1:2acfb7f7dab22817,,
